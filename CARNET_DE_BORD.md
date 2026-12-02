@@ -18,7 +18,11 @@ Avant cette brique, l'appli ne lisait que les PDF qui contiennent du texte. Une 
 
 1. **Une règle avant l'IA.** Un RIB contient « IBAN », une attestation de prêt « capital restant dû », un devis « bon pour accord ». Des indices pondérés suffisent à classer la plupart des documents une fois le texte lu. Nous n'avons pas entraîné de modèle : il nous aurait fallu des centaines de vrais documents, que nous n'avons pas.
 2. **L'IA sert à lire, pas à décider.** Le seul modèle appris est celui de Tesseract (apprentissage profond, réseau LSTM), qui transforme une image en texte. Il est gratuit, tourne sur l'ordinateur et lit le français.
-3. **Une confiance affichée.** Elle combine l'écart entre le meilleur type et le deuxième, et la quantité d'indices trouvés. Sous 60 %, l'expert voit « À vérifier ».
+3. **Une confiance affichée.** Chaque mot-clé trouvé rapporte des points au type de document correspondant (par exemple 4 pour « IBAN », 2 pour « titulaire du compte »). Le type qui a le plus de points gagne. La confiance est la moyenne de deux nombres :
+   - l'écart avec le deuxième type : (points du 1er − points du 2e) / points du 1er ;
+   - la quantité d'indices : points du 1er / 8, plafonnée à 1.
+
+   Exemple : une capture d'appli bancaire avec un IBAN masqué obtient 6 points pour le RIB et 2 pour le relevé de compte (colonnes « Débit » et « Crédit »). Écart : (6 − 2) / 6 = 0,67. Quantité : 6 / 8 = 0,75. Confiance : (0,67 + 0,75) / 2 = 71 %. Ce n'est pas une probabilité, c'est un indice que nous avons défini. Sous 60 %, l'expert voit « À vérifier ». Sous 3 points, le document est classé « photo » s'il contient très peu de texte, sinon « type non reconnu ».
 4. **Rien ne sort de l'ordinateur par défaut.** Un second avis de Mistral est prévu pour les documents incertains, seulement si une clé `MISTRAL_API_KEY` est définie. Les e-mails, téléphones, IBAN et longs numéros sont masqués avant l'envoi.
 5. **Jamais bloquant.** Si Tesseract n'est pas installé ou si l'analyse échoue, l'appli fonctionne comme avant.
 
