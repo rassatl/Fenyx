@@ -1,0 +1,3 @@
+# Fausses factures et résultats : recréés par generer_factures.py et tester_ia.py
+factures_test/
+__pycache__/
