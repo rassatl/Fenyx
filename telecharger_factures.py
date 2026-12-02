@@ -18,6 +18,9 @@ Prérequis (une seule fois) :
   2. Créer un « mot de passe d'application » : https://myaccount.google.com/apppasswords
   3. python -m pip install pypdf pypdfium2 pillow
 
+L'adresse Gmail est demandée à la première utilisation, puis retenue sur l'ordinateur
+(voir compte.py). Pour en changer : « Changer de compte », dans la page.
+
 Usage :
   python telecharger_factures.py               # 365 derniers jours, puis tableau de bord
   python telecharger_factures.py --essai       # n'écrit rien, montre ce qui serait gardé
@@ -73,11 +76,11 @@ except ImportError:
 from collections import Counter, defaultdict
 
 from categories import AUTRES, RENOMMAGES, categoriser
+from compte import Compte, nettoyer_adresse
 from tableau_de_bord import FICHIER_CACHE, NOM_HTML, TableauDeBord, ecrire_fichier_cache, ecrire_html
 
 logging.getLogger("pypdf").setLevel(logging.CRITICAL)
 
-ADRESSE = "lou.rassat2003@gmail.com"
 NOM_DOSSIER = "Factures"
 IMAP_HOTE = "imap.gmail.com"
 
@@ -654,11 +657,12 @@ def main() -> None:
     parser.add_argument("--ouvrir", action="store_true", help="ouvre le tableau de bord sans interroger Gmail")
     parser.add_argument("--index", action="store_true", help=f"régénère seulement « {NOM_HTML} »")
     parser.add_argument("--raccourci", action="store_true", help="crée le raccourci « Mes factures » sur le Bureau")
-    parser.add_argument("--adresse", default=ADRESSE)
+    parser.add_argument("--adresse", help="adresse Gmail à utiliser pour cette fois (défaut : le compte connecté)")
     parser.add_argument("--dossier", type=Path, default=None, help="dossier de destination (défaut : Bureau\\Factures)")
     args = parser.parse_args()
 
-    dossier = args.dossier or (dossier_bureau() / NOM_DOSSIER)
+    if args.adresse and not (adresse := nettoyer_adresse(args.adresse)):
+        sys.exit("Cette adresse e-mail ne semble pas correcte.")
     script = Path(__file__).resolve()
     depuis = args.depuis or (dt.date.today() - dt.timedelta(days=args.jours))
 
@@ -666,35 +670,57 @@ def main() -> None:
         print(f"Raccourci créé : {creer_raccourci(script)}")
         return
 
-    if args.ouvrir or args.index:
+    def preparer(dossier: Path) -> None:
         dossier.mkdir(parents=True, exist_ok=True)
         if n := ranger_racine(dossier):
             print(f"{n} document(s) de la racine rangé(s) par catégorie.")
-        if args.index:
-            print(f"Tableau de bord généré : {ecrire_html(dossier, args.adresse, script)}")
-        else:
-            TableauDeBord(dossier, args.adresse, script, synchroniser=synchroniser).lancer()
+
+    compte = Compte(args.dossier or dossier_bureau() / NOM_DOSSIER, dossier_impose=bool(args.dossier), preparer=preparer)
+    if not args.adresse:
+        adresse = compte.lire() or ""
+    compte_page = None if args.adresse else compte  # avec --adresse, le compte retenu n'est ni lu ni modifié
+
+    if args.ouvrir:  # sans compte connecté, la page commence par demander l'adresse
+        if adresse:
+            preparer(compte.dossier(adresse))
+        TableauDeBord(compte.dossier(adresse) if adresse else compte.base, adresse, script,
+                      synchroniser=synchroniser, compte=compte_page).lancer()
+        return
+    if args.index:
+        adresse = adresse or compte.proposition()
+        dossier = compte.dossier(adresse) if adresse else compte.base
+        preparer(dossier)
+        print(f"Tableau de bord généré : {ecrire_html(dossier, adresse, script)}")
         return
 
+    while not adresse:
+        try:
+            adresse = nettoyer_adresse(input("Votre adresse Gmail : "))
+        except EOFError:
+            sys.exit("Indiquez une adresse avec --adresse.")
+        if not adresse:
+            print("Cette adresse ne semble pas correcte.")
+    dossier = compte.dossier(adresse) if args.essai or args.adresse else compte.connecter(adresse)
+
     mot_de_passe = os.environ.get("GMAIL_MOT_DE_PASSE_APP") or getpass.getpass(
-        f"Mot de passe d'application Google pour {args.adresse} (rien ne s'affiche) : "
+        f"Mot de passe d'application Google pour {adresse} (rien ne s'affiche) : "
     )
     mot_de_passe = mot_de_passe.replace(" ", "").strip()
     try:
-        synchroniser(args.adresse, mot_de_passe, dossier, depuis, args.jusqu_au,
+        synchroniser(adresse, mot_de_passe, dossier, depuis, args.jusqu_au,
                      tout=args.tout, essai=args.essai, rescanner=args.rescanner)
     except ErreurConnexion as e:
         sys.exit(str(e))
 
     if args.essai:
         return
-    print(f"\nTableau de bord : {ecrire_html(dossier, args.adresse, script)}")
+    print(f"\nTableau de bord : {ecrire_html(dossier, adresse, script)}")
     try:
         reponse = input("Ouvrir le tableau de bord maintenant (envoi + Explorateur) ? [O/n] ").strip().lower()
     except EOFError:
         reponse = "n"
     if reponse in ("", "o", "oui", "y", "yes"):
-        TableauDeBord(dossier, args.adresse, script, mot_de_passe, synchroniser=synchroniser).lancer()
+        TableauDeBord(dossier, adresse, script, mot_de_passe, synchroniser=synchroniser, compte=compte_page).lancer()
     else:
         print(f'Pour l\'ouvrir plus tard :  python "{script}" --ouvrir')
 

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion – Mes factures</title>
+<!--__STYLES__-->
+<style>
+.connexion{max-width:520px;margin:0 auto;padding:7vh 16px 40px;display:block}
+.connexion .marque{justify-content:center;padding:0 0 24px}
+.connexion h1{font-size:26px}
+.connexion .carte{padding:30px 28px}
+.connexion form{display:grid;gap:16px;margin-top:20px}
+.connexion .champ input{min-height:56px;font-size:18px}
+.connexion .champ input[aria-invalid=true]{border-color:var(--alerte)}
+.connexion .btn-principal{width:100%;min-height:54px}
+.connexion .doux{color:var(--doux);margin-top:8px}
+.connexion .pied{color:var(--doux);font-size:15px;margin:18px 6px 0;text-align:center}
+</style>
+</head>
+<body>
+<main class="connexion">
+  <div class="marque"><div class="logo"></div><div><b>Mes factures</b><span>Justificatifs pour l'assurance</span></div></div>
+  <section class="carte">
+    <h1>Connectez-vous avec votre <span style="white-space:nowrap">e-mail</span></h1>
+    <p class="doux">Utilisez l'adresse que vous avez donnée à votre expert : votre dossier s'ouvrira tout seul. Elle sera retenue sur cet ordinateur.</p>
+    <form id="form" novalidate>
+      <div class="champ"><label for="adresse">Votre adresse Gmail</label>
+        <input id="adresse" type="email" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="off" placeholder="prenom.nom@gmail.com" value="__PROPOSITION__" aria-describedby="conseil erreur"></div>
+      <div class="info attention" id="conseil" aria-live="polite" hidden><span></span></div>
+      <div class="alerte" id="erreur" role="alert" hidden></div>
+      <button class="btn btn-principal" id="bouton">Continuer</button>
+    </form>
+  </section>
+  <p class="pied">Aucun mot de passe n'est demandé ici. Google vous donnera un code plus tard, au moment de chercher vos factures.</p>
+</main>
+<script>
+const JETON = "__JETON__", $ = s => document.querySelector(s), champ = $("#adresse");
+
+// Domaines qui ne peuvent pas être une boîte Gmail. Les autres (école, entreprise) sont peut-être gérés par Google.
+const AUTRES = /@(outlook|hotmail|live|msn|yahoo|ymail|orange|wanadoo|free|sfr|neuf|laposte|bbox|icloud|me|proton|protonmail|gmx|aol)\.[a-z.]+$/;
+const FAUTES = /@(gmail\.(fr|con|co|cm|om)|g?mial\.com|gmai\.com|gamil\.com|gmal\.com|gmaill\.com)$/;
+function conseiller() {
+  const a = champ.value.trim().toLowerCase(), zone = $("#conseil"), texte = zone.firstElementChild;
+  zone.hidden = true;
+  if (FAUTES.test(a)) {
+    const juste = a.replace(/@.*/, "@gmail.com"), b = document.createElement("button");
+    b.type = "button"; b.className = "btn-lien"; b.style.minHeight = 0; b.style.padding = 0; b.textContent = juste;
+    b.onclick = () => { champ.value = juste; conseiller(); champ.focus(); };
+    texte.replaceChildren("Vouliez-vous écrire ", b, " ?"); zone.hidden = false;
+  } else if (AUTRES.test(a)) {
+    texte.textContent = "La recherche des factures et l'envoi par e-mail fonctionnent seulement avec Gmail. Avec cette adresse, vous pourrez ajouter vos documents vous-même.";
+    zone.hidden = false;
+  }
+}
+const erreur = m => { $("#erreur").textContent = m; $("#erreur").hidden = !m; champ.setAttribute("aria-invalid", !!m); };
+champ.addEventListener("input", () => { erreur(""); conseiller(); });
+$("#form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const adresse = champ.value.trim(), bouton = $("#bouton");
+  if (!adresse) { erreur("Indiquez votre adresse e-mail."); champ.focus(); return; }
+  bouton.disabled = true; bouton.textContent = "Ouverture de vos factures…"; erreur("");
+  try {
+    const r = await fetch("/api/connexion", { method: "POST", headers: { "Content-Type": "application/json", "X-Jeton": JETON }, body: JSON.stringify({ adresse }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok || r.status === 403) { location.reload(); return; }  // 403 : connexion faite ou défaite dans un autre onglet
+    erreur(j.erreur || "La connexion n'a pas fonctionné. Réessayez.");
+  } catch { erreur("L'outil est fermé. Rouvrez-le avec l'icône « Mes factures » du Bureau."); }
+  bouton.disabled = false; bouton.textContent = "Continuer"; champ.focus();
+});
+conseiller();
+champ.focus(); champ.select();
+</script>
+</body>
+</html>

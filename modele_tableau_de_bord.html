@@ -73,6 +73,12 @@ svg{flex:none;display:block}
 .rubrique[aria-pressed="true"]{background:var(--accent-pale);color:var(--accent-fonce);font-weight:600}
 .rubrique .nb{margin-left:auto;color:var(--pale);font-size:14px}
 .pied-nav{margin-top:auto;padding-top:22px;display:grid;gap:10px}
+.compte-nav{padding:0 8px;font-size:14px;line-height:1.35;color:var(--doux)}
+.compte-nav b{display:block;color:var(--texte);font-size:15px;overflow-wrap:anywhere}
+.compte-nav .btn-lien{min-height:32px;padding:4px 0 0;font-size:15px}
+.bloc-code{display:grid;gap:12px;padding:16px;border:1px solid var(--bord);border-radius:12px;background:var(--fond)}
+.bloc-code label{margin:0}.bloc-code .aide{margin:0}
+.compte-code{display:flex;gap:8px;align-items:center;color:var(--succes);overflow-wrap:anywhere}
 .pied-nav .btn{padding:0 10px;font-size:16px;white-space:nowrap}
 .colonne{min-width:0}
 main{max-width:1000px;margin:0 auto;padding:44px 40px 80px}
@@ -401,12 +407,12 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
             <div class="reponse">
               <p>Pour lire vos e-mails et envoyer votre dossier, l'outil a besoin d'un <b>code d'accès Google de 16 lettres</b>. Ce n'est pas votre mot de passe habituel : c'est un code spécial, que vous pouvez supprimer à tout moment.</p>
               <ol class="etapes-code">
-                <li><span>Ouvrez la page <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a> et connectez-vous à votre compte Gmail.</span></li>
+                <li><span>Ouvrez la page <a href="https://myaccount.google.com/apppasswords" data-lien-code target="_blank" rel="noopener">Mots de passe des applications</a> de Google et connectez-vous<span data-si-compte> avec <b data-adresse></b></span>.</span></li>
                 <li><span>Si Google indique que l'option n'est pas disponible, activez d'abord la <a href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" rel="noopener">validation en deux étapes</a>, puis revenez à la page précédente.</span></li>
                 <li><span>Donnez un nom au code, par exemple « Mes factures », puis cliquez sur <b>Créer</b>.</span></li>
                 <li><span>Google affiche un code de 16 lettres. Copiez-le et collez-le dans le champ « Code d'accès Google » de cet outil.</span></li>
               </ol>
-              <p>Le code n'est jamais enregistré sur l'ordinateur : il est redemandé à chaque ouverture de l'outil.</p>
+              <p>Le code n'est jamais enregistré sur l'ordinateur : il est redemandé à chaque ouverture de l'outil. Seule votre adresse e-mail est retenue.</p>
             </div></details>
           <details id="aide-introuvable"><summary><span data-ico="search"></span>Je ne trouve pas la facture d'un objet</summary>
             <div class="reponse">
@@ -455,7 +461,7 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
             <div class="reponse" id="reponse-fichiers"></div></details>
           <details id="aide-securite"><summary><span data-ico="shield"></span>Mes informations sont-elles en sécurité ?</summary>
             <div class="reponse"><ul>
-              <li>Vos factures restent <b>sur cet ordinateur</b>, dans le dossier « Factures » du Bureau. Rien n'est envoyé ailleurs, sauf quand vous envoyez vous-même votre dossier.</li>
+              <li>Vos factures restent <b>sur cet ordinateur</b>, dans le dossier « <span data-nom-dossier>Factures</span> » du Bureau. Rien n'est envoyé ailleurs, sauf quand vous envoyez vous-même votre dossier.</li>
               <li><b>Rien n'est supprimé</b> de votre boîte mail : l'outil ne fait que lire les e-mails et copier les factures.</li>
               <li>Le code d'accès Google n'est <b>jamais enregistré</b>. Vous pouvez le supprimer à tout moment sur la page de Google.</li>
             </ul></div></details>
@@ -502,9 +508,13 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
         <p class="aide" style="margin-top:10px;color:var(--pale);font-size:15px">Pour une assurance, il est utile de remonter loin : un canapé ou un réfrigérateur ont souvent plusieurs années.</p>
       </div>
       <div class="info"><span data-ico="check"></span><span>Les e-mails déjà parcourus ne sont pas relus : seuls les nouveaux sont examinés. Vous pouvez relancer la recherche sans risque.</span></div>
-      <div class="champ" id="c-champ-code" hidden><label for="c-code">Code d'accès Google (16 lettres)</label>
+      <div class="champ bloc-code" id="c-champ-code" hidden>
+        <p class="compte-code"><span data-ico="check"></span><span>Connecté avec <b data-adresse></b></span></p>
+        <p>Il manque seulement le <b>code d'accès Google</b>, qui autorise l'outil à utiliser cette boîte mail.</p>
+        <p><a class="btn" data-lien-code target="_blank" rel="noopener"><span data-ico="lock"></span>Obtenir mon code sur Google</a></p>
+        <label for="c-code">Collez ici les 16 lettres affichées par Google</label>
         <input id="c-code" type="password" autocomplete="off" placeholder="xxxx xxxx xxxx xxxx">
-        <div class="aide"><a href="#aide/aide-code" data-action="fermer-dlg">Comment obtenir ce code ?</a></div></div>
+        <div class="aide">Le code n'est pas enregistré. <a href="#aide/aide-code" data-action="fermer-dlg">Voir les étapes</a></div></div>
       <details class="bloc-plus"><summary>Options avancées</summary>
         <label class="option"><input type="checkbox" id="c-rescanner"><span><b>Relire aussi les e-mails déjà parcourus</b>Plus long. Aucune facture ne sera ajoutée en double.</span></label>
         <label class="option"><input type="checkbox" id="c-tout"><span><b>Examiner tous les documents PDF reçus</b>Même ceux dont l'e-mail ne parle pas de facture. Plus long.</span></label>
@@ -540,9 +550,13 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
           <label class="radio-carte"><input type="radio" name="format" value="separes"><span><b>Les factures une par une</b>Un fichier par facture, sans la liste.</span></label>
         </div>
         <p id="e-resume" style="color:var(--doux);margin-top:10px"></p></div>
-      <div class="champ" id="e-champ-code" hidden><label for="e-code">Code d'accès Google (16 lettres)</label>
+      <div class="champ bloc-code" id="e-champ-code" hidden>
+        <p class="compte-code"><span data-ico="check"></span><span>Connecté avec <b data-adresse></b></span></p>
+        <p>Il manque seulement le <b>code d'accès Google</b>, qui autorise l'outil à utiliser cette boîte mail.</p>
+        <p><a class="btn" data-lien-code target="_blank" rel="noopener"><span data-ico="lock"></span>Obtenir mon code sur Google</a></p>
+        <label for="e-code">Collez ici les 16 lettres affichées par Google</label>
         <input id="e-code" type="password" autocomplete="off" placeholder="xxxx xxxx xxxx xxxx">
-        <div class="aide"><a href="#aide/aide-code" data-action="fermer-dlg">Comment obtenir ce code ?</a></div></div>
+        <div class="aide">Le code n'est pas enregistré. <a href="#aide/aide-code" data-action="fermer-dlg">Voir les étapes</a></div></div>
       <div class="alerte" id="e-erreur" role="alert" hidden></div>
     </div>
     <div class="fen-corps" id="envoyer-ok" hidden>
@@ -672,7 +686,7 @@ let dossier = dossierVide();
 let fichiers = [], parChemin = new Map(), rubriques = [], visibles = [];
 const PROPOSEES = "*proposees";  // filtre « Proposées d'après mon inventaire »
 const etat = { vue: "accueil", rubrique: "", recherche: "", fiche: null, filtreBiens: "", gardes: new Set(), bienCible: null, pieceCible: null };
-let codeConnu = false;
+let codeConnu = false, changerCompte = false;
 
 function indexer() {
   fichiers = []; parChemin = new Map();
@@ -918,11 +932,6 @@ async function retirerInventaire() {
 /* ===================== navigation ===================== */
 const TITRES = { accueil: "Accueil", inventaire: "Mon inventaire", factures: "Mes factures", dossier: "Mon dossier", aide: "Aide" };
 function appliquerRoute() {
-  if (location.hash.startsWith("#relier/")) {  // lien ouvert depuis la page de l'expert
-    let lien = ""; try { lien = decodeURIComponent(location.hash.slice(8)); } catch {}
-    history.replaceState(null, "", "#dossier");
-    if (SUR_ORDI) setTimeout(() => relierExpert(lien), 100); else $("#dlg-icone").showModal();
-  }
   const [vue, ancre] = location.hash.slice(1).split("/");
   etat.vue = TITRES[vue] ? vue : "accueil";
   $$(".vue").forEach(v => { v.hidden = v.id !== "vue-" + etat.vue; });
@@ -958,7 +967,22 @@ function rendreNav() {
       + (utiles.length ? `<div class="titre-groupe">Utiles pour l'assurance</div>` + utiles.map(r => bouton(r.nom, r.nb, r.nom)).join("") : "")
       + (autres.length ? `<div class="titre-groupe">Autres dépenses</div>` + autres.map(r => bouton(r.nom, r.nb, libelleRubrique(r.nom))).join("") : "");
   }
-  $("#pied-nav").innerHTML = SUR_ORDI ? `<button class="btn" type="button" data-action="telephone">${ico("phone")}Voir sur mon téléphone</button>` : "";
+  $("#pied-nav").innerHTML = (data.adresse ? `<div class="compte-nav">Connecté avec <b>${esc(data.adresse)}</b>${changerCompte ? `<button class="btn-lien" type="button" data-action="changer-compte">Changer de compte</button>` : ""}</div>` : "")
+    + (SUR_ORDI ? `<button class="btn" type="button" data-action="telephone">${ico("phone")}Voir sur mon téléphone</button>` : "");
+  $$("[data-adresse]").forEach(el => { el.textContent = data.adresse; });
+  $$("[data-si-compte]").forEach(el => { el.hidden = !data.adresse; });
+  $$("[data-nom-dossier]").forEach(el => { el.textContent = nomDossier(); });
+  $$("[data-lien-code]").forEach(el => { el.href = lienCode(); });
+}
+const nomDossier = () => (data.racine || "").split(/[\\/]/).filter(Boolean).pop() || "Factures";
+const PAGE_CODES = "https://myaccount.google.com/apppasswords";
+/* ouvre la page des codes avec le bon compte Google, même si plusieurs sont ouverts dans le navigateur */
+const lienCode = () => data.adresse ? `https://accounts.google.com/AccountChooser?Email=${encodeURIComponent(data.adresse)}&continue=${encodeURIComponent(PAGE_CODES)}` : PAGE_CODES;
+/* vide : pas de code à donner, ou code plausible ; sinon le message à afficher */
+function verifierCode(champ) {
+  const code = $(champ).value.replace(/\s/g, "");
+  if (!code) return codeConnu ? "" : "Indiquez votre code d'accès Google (16 lettres).";
+  return /^[a-z]{16}$/i.test(code) ? "" : "Ce n'est pas un code d'accès Google : il a 16 lettres, sans chiffre. Votre mot de passe habituel ne fonctionne pas ici.";
 }
 
 /* ===================== accueil ===================== */
@@ -1163,8 +1187,17 @@ const piecesAttendues = () => expert.relie && !expert.etat.clos ? expert.etat.pi
 async function chargerExpert() {
   if (!SERVEUR) return;
   let neuf; try { neuf = await api("/api/expert"); } catch { return; }  // outil ouvert avant la mise à jour
-  const avant = JSON.stringify([expert.etat, expert.erreur]); expert = neuf;
-  if (JSON.stringify([expert.etat, expert.erreur]) !== avant) montrerExpert();
+  recevoirExpert(neuf);
+}
+let minuterieAccord;
+async function recevoirExpert(neuf) {
+  const cle = e => JSON.stringify([e.relie, e.etat, e.erreur, e.attente, e.autre_inventaire]), avant = cle(expert);
+  const accepte = expert.attente && neuf.relie && !expert.relie;
+  expert = neuf;
+  if (cle(expert) !== avant) montrerExpert();
+  clearTimeout(minuterieAccord);
+  if (expert.attente) minuterieAccord = setTimeout(chargerExpert, 3000);
+  if (expert.nouveau || accepte) { etat.filtreBiens = ""; await rafraichir(); rendreVue(); toast("Votre dossier est ouvert chez votre expert : les pièces qu'il demande sont dans « Mon dossier »."); }
 }
 function montrerExpert() {
   const z = $("#carte-expert"); if (z && !z.contains(document.activeElement)) z.innerHTML = carteExpert();
@@ -1174,10 +1207,18 @@ function accueilExpert() {
   const n = piecesAttendues().length;
   return expert.relie ? `<div class="encart pour-tous"><div class="texte"><h3>${n ? `Votre expert attend ${pluriel(n, "pièce", "pièces")}` : "Vous avez envoyé tout ce que votre expert a demandé"}</h3><p>${n ? esc(piecesAttendues().slice(0, 3).map(p => p.nom).join(", ")) + (n > 3 ? "…" : "") : "Il vous préviendra s'il a besoin d'autre chose."}</p></div><a class="btn${n ? " btn-principal" : ""}" href="#dossier">${n ? "Envoyer les pièces" : "Voir mon dossier"}</a></div>` : "";
 }
+/* l'expert est sur un autre ordinateur du même Wi-Fi : il doit accepter la première connexion */
+function rechercheWifi(libelle) {
+  if (!SUR_ORDI) return "";
+  if (expert.attente) return `<div class="info" style="margin-top:14px" role="status">${ico("phone")}<span><b>Demande envoyée.</b> Votre expert doit l'accepter sur son ordinateur. Donnez-lui ce code : <b style="font-size:20px;letter-spacing:2px">${expert.attente}</b><br>S'il ne voit rien, vérifiez avec lui l'adresse e-mail qu'il a indiquée.</span></div>
+    <button type="button" class="btn-lien" data-action="annuler-expert">Annuler la demande</button>`;
+  return `${expert.erreur && !expert.relie ? `<div class="info attention" style="margin-top:14px">${ico("alert")}<span>${esc(expert.erreur)}</span></div>` : ""}<div class="alerte" id="x-erreur" role="alert" style="margin-top:14px" hidden></div>
+    <button type="button" class="btn-lien" data-action="chercher-expert">${libelle}</button>`;
+}
 function carteExpert() {
   if (!SERVEUR) return "";
-  if (!expert.relie) return SUR_ORDI ? `<section class="carte"><h2>Votre expert vous a donné un lien ?</h2><p style="color:var(--doux);margin-top:6px">Collez-le ici pour voir les pièces qu'il demande et les lui envoyer.</p>
-      <div class="actions" style="margin-top:14px"><div class="champ" style="flex:1;min-width:220px"><input id="lien-expert" type="url" aria-label="Lien donné par votre expert" placeholder="http://…/lien/…"></div><button type="button" class="btn" data-action="relier">Relier à mon dossier</button></div></section>` : "";
+  if (!expert.relie) return `<section class="carte"><h2>Le dossier de votre expert</h2>
+      <p style="color:var(--doux);margin-top:6px">Quand votre expert crée votre dossier avec l'adresse <b>${esc(data.adresse)}</b>, les pièces qu'il demande s'affichent ici${expert.attente ? "." : " toutes seules."}</p>${rechercheWifi("Mon expert utilise un autre ordinateur")}</section>`;
   const e = expert.etat, ordre = { refusee: 0, manquante: 1, recue: 3, validee: 4 }, rang = p => ordre[p.statut] + (p.statut === "manquante" && !p.obligatoire ? 1 : 0);
   const ligne = p => {
     const ouverte = ["manquante", "refusee"].includes(p.statut), couleur = { validee: "var(--succes)", recue: "var(--accent)", refusee: "var(--alerte)" }[p.statut] || "var(--pale)";
@@ -1192,23 +1233,24 @@ function carteExpert() {
   return `<section class="carte" style="border:2px solid var(--accent)"><h2>Demandé par votre expert</h2>
     <p style="color:var(--doux);margin-top:6px">Dossier ${e.numero ? `n° ${esc(e.numero)} ` : ""}au nom de ${esc(e.nom)} : ${e.clos ? "votre expert a clôturé ce dossier." : n ? `il manque ${pluriel(n, "pièce", "pièces")}. Vous pouvez les envoyer en plusieurs fois.` : "vous avez envoyé tout ce qui est obligatoire."}</p>
     ${expert.erreur ? `<div class="info attention" style="margin-top:14px">${ico("alert")}<span>${esc(expert.erreur)} Liste vue le ${esc(jourDe(expert.vu_le))}.</span></div>` : ""}
-    <div class="alerte" id="x-erreur" role="alert" style="margin-top:14px" hidden></div>
-    <ul style="list-style:none;margin:16px 0 0;padding:0">${e.pieces.slice().sort((a, b) => rang(a) - rang(b)).map(ligne).join("")}</ul>
-    ${SUR_ORDI ? `<button type="button" class="btn-lien" data-action="delier-expert">Ne plus être relié à cet expert</button>` : ""}</section>`;
+    ${expert.erreur && expert.wifi ? rechercheWifi("Chercher à nouveau mon expert sur le Wi-Fi") : `<div class="alerte" id="x-erreur" role="alert" style="margin-top:14px" hidden></div>`}
+    ${expert.autre_inventaire && !e.clos ? `<div class="info" style="margin-top:14px">${ico("liste")}<span>Votre expert a ${data.inventaire ? "un autre inventaire que le vôtre" : "un inventaire de vos biens"}. <button type="button" class="btn-lien" style="min-height:0;padding:0" data-action="inventaire-expert">Utiliser le sien</button></span></div>` : ""}
+    <ul style="list-style:none;margin:16px 0 0;padding:0">${e.pieces.slice().sort((a, b) => rang(a) - rang(b)).map(ligne).join("")}</ul></section>`;
 }
 const erreurExpert = m => { const z = $("#x-erreur"); if (z) { z.textContent = m; z.hidden = false; z.scrollIntoView({ block: "center" }); } else toast(m, true); };
-async function relierExpert(lien) {
-  if (!lien) { toast("Collez d'abord le lien donné par votre expert.", true); return; }
-  try {
-    const a = await api("/api/expert/apercu", { lien });
-    const inv = a.inventaire && data.inventaire ? "\n\nL'inventaire de ce dossier remplacera le vôtre, sauf si c'est le même. L'ancien ira dans la Corbeille." : "";
-    if (!confirm(`Relier cet outil au dossier de ${a.nom}${a.numero ? ` (n° ${a.numero})` : ""} ?\n\nVotre expert ne reçoit que ce que vous lui envoyez.${inv}`)) return;
-    expert = await api("/api/expert/relier", { lien });
-    etat.filtreBiens = "";
-    document.activeElement?.blur();
-    await rafraichir(); rendreVue(); toast("Vous êtes relié au dossier de votre expert.");
-    if (expert.avertissement) toast(expert.avertissement, true);
-  } catch (e) { toast(e.message, true); }
+async function chercherExpert(bouton, annuler) {
+  bouton.disabled = true; if (!annuler) bouton.textContent = "Recherche sur le Wi-Fi…";
+  let neuf, erreur = "";
+  try { neuf = await api("/api/expert/chercher", { annuler }); } catch (e) { erreur = e.message; }
+  bouton.blur();
+  if (neuf) await recevoirExpert(neuf);
+  montrerExpert();
+  if (erreur) erreurExpert(erreur);
+}
+async function inventaireExpert() {
+  if (data.inventaire && !confirm("Remplacer votre inventaire par celui de votre expert ?\n\nLe vôtre sera mis dans la Corbeille de l'ordinateur. Vos factures ne changent pas.")) return;
+  try { const neuf = await api("/api/expert/inventaire", {}); document.activeElement?.blur(); etat.filtreBiens = ""; await recevoirExpert(neuf); await rafraichir(); rendreVue(); toast("L'inventaire de votre expert est dans « Mon inventaire »."); }
+  catch (e) { erreurExpert(e.message); }
 }
 async function pieceExpert(liste, code) {
   for (const f of liste) {
@@ -1421,9 +1463,10 @@ function rendreAide() {
        <div class="actions"><button type="button" class="btn" data-action="telephone">${ico("phone")}Voir sur mon téléphone</button></div>`
     : ACCES === "telephone" ? `<p>Vous y êtes déjà ! Cette page fonctionne tant que « Mes factures » reste ouvert sur l'ordinateur.</p>`
     : `<p>Ouvrez l'outil avec l'icône « Mes factures » du Bureau, puis cliquez sur <b>Voir sur mon téléphone</b>.</p>`;
-  $("#reponse-fichiers").innerHTML = `<p>Toutes vos factures sont dans le dossier <b>« Factures »</b> sur le Bureau de l'ordinateur, rangées par rubrique.</p>`
+  $("#reponse-fichiers").innerHTML = `<p>Toutes vos factures sont dans le dossier <b>« ${esc(nomDossier())} »</b> sur le Bureau de l'ordinateur, rangées par rubrique.</p>`
     + (SUR_ORDI ? `<div class="actions"><button type="button" class="btn" data-action="explorer" data-chemin="">${ico("monitor")}Ouvrir le dossier sur l'ordinateur</button></div>` : "");
-  $("#actions-aide").innerHTML = SUR_ORDI ? `<button type="button" class="btn" data-action="quitter">${ico("power")}Fermer l'outil</button>` : "";
+  $("#actions-aide").innerHTML = (changerCompte ? `<button type="button" class="btn" data-action="changer-compte">Changer de compte</button>` : "")
+    + (SUR_ORDI ? `<button type="button" class="btn" data-action="quitter">${ico("power")}Fermer l'outil</button>` : "");
 }
 
 /* ===================== serveur ===================== */
@@ -1484,7 +1527,8 @@ async function lancerRecherche() {
   const du = $("#c-du").value, au = $("#c-au").value;
   if (!du || !au) { erreurChercher("Choisissez une période."); return; }
   if (du > au) { erreurChercher("La date de début doit être avant la date de fin."); return; }
-  if (!codeConnu && !$("#c-code").value.trim()) { $("#c-champ-code").hidden = false; erreurChercher("Indiquez votre code d'accès Google (16 lettres)."); $("#c-code").focus(); return; }
+  const refus = verifierCode("#c-code");
+  if (refus) { $("#c-champ-code").hidden = false; erreurChercher(refus); $("#c-code").focus(); return; }
   erreurChercher("");
   const btn = $("#btn-lancer"); btn.disabled = true;
   try {
@@ -1560,7 +1604,8 @@ function erreurEnvoi(msg) { const a = $("#e-erreur"); a.textContent = msg; a.hid
 async function confirmerEnvoi() {
   const a = $("#e-a").value.trim();
   if (!a) { erreurEnvoi("Indiquez l'adresse e-mail de votre assureur."); $("#e-a").focus(); return; }
-  if (!codeConnu && !$("#e-code").value.trim()) { $("#e-champ-code").hidden = false; erreurEnvoi("Indiquez votre code d'accès Google (16 lettres)."); $("#e-code").focus(); return; }
+  const refus = verifierCode("#e-code");
+  if (refus) { $("#e-champ-code").hidden = false; erreurEnvoi(refus); $("#e-code").focus(); return; }
   if (dossier.email_assureur !== a) { dossier.email_assureur = a; }
   await sauverMaintenant();
   const btn = $("#btn-envoyer"); btn.disabled = true; btn.lastChild.textContent = "Envoi en cours…";
@@ -1635,10 +1680,9 @@ document.addEventListener("click", async ev => {
     case "delier": delierBien(bien, c); break;
     case "refuser": refuser(bien, c); break;
     case "revoir-refus": revoirRefus(bien); break;
-    case "relier": relierExpert($("#lien-expert").value.trim()); break;
-    case "delier-expert":
-      if (!confirm("Ne plus être relié à cet expert ?\n\nCe que vous avez déjà envoyé reste chez lui.")) break;
-      try { expert = await api("/api/expert/delier", {}); el.blur(); rendreVue(); } catch (e) { toast(e.message, true); } break;
+    case "chercher-expert": chercherExpert(el); break;
+    case "annuler-expert": chercherExpert(el, true); break;
+    case "inventaire-expert": inventaireExpert(); break;
     case "piece-expert": etat.bienCible = null; etat.pieceCible = el.dataset.code; $("#choisir-fichiers").click(); break;
     case "dossier-expert": dossierExpert(el); break;
     case "photo-bien": if (!SERVEUR) { $("#dlg-icone").showModal(); break; } etat.pieceCible = null; etat.bienCible = bien; $("#choisir-fichiers").click(); break;
@@ -1671,6 +1715,10 @@ document.addEventListener("click", async ev => {
       catch (e) { el.disabled = false; el.lastChild.textContent = "Afficher le code à scanner"; const a = $("#t-erreur"); if (a) { a.textContent = e.message; a.hidden = false; } }
       break;
     case "desactiver-telephone": try { await api("/api/telephone", { activer: false }); } catch {} rendreTelephone({ actif: false }); toast("L'accès depuis le téléphone est arrêté."); break;
+    case "changer-compte":
+      if (!confirm(`Changer de compte ?\n\nLes factures et le dossier de ${data.adresse} restent sur cet ordinateur. Vous les retrouverez en vous reconnectant avec cette adresse.`)) break;
+      try { await sauverMaintenant(); await api("/api/deconnexion", {}); location.replace("/"); } catch (e) { toast(e.message, true); }
+      break;
     case "quitter":
       if (!confirm("Fermer l'outil Mes factures ? Vous pourrez le rouvrir avec l'icône du Bureau.")) break;
       try { await api("/api/quitter", {}); } catch {}
@@ -1726,7 +1774,7 @@ window.addEventListener("hashchange", appliquerRoute);
 window.addEventListener("afterprint", () => { $("#impression").innerHTML = ""; });
 ecranTel.addEventListener?.("change", () => { if (etat.fiche) rendreFiche(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - dernierRafraichissement > 5000) { rafraichir(); chargerExpert(); } });
-setInterval(() => { if (!document.hidden && expert.relie) chargerExpert(); }, 20000);
+setInterval(() => { if (!document.hidden) chargerExpert(); }, 20000);
 
 /* ===================== démarrage ===================== */
 (async function demarrer() {
@@ -1735,14 +1783,13 @@ setInterval(() => { if (!document.hidden && expert.relie) chargerExpert(); }, 20
   poserIcones();
   indexer();
   await chargerDossier();
-  const parLien = location.hash.startsWith("#relier/");
   appliquerRoute();
   if (SERVEUR) {
     chargerExpert();
-    api("/api/etat").then(e => { codeConnu = !!e.mot_de_passe_connu; }).catch(() => {});
+    api("/api/etat").then(e => { codeConnu = !!e.mot_de_passe_connu; changerCompte = !!e.changer_compte; rendreNav(); rendreAide(); }).catch(() => {});
     api("/api/synchro").then(e => { recherche.etat = e; if (e.en_cours) { recherche.enCoursVu = true; suivreRecherche(); } }).catch(() => {});
   }
-  if (!parLien && !stock.lire("bienvenue", false)) $("#dlg-bienvenue").showModal();
+  if (!stock.lire("bienvenue", false)) $("#dlg-bienvenue").showModal();
 })();
 })();
 </script>
