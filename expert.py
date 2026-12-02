@@ -1,0 +1,783 @@
+#!/usr/bin/env python3
+"""
+Espace expert : suivi de la collecte des pièces, dossier par dossier.
+
+  python expert.py              # ouvre l'espace expert dans le navigateur
+  python expert.py --raccourci  # crée l'icône « Espace expert » sur le Bureau
+
+Tout reste sur cet ordinateur, dans « Dossiers sinistrés » sur le Bureau : un dossier par assuré, avec son
+suivi (suivi.json) et les pièces reçues. La liste des pièces à fournir après un incendie se modifie dans
+pieces_a_fournir.csv (avec Excel).
+
+Le PDF envoyé par l'assuré depuis « Mes factures » contient une fiche de suivi (fenyx.json) : quand l'expert
+dépose ce PDF, le bon dossier est retrouvé et mis à jour.
+
+L'expert peut aussi déposer un inventaire des biens (modèle MAIF rempli) : un dossier est créé. Chaque dossier a
+un lien secret (/lien/<clé>) à donner à l'assuré : « Mes factures » y lit les pièces demandées et y dépose les
+siennes. Par défaut le lien ne marche que sur cet ordinateur ; l'expert peut l'ouvrir au réseau Wi-Fi.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import hashlib
+import html
+import json
+import mimetypes
+import os
+import re
+import secrets
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+import webbrowser
+from io import BytesIO
+from pathlib import Path
+from urllib.parse import parse_qs, quote, unquote, urlparse
+
+import inventaire as moteur_inventaire
+from tableau_de_bord import (FICHIER_SUIVI, SIGNATURES, PdfReader, _Gestionnaire, _Serveur, _texte, ip_reseau_local,
+                             nom_de_fichier_sur, normaliser, vers_corbeille)
+
+APP_ID = "fenyx-expert"
+PORTS = (8785, 8786, 8787, 0)
+PORT_RESEAU = 8795               # fixe, pour que les liens déjà donnés restent valables
+RE_CLE = re.compile(r"[A-Za-z0-9_-]{32}")
+ICI = Path(__file__).resolve().parent
+NOM_RACINE = "Dossiers sinistrés"
+NOM_SUIVI = "suivi.json"
+DELAI_RELANCE = 7               # jours sans nouvelle avant de conseiller une relance
+LIMITE_FICHIER = 40 * 1024 * 1024
+STATUTS = ("manquante", "recue", "validee", "refusee", "sans_objet")
+ETAPES = ("a_contacter", "en_attente", "en_cours", "a_verifier", "complet", "clos")
+CHAMPS = {"nom": 120, "telephone": 40, "email": 200, "adresse": 300, "assureur": 120, "numero": 80, "notes": 5000}
+RE_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+RE_ID = re.compile(r"[0-9a-f]{12}")
+
+
+def maintenant() -> str:
+    return dt.datetime.now().isoformat(timespec="seconds")
+
+
+def _date(v) -> str:
+    v = _texte(v, 10)
+    try:
+        return dt.date.fromisoformat(v).isoformat() if RE_DATE.fullmatch(v) else ""
+    except ValueError:
+        return ""
+
+
+def _nombre(v) -> float | None:
+    return round(float(v), 2) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v < 10**9 else None
+
+
+# ---------------------------------------------------------------------------
+# Pièces à fournir
+# ---------------------------------------------------------------------------
+def lire_referentiel(chemin: Path = ICI / "pieces_a_fournir.csv") -> list[dict]:
+    brut = chemin.read_bytes()
+    try:
+        texte = brut.decode("utf-8-sig")
+    except UnicodeDecodeError:  # Excel enregistre souvent dans le codage de Windows
+        texte = brut.decode("cp1252", "replace")
+    lignes = []
+    for l in csv.DictReader(texte.splitlines(), delimiter=";"):
+        l = {k: (v or "").strip() for k, v in l.items() if isinstance(k, str) and not isinstance(v, list)}
+        if l.get("code") and l.get("piece"):
+            lignes.append({"code": l["code"], "nom": l["piece"], "de": l.get("a_demander_a") or "Assuré",
+                           "condition": l.get("condition", ""), "obligatoire": normaliser(l.get("obligatoire", "")) == "oui",
+                           "aide": l.get("aide", "")})
+    return lignes
+
+
+def pieces_attendues(dossier: dict, referentiel: list[dict]) -> list[dict]:
+    conditions = {"", dossier.get("occupation")} | ({"pret"} if dossier.get("pret") else set())
+    return [r for r in referentiel if r["condition"] in conditions]
+
+
+def ajuster_pieces(dossier: dict, referentiel: list[dict]) -> None:
+    """Met la liste en accord avec le logement et le prêt, sans jamais perdre une pièce déjà traitée."""
+    attendues = pieces_attendues(dossier, referentiel)
+    actuelles = {p["code"]: p for p in dossier["pieces"]}
+    liste = []
+    for r in attendues:
+        p = actuelles.pop(r["code"], None) or {"code": r["code"], "statut": "manquante", "maj_le": "", "motif": "", "fichiers": []}
+        liste.append({**p, **{k: r[k] for k in ("nom", "de", "obligatoire", "aide")}})
+    liste += [p for p in actuelles.values()
+              if p["code"].startswith("perso-") or p["statut"] != "manquante" or p["fichiers"]]
+    dossier["pieces"] = liste
+
+
+# ---------------------------------------------------------------------------
+# État d'avancement
+# ---------------------------------------------------------------------------
+def resumer(d: dict, aujourd_hui: dt.date | None = None) -> dict:
+    aujourd_hui = aujourd_hui or dt.date.today()
+    requises = [p for p in d["pieces"] if p["obligatoire"] and p["statut"] != "sans_objet"]
+    validees = [p for p in requises if p["statut"] == "validee"]
+    recues = [p for p in requises if p["statut"] == "recue"]
+    manquantes = [p for p in requises if p["statut"] in ("manquante", "refusee")]
+    a_verifier = [p for p in d["pieces"] if p["statut"] == "recue"]
+    chez_assure = [p for p in manquantes if p["de"] != "Assureur"]
+    contacts = [e["le"] for e in d["evenements"] if e["type"] == "contact"]
+    mouvements = [e["le"] for e in d["evenements"] if e["type"] in ("contact", "reception", "lien")]
+    joint = bool(contacts or d.get("relie_le"))  # l'assuré sait ce qu'il doit fournir
+    if d["clos_le"]:
+        etape = "clos"
+    elif a_verifier:
+        etape = "a_verifier"
+    elif not manquantes:
+        etape = "complet"
+    elif not joint and chez_assure:
+        etape = "a_contacter"
+    elif any(p["statut"] == "validee" or p["fichiers"] for p in d["pieces"]
+             if p["de"] != "Assureur" and not (p["code"] == "inventaire" and d.get("biens"))):  # fourni par l'expert
+        etape = "en_cours"
+    else:
+        etape = "en_attente"
+    silence = (aujourd_hui - dt.date.fromisoformat(max(mouvements)[:10])).days if mouvements else None
+    reste = (dt.date.fromisoformat(d["date_limite"]) - aujourd_hui).days if d["date_limite"] else None
+    ouvert = etape not in ("clos", "complet")
+    return {"etape": etape, "requises": len(requises), "validees": len(validees), "recues": len(recues),
+            "manquantes": [p["nom"] for p in manquantes], "a_verifier": len(a_verifier), "silence": silence,
+            "a_relancer": bool(ouvert and joint and chez_assure and silence is not None and silence >= DELAI_RELANCE),
+            "nb_contacts": len(contacts), "dernier_contact": max(contacts, default=""),
+            "jours_restants": reste if ouvert else None, "en_retard": bool(ouvert and reste is not None and reste < 0),
+            "total_justifie": round(sum(j["montant"] or 0 for j in d["justificatifs"]), 2)}
+
+
+# ---------------------------------------------------------------------------
+# Fiche de suivi contenue dans le PDF de l'assuré
+# ---------------------------------------------------------------------------
+def lire_fiche(pdf: bytes) -> dict | None:
+    """Fiche de suivi écrite par « Mes factures » ; contenu venu de l'extérieur, donc entièrement filtré."""
+    try:
+        jointes = PdfReader(BytesIO(pdf), strict=False).attachments
+        brut = json.loads(jointes[FICHIER_SUIVI][0].decode("utf-8"))
+        if not isinstance(brut, dict) or brut.get("format") != 1:
+            return None
+        lignes = []
+        for l in (brut.get("justificatifs") or [])[:500]:
+            if isinstance(l, dict) and re.fullmatch(r"[0-9a-f]{16}", str(l.get("id"))):
+                lignes.append({"id": l["id"], "objet": _texte(l.get("objet"), 200), "nature": _texte(l.get("nature"), 60),
+                               "date": _date(l.get("date")), "magasin": _texte(l.get("magasin"), 120), "montant": _nombre(l.get("montant")),
+                               "biens": [_texte(b, 200) for b in (l.get("biens") or [])[:50] if isinstance(b, str)]})
+        inv = brut.get("inventaire")
+        if isinstance(inv, dict):
+            inv = {k: _nombre(inv.get(k)) or 0 for k in ("nb", "total", "justifies")}
+        else:
+            inv = None
+        return {"nom": _texte(brut.get("nom"), 120).strip(), "numero": _texte(brut.get("numero"), 80).strip(),
+                "date_sinistre": _date(brut.get("date_sinistre")), "justificatifs": lignes, "inventaire": inv}
+    except Exception:  # PDF abîmé ou sans fiche
+        return None
+
+
+def deviner(lu: dict) -> dict:
+    """Ce que l'inventaire permet de préremplir ; l'expert vérifie ensuite."""
+    nom = re.split(r"\s[–—-]\s|,", lu["titulaire"])[0].strip()
+    texte = normaliser(lu["description"])
+    if re.search(r"\bloue|\blocataire|\bbailleur|\ben location", texte):
+        occupation = "locataire"
+    else:
+        occupation = "proprietaire"
+    return {"nom": nom or "Assuré à identifier", "occupation": occupation, "notes": lu["description"]}
+
+
+def _cle(v: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", normaliser(v))
+
+
+def _cle_nom(v: str) -> tuple[str, ...]:
+    return tuple(sorted(re.findall(r"[a-z0-9]+", normaliser(v))))
+
+
+class EspaceExpert:
+    def __init__(self, racine: Path):
+        racine.mkdir(parents=True, exist_ok=True)
+        self.racine = racine.resolve()
+        self.jeton = secrets.token_urlsafe(32)
+        self.port: int | None = None
+        self._serveur: _Serveur | None = None
+        self._serveur_reseau: _Serveur | None = None
+        self.ip: str | None = None  # forcée pour les tests ; sinon détectée
+        self.port_reseau = PORT_RESEAU
+        self.reseau: str | None = None  # « adresse:port » quand les liens sont ouverts au Wi-Fi
+        self._verrou = threading.RLock()
+        self._derniere = time.monotonic()
+
+    def activite(self) -> None:
+        self._derniere = time.monotonic()
+
+    # -- lecture et écriture -----------------------------------------------------
+    def _tous(self) -> list[tuple[Path, dict]]:
+        trouves = []
+        for f in sorted(self.racine.glob(f"*/{NOM_SUIVI}")):
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+                if RE_ID.fullmatch(d["id"]):
+                    trouves.append((f.parent, d))
+            except (OSError, ValueError, KeyError, TypeError):
+                print(f"  Suivi illisible, ignoré : {f}")
+        return trouves
+
+    def _trouver(self, ident) -> tuple[Path, dict]:
+        for chemin, d in self._tous():
+            if d["id"] == ident:
+                return chemin, d
+        raise Refus(404, "Ce dossier est introuvable : il a peut-être été supprimé.")
+
+    def _ecrire(self, chemin: Path, d: dict) -> None:
+        (chemin / "pieces").mkdir(parents=True, exist_ok=True)
+        temporaire = chemin / (NOM_SUIVI + ".tmp")
+        temporaire.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(temporaire, chemin / NOM_SUIVI)  # jamais de suivi à moitié écrit
+
+    def donnees(self) -> dict:
+        with self._verrou:
+            return {"dossiers": [{**d, "resume": resumer(d)} for _, d in self._tous()],
+                    "delai_relance": DELAI_RELANCE, "reseau": self.reseau}
+
+    # -- lien donné à l'assuré -----------------------------------------------------
+    def lien(self, corps: dict) -> dict:
+        if "reseau" in corps:
+            self.ouvrir_reseau() if corps["reseau"] else self.fermer_reseau()
+            (self.racine / "reglages.json").write_text(json.dumps({"reseau": bool(self.reseau)}), encoding="utf-8")
+        chemin, d = self._trouver(corps.get("id"))
+        if corps.get("couper"):
+            if d.get("cle"):
+                d.update(cle="", relie_le="")
+                self._noter(d, "note", "Lien de l'assuré coupé")
+                self._ecrire(chemin, d)
+        elif not d.get("cle"):
+            d["cle"] = secrets.token_urlsafe(24)
+            self._ecrire(chemin, d)
+        return {}
+
+    def ouvrir_reseau(self) -> None:
+        if self._serveur_reseau:
+            return
+        ip = self.ip or ip_reseau_local()
+        if not ip:
+            raise Refus(409, "Cet ordinateur n'est connecté à aucun réseau Wi-Fi.")
+        gestionnaire = type("GestionnaireLien", (_GestionnaireExpert,), {"tdb": self, "distant": True})
+        try:
+            self._serveur_reseau = _Serveur((ip, self.port_reseau), gestionnaire)
+        except OSError:
+            raise Refus(409, "L'accès par le Wi-Fi n'a pas pu être ouvert. Redémarrez l'espace expert, puis réessayez.") from None
+        self.reseau = f"{ip}:{self._serveur_reseau.server_address[1]}"
+        threading.Thread(target=self._serveur_reseau.serve_forever, daemon=True).start()
+
+    def fermer_reseau(self) -> None:
+        serveur, self._serveur_reseau, self.reseau = self._serveur_reseau, None, None
+        if serveur:
+            serveur.shutdown()
+            serveur.server_close()
+
+    def par_cle(self, cle: str) -> tuple[Path, dict]:
+        if RE_CLE.fullmatch(cle or ""):
+            for chemin, d in self._tous():
+                if d.get("cle") and secrets.compare_digest(d["cle"], cle):
+                    return chemin, d
+        raise Refus(404, "Ce lien n'est plus valable. Demandez un nouveau lien à votre expert.")
+
+    @staticmethod
+    def vue_assure(d: dict) -> dict:
+        """Seules informations visibles par l'assuré : ni notes, ni historique, ni pièces de l'assureur."""
+        return {"nom": d["nom"], "numero": d["numero"], "date_sinistre": d["date_sinistre"],
+                "clos": bool(d["clos_le"]), "inventaire": bool(d.get("inventaire_pdf")),
+                "pieces": [{**{k: p[k] for k in ("code", "nom", "de", "obligatoire", "aide", "statut", "motif")}, "nb": len(p["fichiers"])}
+                           for p in d["pieces"] if p["de"] != "Assureur" and p["statut"] != "sans_objet"]}
+
+    def relier(self, cle: str) -> dict:
+        chemin, d = self.par_cle(cle)
+        if not d.get("relie_le"):
+            d["relie_le"] = maintenant()
+            self._noter(d, "lien", "L'assuré a relié « Mes factures » à ce dossier")
+            self._ecrire(chemin, d)
+        return self.vue_assure(d)
+
+    def recevoir_assure(self, cle: str, action: str, donnees: bytes, nom: str, code: str) -> dict:
+        _, d = self.par_cle(cle)
+        if d["clos_le"]:
+            raise Refus(409, "Votre expert a clôturé ce dossier : il n'accepte plus de documents.")
+        if action == "dossier":
+            fiche = lire_fiche(donnees)
+            if fiche is None:
+                raise Refus(422, "Ce dossier n'a pas pu être lu par l'espace expert.")
+            self.importer(donnees, nom, d["id"], complet=True)
+        else:
+            p = self._piece(d, code)
+            if p["de"] == "Assureur":
+                raise Refus(404, "Cette pièce n'est pas dans le dossier.")
+            if p["statut"] == "validee":
+                raise Refus(409, "Votre expert a déjà validé cette pièce.")
+            self.joindre(donnees, nom, d["id"], code, "envoyée par l'assuré")
+        return self.vue_assure(self.par_cle(cle)[1])
+
+    @staticmethod
+    def _noter(d: dict, genre: str, quoi: str, le: str | None = None) -> None:
+        d["evenements"].append({"le": le or maintenant(), "type": genre, "quoi": quoi})
+
+    # -- dossiers ------------------------------------------------------------------
+    def enregistrer(self, corps: dict) -> dict:
+        ident = corps.get("id")
+        if ident:
+            chemin, d = self._trouver(ident)
+        else:
+            d = {"id": secrets.token_hex(6), "cree_le": maintenant(), "clos_le": "", "exemple": False, "pieces": [],
+                 "justificatifs": [], "inventaire": None, "evenements": [], "occupation": "proprietaire",
+                 "pret": False, "date_sinistre": "", "date_limite": "", **{k: "" for k in CHAMPS}}
+            chemin = None
+        for k, n in CHAMPS.items():
+            if k in corps:
+                d[k] = _texte(corps[k], n).strip()
+        for k in ("date_sinistre", "date_limite"):
+            if k in corps:
+                d[k] = _date(corps[k])
+        if corps.get("occupation") in ("proprietaire", "locataire"):
+            d["occupation"] = corps["occupation"]
+        if "pret" in corps:
+            d["pret"] = corps["pret"] is True
+        if not d["nom"]:
+            raise Refus(400, "Indiquez le nom de l'assuré.")
+        ajuster_pieces(d, lire_referentiel())
+        if chemin is None:
+            chemin = self.racine / f"{nom_de_fichier_sur(d['nom'])} ({d['id'][:4]})"
+            self._noter(d, "note", "Dossier créé")
+        self._ecrire(chemin, d)
+        return {"id": d["id"]}
+
+    def piece(self, corps: dict) -> dict:
+        chemin, d = self._trouver(corps.get("id"))
+        p = self._piece(d, corps.get("code"))
+        statut = corps.get("statut")
+        if statut not in STATUTS:
+            raise Refus(400, "Statut inconnu.")
+        motif = _texte(corps.get("motif"), 300).strip() if statut == "refusee" else ""
+        if statut != p["statut"] or motif != p["motif"]:
+            libelle = {"manquante": "remise en attente", "recue": "reçue", "validee": "validée",
+                       "refusee": "à refaire", "sans_objet": "non nécessaire"}[statut]
+            self._noter(d, "reception" if statut == "recue" else "piece", f"{p['nom']} : {libelle}{f' ({motif})' if motif else ''}")
+            p.update(statut=statut, motif=motif, maj_le=maintenant())
+            self._ecrire(chemin, d)
+        return {}
+
+    @staticmethod
+    def _piece(d: dict, code) -> dict:
+        p = next((p for p in d["pieces"] if p["code"] == code), None)
+        if p is None:
+            raise Refus(404, "Cette pièce n'est pas dans le dossier.")
+        return p
+
+    def ajouter_piece(self, corps: dict) -> dict:
+        chemin, d = self._trouver(corps.get("id"))
+        nom = _texte(corps.get("nom"), 150).strip()
+        if not nom:
+            raise Refus(400, "Indiquez le nom de la pièce.")
+        d["pieces"].append({"code": f"perso-{secrets.token_hex(4)}", "nom": nom, "de": _texte(corps.get("de"), 60).strip() or "Assuré",
+                            "obligatoire": True, "aide": "", "statut": "manquante", "maj_le": "", "motif": "", "fichiers": []})
+        self._noter(d, "piece", f"{nom} : ajoutée à la liste")
+        self._ecrire(chemin, d)
+        return {}
+
+    def contact(self, corps: dict) -> dict:
+        chemin, d = self._trouver(corps.get("id"))
+        canal = {"sms": "par SMS", "email": "par e-mail", "telephone": "par téléphone"}.get(corps.get("canal"))
+        if not canal:
+            raise Refus(400, "Indiquez comment l'assuré a été contacté.")
+        premier = not any(e["type"] == "contact" for e in d["evenements"])
+        self._noter(d, "contact", f"{'Première demande' if premier else 'Relance'} {canal}")
+        self._ecrire(chemin, d)
+        return {}
+
+    def clore(self, corps: dict) -> dict:
+        chemin, d = self._trouver(corps.get("id"))
+        d["clos_le"] = maintenant() if corps.get("clos") else ""
+        self._noter(d, "note", "Dossier clôturé" if d["clos_le"] else "Dossier rouvert")
+        self._ecrire(chemin, d)
+        return {}
+
+    def supprimer(self, corps: dict) -> dict:
+        chemin, _ = self._trouver(corps.get("id"))
+        if not vers_corbeille(chemin):
+            raise Refus(500, "Le dossier n'a pas pu être mis à la Corbeille. Fermez ses fichiers, puis réessayez.")
+        return {}
+
+    def explorer(self, corps: dict) -> dict:
+        chemin = self._trouver(corps["id"])[0] if corps.get("id") else self.racine
+        subprocess.Popen(f'explorer "{chemin}"')
+        return {}
+
+    # -- fichiers reçus --------------------------------------------------------------
+    def _ranger(self, chemin: Path, donnees: bytes, nom: str) -> str:
+        ext = next((e for s, e in SIGNATURES.items() if donnees.startswith(s)), None)
+        if ext is None:
+            raise Refus(415, "Seuls les documents PDF et les photos (JPEG, PNG) sont acceptés.")
+        (chemin / "pieces").mkdir(parents=True, exist_ok=True)
+        base, n = f"{dt.date.today().isoformat()} {nom_de_fichier_sur(nom)}", 1
+        cible = chemin / "pieces" / f"{base}.{ext}"
+        while cible.exists():
+            if cible.read_bytes() == donnees:
+                return cible.name
+            n += 1
+            cible = chemin / "pieces" / f"{base} ({n}).{ext}"
+        cible.write_bytes(donnees)
+        return cible.name
+
+    def _recevoir(self, d: dict, code: str, fichier: str) -> None:
+        p = next((p for p in d["pieces"] if p["code"] == code), None)
+        if p is None:
+            return
+        if fichier not in [f["nom"] for f in p["fichiers"]]:
+            p["fichiers"].append({"nom": fichier, "le": maintenant()})
+        p.update(statut="recue", motif="", maj_le=maintenant())
+
+    def joindre(self, donnees: bytes, nom: str, ident: str, code: str, quoi: str = "reçue") -> dict:
+        chemin, d = self._trouver(ident)
+        p = self._piece(d, code)
+        self._recevoir(d, code, self._ranger(chemin, donnees, nom))
+        self._noter(d, "reception", f"{p['nom']} : {quoi}")
+        self._ecrire(chemin, d)
+        return {"id": ident}
+
+    def importer_inventaire(self, donnees: bytes, nom: str, ident: str) -> dict:
+        """Inventaire des biens rempli : crée le dossier (ou complète celui qui est ouvert)."""
+        try:
+            lu = moteur_inventaire.lire_inventaire(donnees)
+        except ValueError as e:
+            if "ressemble" not in str(e):
+                raise Refus(422, str(e)) from None
+            raise Refus(422, "Ce fichier n'est ni un inventaire des biens, ni un envoi de « Mes factures ». Si c'est une "
+                             "pièce, ouvrez le dossier de l'assuré et ajoutez-la sur la bonne ligne.") from None
+        empreinte = hashlib.sha256(donnees).hexdigest()[:16]
+        if not ident:
+            for _, d in self._tous():
+                if d.get("inventaire_id") == empreinte:
+                    return {"id": d["id"], "nom": d["nom"], "deja": True}
+        cree = not ident or ident == "nouveau"
+        if cree:
+            ident = self.enregistrer(deviner(lu))["id"]
+        chemin, d = self._trouver(ident)
+        d["inventaire_pdf"] = self._ranger(chemin, donnees, nom)
+        d["inventaire_id"] = empreinte
+        d["biens"] = [{k: b[k] for k in ("id", "piece", "libelle", "valeur")} for b in lu["biens"]]
+        d["inventaire"] = {"nb": len(d["biens"]), "total": lu["total"], "justifies": self._justifies(d), "recu_le": maintenant()}
+        self._recevoir(d, "inventaire", d["inventaire_pdf"])
+        for p in d["pieces"]:
+            if p["code"] == "inventaire":
+                p["statut"] = "validee"  # déposé par l'expert lui-même
+        self._noter(d, "piece", f"Inventaire ajouté : {len(d['biens'])} biens")
+        d["cle"] = d.get("cle") or secrets.token_urlsafe(24)
+        self._ecrire(chemin, d)
+        return {"id": ident, "nom": d["nom"], "cree": cree, "biens": len(d["biens"])}
+
+    @staticmethod
+    def _justifies(d: dict) -> int:
+        return len({b for j in d["justificatifs"] for b in j.get("biens", [])} & {b["id"] for b in d.get("biens", [])})
+
+    def importer(self, donnees: bytes, nom: str, ident: str, complet: bool = False) -> dict:
+        """PDF préparé par l'assuré avec « Mes factures ». ident : dossier choisi, « nouveau », ou vide (à retrouver).
+        complet : envoi par le lien, qui contient toujours tout le dossier (ce que l'assuré a retiré disparaît)."""
+        fiche = lire_fiche(donnees)
+        if fiche is None:
+            return self.importer_inventaire(donnees, nom, ident)
+        tous = self._tous()
+        if not ident:
+            candidats = [d for _, d in tous if fiche["numero"] and _cle(d["numero"]) == _cle(fiche["numero"])]
+            if not candidats and fiche["nom"]:
+                candidats = [d for _, d in tous if _cle_nom(d["nom"]) == _cle_nom(fiche["nom"])
+                             and not (fiche["numero"] and d["numero"])]  # même nom mais autre numéro : autre sinistre
+            if len(candidats) != 1:
+                return {"choix": {"nom": fiche["nom"], "numero": fiche["numero"], "nb": len(fiche["justificatifs"])}}
+            ident = candidats[0]["id"]
+        if ident == "nouveau":
+            ident = self.enregistrer({"nom": fiche["nom"] or "Assuré à identifier", "numero": fiche["numero"],
+                                      "date_sinistre": fiche["date_sinistre"]})["id"]
+        chemin, d = self._trouver(ident)
+        for k in ("numero", "date_sinistre"):
+            d[k] = d[k] or fiche[k]
+        connus = {j["id"]: j for j in d["justificatifs"]}
+        nouveaux = [j for j in fiche["justificatifs"] if j["id"] not in connus]
+        for j in fiche["justificatifs"]:
+            if j["id"] in connus:
+                connus[j["id"]].update(j)  # objet ou montant corrigé par l'assuré
+            else:
+                d["justificatifs"].append({**j, "recu_le": maintenant()})
+        if complet:
+            gardes = {j["id"] for j in fiche["justificatifs"]}
+            d["justificatifs"] = [j for j in d["justificatifs"] if j["id"] in gardes]
+        if d.get("biens"):
+            d["inventaire"]["justifies"] = self._justifies(d)
+        elif fiche["inventaire"]:
+            d["inventaire"] = {**fiche["inventaire"], "recu_le": maintenant()}
+        fichier = self._ranger(chemin, donnees, nom)
+        if nouveaux:
+            if any(not j["nature"].startswith("Photo") for j in nouveaux):
+                self._recevoir(d, "justificatifs", fichier)
+            if any(j["nature"].startswith("Photo") for j in nouveaux):
+                self._recevoir(d, "photos", fichier)
+                if not any(p["code"] == "photos" for p in d["pieces"]):
+                    self._recevoir(d, "justificatifs", fichier)
+        self._noter(d, "reception", f"Envoi de l'assuré : {len(nouveaux)} nouveau{'x' if len(nouveaux) > 1 else ''} "
+                                    f"justificatif{'s' if len(nouveaux) > 1 else ''}")
+        self._ecrire(chemin, d)
+        return {"id": ident, "nom": d["nom"], "nouveaux": len(nouveaux)}
+
+    def fichier(self, ident: str, nom: str) -> Path | None:
+        try:
+            chemin, _ = self._trouver(ident)
+        except Refus:
+            return None
+        base = (chemin / "pieces").resolve()
+        f = (base / nom).resolve()
+        return f if f.parent == base and f.is_file() and f.suffix.lower() in (".pdf", ".jpg", ".png") else None
+
+    # -- exemples --------------------------------------------------------------------
+    def exemples(self, corps: dict) -> dict:
+        for chemin, d in self._tous():
+            if d.get("exemple") and not vers_corbeille(chemin):
+                raise Refus(500, "Les exemples n'ont pas pu être mis à la Corbeille.")
+        if corps.get("ajouter"):
+            from exemples_expert import creer_exemples
+            creer_exemples(self)
+        return {}
+
+    # -- démarrage -------------------------------------------------------------------
+    def quitter(self, corps: dict | None = None) -> dict:
+        if self._serveur:
+            threading.Thread(target=self._serveur.shutdown, daemon=True).start()
+        return {}
+
+    def lancer(self, ouvrir: bool = True, ports=PORTS) -> None:
+        gestionnaire = type("GestionnaireExpert", (_GestionnaireExpert,), {"tdb": self})
+        for port in ports:
+            try:
+                self._serveur = _Serveur(("127.0.0.1", port), gestionnaire)
+                break
+            except OSError:
+                continue
+        if self._serveur is None:
+            sys.exit("Aucun port disponible pour ouvrir l'espace expert.")
+        self.port = self._serveur.server_address[1]
+        try:
+            if json.loads((self.racine / "reglages.json").read_text(encoding="utf-8")).get("reseau"):
+                self.ouvrir_reseau()
+        except (OSError, ValueError, Refus):
+            pass  # pas de Wi-Fi : l'expert verra la case décochée
+        url = f"http://127.0.0.1:{self.port}/"
+        print(f"Espace expert : {url}", flush=True)
+        if ouvrir:
+            webbrowser.open(url)
+
+        def surveiller():
+            while True:
+                time.sleep(60)
+                if time.monotonic() - self._derniere > 10 * 3600:
+                    return self._serveur.shutdown()
+        threading.Thread(target=surveiller, daemon=True).start()
+        try:
+            self._serveur.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            self.fermer_reseau()
+            self._serveur.server_close()
+
+
+class Refus(Exception):
+    def __init__(self, code: int, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+def construire_page(donnees: dict, jeton: str) -> str:
+    """Le logo est repris de la page « Mes factures » : un seul endroit à changer."""
+    sinistre = (ICI / "modele_tableau_de_bord.html").read_text(encoding="utf-8")
+    logo = re.search(r'\.logo\{background-image:url\("(data:image/[^"]+)"', sinistre)
+    icone = re.search(r'<link rel="icon"[^>]*href="(data:image/[^"]+)"', sinistre)
+    js = json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    page = (ICI / "modele_expert.html").read_text(encoding="utf-8")
+    return (page.replace("__LOGO__", logo.group(1) if logo else "").replace("__ICONE__", icone.group(1) if icone else "")
+            .replace('"__JETON__"', json.dumps(jeton)).replace("/*__DONNEES__*/null", js))
+
+
+PAGE_LIEN = """<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votre dossier après l'incendie</title><style>body{font:18px/1.55 "Segoe UI",system-ui,sans-serif;background:#f2f7fd;color:#10264d;margin:0;padding:24px 16px}
+main{max-width:560px;margin:8vh auto;background:#fff;border:1px solid #cddded;border-radius:16px;padding:30px}h1{font-size:26px;line-height:1.25;margin:0 0 12px}
+p{margin:12px 0}.b{display:inline-block;background:#0f4fa8;color:#fff;font-weight:600;text-decoration:none;border-radius:10px;padding:13px 22px;margin:8px 0}
+.n{color:#40557a;font-size:16px}input{width:100%;box-sizing:border-box;font:15px monospace;padding:10px;border:1.5px solid #7890b1;border-radius:9px}</style></head><body><main>__CORPS__</main></body></html>"""
+
+
+class _GestionnaireExpert(_Gestionnaire):
+    tdb: EspaceExpert
+
+    # -- lien de l'assuré : la clé secrète du lien tient lieu d'autorisation ------------
+    def _lien(self, corps: bytes | None = None) -> None:
+        url = urlparse(self.path)
+        morceaux = url.path.split("/")  # ["", "lien", clé, action]
+        cle, action = (morceaux + ["", ""])[2:4]
+        try:
+            with self.tdb._verrou:
+                if corps is not None:
+                    if action == "relier":
+                        return self._json(200, self.tdb.relier(cle))
+                    if action not in ("piece", "dossier"):
+                        raise Refus(404, "Route inconnue.")
+                    if not corps:
+                        raise Refus(400, "Le fichier est vide.")
+                    code = parse_qs(url.query).get("code", [""])[0]
+                    return self._json(200, self.tdb.recevoir_assure(cle, action, corps, unquote(self.headers.get("X-Nom-Fichier", "")), code))
+                chemin, d = self.tdb.par_cle(cle)
+                if action == "etat":
+                    return self._json(200, self.tdb.vue_assure(d))
+                if action == "inventaire" and d.get("inventaire_pdf"):
+                    return self._envoyer_octets(200, (chemin / "pieces" / d["inventaire_pdf"]).read_bytes(), "application/pdf")
+                if action:
+                    raise Refus(404, "Route inconnue.")
+                lien = f"http://{self.headers.get('Host', '')}/lien/{cle}"
+                corps_page = (f"<h1>Votre dossier après l'incendie</h1><p>Votre expert a préparé un dossier au nom de <b>{html.escape(d['nom'])}</b>. "
+                              f"Vous pouvez y déposer vos documents depuis « Mes factures ».</p>"
+                              f"<p>1. Ouvrez « Mes factures » avec l'icône de votre Bureau.<br>2. Revenez ici et cliquez sur ce bouton.</p>"
+                              f"<a class='b' href='http://127.0.0.1:8765/#relier/{quote(lien, safe='')}'>Ouvrir mon dossier</a>"
+                              f"<p class='n'>Si le bouton ne marche pas, copiez ce lien dans « Mes factures », page « Mon dossier » :</p>"
+                              f"<input readonly onfocus='this.select()' aria-label='Lien' value='{html.escape(lien, quote=True)}'>")
+                return self._envoyer_octets(200, PAGE_LIEN.replace("__CORPS__", corps_page).encode("utf-8"), "text/html; charset=utf-8",
+                                            {"X-Frame-Options": "DENY"})
+        except Refus as e:
+            if corps is None and not action:
+                return self._envoyer_octets(e.code, PAGE_LIEN.replace("__CORPS__", f"<h1>Lien non valable</h1><p>{html.escape(str(e))}</p>").encode("utf-8"),
+                                            "text/html; charset=utf-8")
+            return self._json(e.code, {"erreur": str(e)})
+        except OSError:
+            return self._json(500, {"erreur": "Le document n'a pas pu être enregistré par l'espace expert."})
+
+    def do_HEAD(self):
+        self.send_error(405)
+
+    def do_GET(self):
+        self.tdb.activite()
+        url = urlparse(self.path)
+        if url.path.startswith("/lien/"):
+            return self._lien()
+        if self.distant:  # par le Wi-Fi, rien d'autre que les liens
+            return self.send_error(404)
+        if not self._hote_ok():
+            return self.send_error(403)
+        if url.path == "/api/ping":
+            return self._json(200, {"app": APP_ID})
+        if url.path == "/":
+            return self._envoyer_octets(200, construire_page(self.tdb.donnees(), self.tdb.jeton).encode("utf-8"),
+                                        "text/html; charset=utf-8", {"X-Frame-Options": "DENY"})
+        if url.path == "/fichier":
+            q = parse_qs(url.query)
+            f = self.tdb.fichier(q.get("id", [""])[0], q.get("nom", [""])[0])
+            if f is None:
+                return self.send_error(404)
+            return self._envoyer_octets(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "application/octet-stream")
+        if url.path == "/api/donnees" and self._jeton_ok():
+            return self._json(200, self.tdb.donnees())
+        return self.send_error(404)
+
+    def do_POST(self):
+        self.tdb.activite()
+        origine = self.headers.get("Origin")
+        if urlparse(self.path).path.startswith("/lien/"):
+            try:
+                longueur = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                longueur = 0
+            if longueur > LIMITE_FICHIER:
+                self.close_connection = True
+                return self._json(413, {"erreur": f"Ce fichier est trop lourd (maximum {LIMITE_FICHIER // 1048576} Mo)."})
+            try:
+                with self.tdb._verrou:
+                    self.tdb.par_cle(urlparse(self.path).path.split("/")[2])  # clé vérifiée avant de lire le fichier
+            except Refus as e:
+                self.close_connection = True
+                return self._json(e.code, {"erreur": str(e)})
+            return self._lien(self.rfile.read(longueur) if longueur > 0 else b"")
+        if self.distant:
+            return self.send_error(404)
+        if not self._hote_ok() or not self._jeton_ok() or (origine and urlparse(origine).netloc not in self._origines()):
+            return self._json(403, {"erreur": "Accès refusé. Rechargez la page."})
+        url = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        try:
+            longueur = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            longueur = 0
+        envoi = url.path in ("/api/joindre", "/api/importer")
+        if longueur > (LIMITE_FICHIER if envoi else 1_000_000):
+            self.close_connection = True
+            return self._json(413, {"erreur": f"Ce fichier est trop lourd (maximum {LIMITE_FICHIER // 1048576} Mo)."})
+        corps = self.rfile.read(longueur) if longueur > 0 else b""
+        try:
+            with self.tdb._verrou:
+                if envoi:
+                    if not corps:
+                        raise Refus(400, "Le fichier est vide.")
+                    nom = unquote(self.headers.get("X-Nom-Fichier", ""))
+                    r = (self.tdb.joindre(corps, nom, q.get("id", ""), q.get("code", "")) if url.path == "/api/joindre"
+                         else self.tdb.importer(corps, nom, q.get("id", "")))
+                else:
+                    actions = {"/api/dossier": self.tdb.enregistrer, "/api/piece": self.tdb.piece,
+                               "/api/piece/ajouter": self.tdb.ajouter_piece, "/api/contact": self.tdb.contact,
+                               "/api/clore": self.tdb.clore, "/api/lien": self.tdb.lien, "/api/supprimer": self.tdb.supprimer,
+                               "/api/explorer": self.tdb.explorer, "/api/exemples": self.tdb.exemples,
+                               "/api/quitter": self.tdb.quitter}
+                    if url.path not in actions:
+                        raise Refus(404, "Route inconnue.")
+                    objet = json.loads(corps or b"{}")
+                    if not isinstance(objet, dict):
+                        raise ValueError
+                    r = actions[url.path](objet)
+                return self._json(200, {"ok": True, **r, "donnees": self.tdb.donnees()})
+        except Refus as e:
+            return self._json(e.code, {"erreur": str(e)})
+        except ValueError:
+            return self._json(400, {"erreur": "Requête invalide."})
+        except OSError as e:
+            return self._json(500, {"erreur": f"Le fichier n'a pas pu être enregistré ({e.strerror})."})
+
+
+def deja_ouvert() -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{PORTS[0]}/api/ping", timeout=1.5) as r:
+            return json.loads(r.read()).get("app") == APP_ID
+    except Exception:
+        return False
+
+
+def creer_raccourci(bureau: Path) -> Path:
+    pythonw = Path(sys.executable).with_name("pythonw.exe")
+    lien = bureau / "Espace expert.lnk"
+    q = lambda v: str(v).replace("'", "''")  # noqa: E731
+    subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                    f"$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{q(lien)}');"
+                    f"$s.TargetPath='{q(pythonw if pythonw.exists() else sys.executable)}';"
+                    f"$s.Arguments='\"{q(ICI / 'expert.py')}\"';$s.WorkingDirectory='{q(ICI)}';"
+                    f"$s.Description='Suivi des dossiers après incendie';$s.IconLocation='{q(ICI / 'logo.ico')}';$s.Save()"],
+                   check=True, capture_output=True)
+    return lien
+
+
+def main() -> None:
+    from telecharger_factures import dossier_bureau
+    parser = argparse.ArgumentParser(description="Suivi des dossiers après incendie pour l'expert.")
+    parser.add_argument("--raccourci", action="store_true", help="crée l'icône « Espace expert » sur le Bureau")
+    parser.add_argument("--dossier", type=Path, default=None, help=f"emplacement des dossiers (défaut : Bureau\\{NOM_RACINE})")
+    args = parser.parse_args()
+    if args.raccourci:
+        print(f"Raccourci créé : {creer_raccourci(dossier_bureau())}")
+    elif deja_ouvert():
+        webbrowser.open(f"http://127.0.0.1:{PORTS[0]}/")
+    else:
+        EspaceExpert(args.dossier or dossier_bureau() / NOM_RACINE).lancer()
+
+
+if __name__ == "__main__":
+    main()

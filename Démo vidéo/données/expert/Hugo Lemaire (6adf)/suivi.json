@@ -1,0 +1,219 @@
+{
+ "id": "6adf134e010d",
+ "cree_le": "2026-11-21T09:00:00",
+ "clos_le": "",
+ "exemple": true,
+ "pieces": [
+  {
+   "code": "mission",
+   "statut": "validee",
+   "maj_le": "2026-11-28T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Ordre de mission",
+   "de": "Assureur",
+   "obligatoire": true,
+   "aide": "Transmis par la compagnie au début du dossier."
+  },
+  {
+   "code": "contrat",
+   "statut": "validee",
+   "maj_le": "2026-11-28T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Contrat d'assurance (conditions particulières)",
+   "de": "Assureur",
+   "obligatoire": true,
+   "aide": "Garanties, plafonds et franchise."
+  },
+  {
+   "code": "declaration",
+   "statut": "validee",
+   "maj_le": "2026-11-28T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Déclaration de sinistre",
+   "de": "Assuré",
+   "obligatoire": true,
+   "aide": "Copie de la déclaration faite à l'assureur."
+  },
+  {
+   "code": "identite",
+   "statut": "validee",
+   "maj_le": "2026-11-28T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Pièce d'identité",
+   "de": "Assuré",
+   "obligatoire": true,
+   "aide": "Carte d'identité ou passeport. Si elle a été détruite : récépissé de la demande de renouvellement."
+  },
+  {
+   "code": "rib",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "RIB",
+   "de": "Assuré",
+   "obligatoire": true,
+   "aide": "Pour le versement de l'indemnité."
+  },
+  {
+   "code": "inventaire",
+   "statut": "refusee",
+   "maj_le": "2026-11-28T14:00:00",
+   "motif": "valeurs non remplies",
+   "fichiers": [],
+   "nom": "Inventaire des biens endommagés ou volés",
+   "de": "Assuré",
+   "obligatoire": true,
+   "aide": "La liste des biens, pièce par pièce, avec leur valeur."
+  },
+  {
+   "code": "justificatifs",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Factures et preuves d'achat",
+   "de": "Assuré",
+   "obligatoire": true,
+   "aide": "Factures, tickets de caisse, e-mails de commande."
+  },
+  {
+   "code": "photos",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Photos des dommages",
+   "de": "Assuré",
+   "obligatoire": true,
+   "aide": "Vues d'ensemble et vues de près."
+  },
+  {
+   "code": "photos_avant",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Photos des biens avant le sinistre",
+   "de": "Assuré",
+   "obligatoire": false,
+   "aide": "Elles aident à prouver l'existence des biens sans facture."
+  },
+  {
+   "code": "releves",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Relevés bancaires des achats sans facture",
+   "de": "Assuré",
+   "obligatoire": false,
+   "aide": "Seulement les lignes utiles : le reste peut être masqué."
+  },
+  {
+   "code": "devis",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Devis de remise en état",
+   "de": "Artisan",
+   "obligatoire": true,
+   "aide": "Un devis par corps de métier."
+  },
+  {
+   "code": "bail",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Contrat de location (bail)",
+   "de": "Assuré",
+   "obligatoire": true,
+   "aide": ""
+  },
+  {
+   "code": "etat_des_lieux",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "État des lieux d'entrée",
+   "de": "Assuré",
+   "obligatoire": false,
+   "aide": ""
+  },
+  {
+   "code": "pompiers",
+   "statut": "validee",
+   "maj_le": "2026-11-28T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Attestation d'intervention des pompiers",
+   "de": "Pompiers",
+   "obligatoire": true,
+   "aide": "À demander au service départemental d'incendie et de secours (SDIS)."
+  },
+  {
+   "code": "entretien",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Justificatif de ramonage ou d'entretien de la chaudière",
+   "de": "Assuré",
+   "obligatoire": false,
+   "aide": "Si le feu est parti d'un appareil de chauffage."
+  },
+  {
+   "code": "relogement",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Factures de relogement provisoire",
+   "de": "Assuré",
+   "obligatoire": false,
+   "aide": "Si le logement est inhabitable."
+  }
+ ],
+ "justificatifs": [],
+ "inventaire": null,
+ "evenements": [
+  {
+   "le": "2026-11-21T09:00:00",
+   "type": "note",
+   "quoi": "Dossier créé"
+  },
+  {
+   "le": "2026-11-23T10:00:00",
+   "type": "contact",
+   "quoi": "Première demande par e-mail"
+  },
+  {
+   "le": "2026-11-28T14:00:00",
+   "type": "reception",
+   "quoi": "Pièces reçues par e-mail"
+  },
+  {
+   "le": "2026-11-30T10:00:00",
+   "type": "contact",
+   "quoi": "Relance par SMS"
+  }
+ ],
+ "occupation": "locataire",
+ "pret": false,
+ "date_sinistre": "2026-11-20",
+ "date_limite": "2027-01-01",
+ "nom": "Hugo Lemaire",
+ "telephone": "06 39 98 00 04",
+ "email": "exemple4@example.com",
+ "adresse": "",
+ "assureur": "Assurance Exemple",
+ "numero": "EX-2026-104",
+ "notes": ""
+}

@@ -1,0 +1,19 @@
+﻿code;piece;a_demander_a;condition;obligatoire;aide
+mission;Ordre de mission;Assureur;;oui;Transmis par la compagnie au début du dossier.
+contrat;Contrat d'assurance (conditions particulières);Assureur;;oui;Garanties, plafonds et franchise.
+declaration;Déclaration de sinistre;Assuré;;oui;Copie de la déclaration faite à l'assureur.
+identite;Pièce d'identité;Assuré;;oui;Carte d'identité ou passeport. Si elle a été détruite : récépissé de la demande de renouvellement.
+rib;RIB;Assuré;;oui;Pour le versement de l'indemnité.
+inventaire;Inventaire des biens endommagés ou volés;Assuré;;oui;La liste des biens, pièce par pièce, avec leur valeur.
+justificatifs;Factures et preuves d'achat;Assuré;;oui;Factures, tickets de caisse, e-mails de commande.
+photos;Photos des dommages;Assuré;;oui;Vues d'ensemble et vues de près.
+photos_avant;Photos des biens avant le sinistre;Assuré;;non;Elles aident à prouver l'existence des biens sans facture.
+releves;Relevés bancaires des achats sans facture;Assuré;;non;Seulement les lignes utiles : le reste peut être masqué.
+devis;Devis de remise en état;Artisan;;oui;Un devis par corps de métier.
+propriete;Attestation de propriété;Notaire;proprietaire;oui;À demander au notaire par l'assuré (parfois payante). Une copie de l'acte de vente peut aussi convenir.
+pret;Attestation de prêt ou mainlevée;Banque;pret;oui;À demander à la banque par l'assuré lui-même : elle est nécessaire pour débloquer le règlement.
+bail;Contrat de location (bail);Assuré;locataire;oui;
+etat_des_lieux;État des lieux d'entrée;Assuré;locataire;non;
+pompiers;Attestation d'intervention des pompiers;Pompiers;;oui;À demander au service départemental d'incendie et de secours (SDIS).
+entretien;Justificatif de ramonage ou d'entretien de la chaudière;Assuré;;non;Si le feu est parti d'un appareil de chauffage.
+relogement;Factures de relogement provisoire;Assuré;;non;Si le logement est inhabitable.

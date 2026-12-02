@@ -1,0 +1,238 @@
+{
+ "id": "5bd13159c56f",
+ "cree_le": "2026-10-04T09:00:00",
+ "clos_le": "",
+ "exemple": true,
+ "pieces": [
+  {
+   "code": "mission",
+   "statut": "validee",
+   "maj_le": "2026-11-24T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Ordre de mission",
+   "de": "Assureur",
+   "obligatoire": true,
+   "aide": "Transmis par la compagnie au début du dossier."
+  },
+  {
+   "code": "contrat",
+   "statut": "validee",
+   "maj_le": "2026-11-24T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Contrat d'assurance (conditions particulières)",
+   "de": "Assureur",
+   "obligatoire": true,
+   "aide": "Garanties, plafonds et franchise."
+  },
+  {
+   "code": "declaration",
+   "statut": "validee",
+   "maj_le": "2026-11-24T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Déclaration de sinistre",
+   "de": "Assuré",
+   "obligatoire": true,
+   "aide": "Copie de la déclaration faite à l'assureur."
+  },
+  {
+   "code": "identite",
+   "statut": "validee",
+   "maj_le": "2026-11-24T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Pièce d'identité",
+   "de": "Assuré",
+   "obligatoire": true,
+   "aide": "Carte d'identité ou passeport. Si elle a été détruite : récépissé de la demande de renouvellement."
+  },
+  {
+   "code": "rib",
+   "statut": "validee",
+   "maj_le": "2026-11-24T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "RIB",
+   "de": "Assuré",
+   "obligatoire": true,
+   "aide": "Pour le versement de l'indemnité."
+  },
+  {
+   "code": "inventaire",
+   "statut": "validee",
+   "maj_le": "2026-11-24T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Inventaire des biens endommagés ou volés",
+   "de": "Assuré",
+   "obligatoire": true,
+   "aide": "La liste des biens, pièce par pièce, avec leur valeur."
+  },
+  {
+   "code": "justificatifs",
+   "statut": "validee",
+   "maj_le": "2026-11-24T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Factures et preuves d'achat",
+   "de": "Assuré",
+   "obligatoire": true,
+   "aide": "Factures, tickets de caisse, e-mails de commande."
+  },
+  {
+   "code": "photos",
+   "statut": "validee",
+   "maj_le": "2026-11-24T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Photos des dommages",
+   "de": "Assuré",
+   "obligatoire": true,
+   "aide": "Vues d'ensemble et vues de près."
+  },
+  {
+   "code": "photos_avant",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Photos des biens avant le sinistre",
+   "de": "Assuré",
+   "obligatoire": false,
+   "aide": "Elles aident à prouver l'existence des biens sans facture."
+  },
+  {
+   "code": "releves",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Relevés bancaires des achats sans facture",
+   "de": "Assuré",
+   "obligatoire": false,
+   "aide": "Seulement les lignes utiles : le reste peut être masqué."
+  },
+  {
+   "code": "devis",
+   "statut": "validee",
+   "maj_le": "2026-11-24T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Devis de remise en état",
+   "de": "Artisan",
+   "obligatoire": true,
+   "aide": "Un devis par corps de métier."
+  },
+  {
+   "code": "propriete",
+   "statut": "validee",
+   "maj_le": "2026-11-24T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Attestation de propriété",
+   "de": "Notaire",
+   "obligatoire": true,
+   "aide": "À demander au notaire par l'assuré (parfois payante). Une copie de l'acte de vente peut aussi convenir."
+  },
+  {
+   "code": "pret",
+   "statut": "validee",
+   "maj_le": "2026-11-24T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Attestation de prêt ou mainlevée",
+   "de": "Banque",
+   "obligatoire": true,
+   "aide": "À demander à la banque par l'assuré lui-même : elle est nécessaire pour débloquer le règlement."
+  },
+  {
+   "code": "pompiers",
+   "statut": "validee",
+   "maj_le": "2026-11-24T14:00:00",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Attestation d'intervention des pompiers",
+   "de": "Pompiers",
+   "obligatoire": true,
+   "aide": "À demander au service départemental d'incendie et de secours (SDIS)."
+  },
+  {
+   "code": "entretien",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Justificatif de ramonage ou d'entretien de la chaudière",
+   "de": "Assuré",
+   "obligatoire": false,
+   "aide": "Si le feu est parti d'un appareil de chauffage."
+  },
+  {
+   "code": "relogement",
+   "statut": "manquante",
+   "maj_le": "",
+   "motif": "",
+   "fichiers": [],
+   "nom": "Factures de relogement provisoire",
+   "de": "Assuré",
+   "obligatoire": false,
+   "aide": "Si le logement est inhabitable."
+  }
+ ],
+ "justificatifs": [
+  {
+   "id": "b48fa1cb25652cc9",
+   "objet": "Salon de jardin",
+   "nature": "Facture",
+   "date": "2023-11-28",
+   "magasin": "Leroy Merlin",
+   "montant": 399,
+   "recu_le": "2026-11-24T14:00:00"
+  },
+  {
+   "id": "7b5ebbaeba1f8167",
+   "objet": "Store banne",
+   "nature": "Facture",
+   "date": "2024-05-06",
+   "magasin": "Castorama",
+   "montant": 890,
+   "recu_le": "2026-11-24T14:00:00"
+  }
+ ],
+ "inventaire": {
+  "nb": 21,
+  "total": 8900,
+  "justifies": 18,
+  "recu_le": "2026-11-24T14:00:00"
+ },
+ "evenements": [
+  {
+   "le": "2026-10-04T09:00:00",
+   "type": "note",
+   "quoi": "Dossier créé"
+  },
+  {
+   "le": "2026-10-11T10:00:00",
+   "type": "contact",
+   "quoi": "Première demande par e-mail"
+  },
+  {
+   "le": "2026-11-24T14:00:00",
+   "type": "reception",
+   "quoi": "Envoi de l'assuré : 2 nouveaux justificatifs"
+  }
+ ],
+ "occupation": "proprietaire",
+ "pret": true,
+ "date_sinistre": "2026-10-03",
+ "date_limite": "2026-12-06",
+ "nom": "Famille Roussel",
+ "telephone": "06 39 98 00 06",
+ "email": "exemple6@example.com",
+ "adresse": "",
+ "assureur": "Assurance Exemple",
+ "numero": "EX-2026-106",
+ "notes": ""
+}

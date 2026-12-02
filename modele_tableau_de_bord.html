@@ -1,0 +1,1750 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes factures</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<style>
+:root{
+  /* couleurs tirées du logo : ciel, bleu du toit et de l'oiseau, or des fenêtres et des ailes */
+  --fond:#f2f7fd;--surface:#fff;--surface-2:#e8f1fb;--bord:#cddded;--bord-fort:#7890b1;
+  --texte:#10264d;--doux:#40557a;--pale:#55698c;
+  --accent:#0f4fa8;--accent-fonce:#0c3b7d;--accent-pale:#dcebfc;
+  --or:#ffb43b;--or-pale:#fff1d6;
+  --succes:#1d6a48;--succes-pale:#e0f3ea;
+  --alerte:#b3261e;--alerte-pale:#fdeae8;
+  --note:#7a4700;--note-pale:#fff1d6;
+  --rayon:16px;
+  --police:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--texte);font:17px/1.55 var(--police)}
+h1,h2,h3{line-height:1.25;margin:0}
+h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:21px;font-weight:700}
+h3{font-size:18px;font-weight:700}
+p{margin:0}
+a{color:var(--accent)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{flex:none;display:block}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.visuel-cache{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.evitement{position:absolute;left:8px;top:-60px;background:var(--accent);color:#fff;padding:10px 16px;border-radius:8px;z-index:100}
+.evitement:focus{top:8px}
+
+/* ---------- boutons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:10px;
+  border:1.5px solid var(--bord-fort);background:var(--surface);color:var(--texte);font-weight:600;text-decoration:none;text-align:center;line-height:1.2}
+.btn:hover{background:var(--surface-2)}
+.btn-principal{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-principal:hover{background:var(--accent-fonce);border-color:var(--accent-fonce)}
+.btn-danger{color:var(--alerte);border-color:#efb9b4}
+.btn-petit{min-height:40px;padding:0 14px;font-size:15px}
+.btn[disabled]{opacity:.6;cursor:progress}
+.btn-lien{border:0;background:none;padding:6px 2px;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:40px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* ---------- structure ---------- */
+.app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+.nav-ordi{position:sticky;top:0;height:100vh;overflow:auto;background:var(--surface);border-right:1px solid var(--bord);display:flex;flex-direction:column;padding:22px 16px}
+.marque{display:flex;gap:12px;align-items:center;padding:0 8px 22px}
+.logo{background:center/contain no-repeat;flex:none}  /* image : tout en bas de l'en-tête */
+.marque .logo{width:58px;height:58px}
+.barre-tel .logo{width:44px;height:44px}
+.marque b{display:block;font-size:19px}
+.marque span{display:block;font-size:14px;color:var(--doux);line-height:1.3}
+.menu{display:grid;gap:4px}
+.menu a{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;border-radius:10px;color:var(--texte);text-decoration:none;font-weight:600}
+.menu a:hover{background:var(--surface-2)}
+.menu a[aria-current="page"]{background:var(--accent-pale);color:var(--accent-fonce)}
+.pastille{margin-left:auto;min-width:28px;height:26px;padding:0 8px;border-radius:99px;background:var(--surface-2);color:var(--doux);font-size:14px;display:grid;place-items:center;font-weight:600}
+.menu a[aria-current="page"] .pastille{background:#fff;color:var(--accent-fonce)}
+.pastille.forte,.menu a[aria-current="page"] .pastille.forte{background:var(--or);color:var(--texte)}
+.rubriques-ordi{margin-top:22px;border-top:1px solid var(--bord);padding-top:18px}
+.titre-groupe{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--pale);padding:12px 14px 6px}
+.rubrique{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 14px;border:0;border-radius:9px;background:none;text-align:left;font-size:16px;color:var(--texte)}
+.rubrique:hover{background:var(--surface-2)}
+.rubrique[aria-pressed="true"]{background:var(--accent-pale);color:var(--accent-fonce);font-weight:600}
+.rubrique .nb{margin-left:auto;color:var(--pale);font-size:14px}
+.pied-nav{margin-top:auto;padding-top:22px;display:grid;gap:10px}
+.pied-nav .btn{padding:0 10px;font-size:16px;white-space:nowrap}
+.colonne{min-width:0}
+main{max-width:1000px;margin:0 auto;padding:44px 40px 80px}
+.barre-tel,.onglets-tel{display:none}
+.intro{font-size:18px;color:var(--doux);margin-top:10px;max-width:720px}
+.carte{background:var(--surface);border:1px solid var(--bord);border-radius:var(--rayon);padding:26px}
+.pile{display:grid;gap:20px}
+
+/* ---------- accueil ---------- */
+.entete-accueil{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 30px;align-items:center}
+.entete-accueil .logo{width:148px;height:148px}
+.vague{grid-column:1/-1;display:block;width:100%;height:30px;color:var(--accent);margin-top:10px}
+#dlg-bienvenue .logo{width:104px;height:104px;margin:26px auto 0}
+#dlg-bienvenue .fen-tete{text-align:center;padding-top:14px}
+.etapes{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:16px}
+.etape{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;background:var(--surface);border:1px solid var(--bord);border-radius:var(--rayon);padding:24px 26px}
+.etape.active{border:2px solid var(--accent);padding:23px 25px}
+.num{width:44px;height:44px;border-radius:50%;background:var(--surface-2);color:var(--doux);display:grid;place-items:center;font-weight:700;font-size:19px}
+.etape.active .num{background:var(--or);color:var(--texte)}
+.etape.faite .num{background:var(--succes-pale);color:var(--succes)}
+.etape p{color:var(--doux);margin-top:6px}
+.statut{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;color:var(--doux);font-size:16px}
+.etape.faite .statut{color:var(--succes)}
+.etape .actions{margin-top:16px}
+.rassurances{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rassurances li{display:flex;gap:10px;align-items:flex-start;color:var(--doux);font-size:16px}
+.rassurances svg{color:var(--succes);margin-top:3px}
+.encart{display:flex;gap:18px;align-items:center;margin-top:28px;background:var(--surface);border:1px dashed var(--bord-fort);border-radius:var(--rayon);padding:20px 24px}
+.encart .texte{flex:1}
+.encart p{color:var(--doux)}
+
+/* ---------- factures ---------- */
+.recherche{margin-top:28px}
+.recherche label{display:block;font-weight:700;font-size:19px;margin-bottom:10px}
+.champ-recherche{position:relative}
+.champ-recherche svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--pale)}
+.champ-recherche input{width:100%;min-height:58px;padding:0 18px 0 50px;border:1.5px solid var(--bord-fort);border-radius:12px;background:var(--surface);font-size:18px}
+.champ-recherche input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-pale)}
+.chips{display:none}
+.resultat{margin-top:22px;color:var(--doux);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.mois{font-size:16px;font-weight:700;color:var(--doux);margin:30px 0 12px;text-transform:none}
+.liste{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.facture{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--surface);border:1px solid var(--bord);border-radius:var(--rayon);padding:14px 18px 14px 14px}
+.facture.choisie{border:2px solid var(--succes);padding:13px 17px 13px 13px}
+.vignette{width:96px;height:72px;padding:0;border:1px solid var(--bord);border-radius:8px;overflow:hidden;background:#fff;display:block}
+.vignette img{width:100%;height:100%;object-fit:cover;object-position:top}
+.vignette .vide{display:grid;place-items:center;height:100%;color:var(--pale)}
+.titre-facture{border:0;background:none;padding:0;font-size:19px;font-weight:700;text-align:left;color:var(--texte)}
+.titre-facture:hover{text-decoration:underline}
+.meta{color:var(--doux);font-size:16px;margin-top:2px}
+.montant{margin-top:4px;font-weight:600}
+.a-verifier{font-weight:400;color:var(--pale);font-size:14px}
+.extrait{margin-top:6px;font-size:15px;color:var(--doux);background:var(--note-pale);border-radius:6px;padding:4px 8px;display:inline-block}
+.extrait mark{background:#ffd98a;color:inherit;border-radius:3px;padding:0 2px}
+.etiquette{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:1px 8px;background:var(--surface-2);color:var(--doux);margin-left:6px;vertical-align:2px}
+.btn-dossier{min-width:210px}
+.btn-dossier[aria-pressed="true"]{background:var(--succes-pale);border-color:var(--succes);color:var(--succes)}
+.vide-etat{text-align:center;padding:48px 24px;background:var(--surface);border:1px dashed var(--bord-fort);border-radius:var(--rayon);margin-top:24px}
+.vide-etat h2{margin-bottom:8px}
+.vide-etat p{color:var(--doux);max-width:520px;margin:0 auto 18px}
+
+/* ---------- inventaire ---------- */
+.filtres{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 4px}
+.filtres button{min-height:46px;padding:0 18px;border-radius:99px;border:1.5px solid var(--bord-fort);background:var(--surface);font-weight:600;font-size:16px}
+.filtres button:hover{background:var(--surface-2)}
+.filtres button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.filtres button b{margin-left:6px}
+.piece{margin-top:30px}
+.piece>h2{margin-bottom:12px}
+.biens{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.bien{background:var(--surface);border:1px solid var(--bord);border-radius:var(--rayon);padding:18px 20px}
+.bien.justifie{border:2px solid var(--succes);padding:17px 19px}
+.bien-tete{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 18px}
+.bien-etat{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:16px;color:var(--pale)}
+.bien-etat.propose{background:var(--or-pale);color:var(--note);border-radius:99px;padding:3px 14px}
+.bien-etat.justifie{color:var(--succes)}
+.propositions{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.proposition{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;align-items:center;border-top:1px solid var(--bord);padding-top:12px}
+.proposition .vignette{width:76px;height:60px}
+.proposition .extrait{overflow-wrap:anywhere}
+.proposition-actions{display:grid;gap:8px;min-width:200px}
+.bien .actions{margin-top:12px}
+.bien .suite{margin-top:12px;color:var(--pale);font-size:15px}
+.correspond{margin-top:6px;font-size:15px;color:var(--note);background:var(--or-pale);border-radius:6px;padding:3px 10px;display:inline-block}
+.correspond.fait{color:var(--succes);background:var(--succes-pale)}
+.pied-inventaire{margin-top:34px}
+
+/* ---------- dossier ---------- */
+.grille-champs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.champ label{display:block;font-weight:600;margin-bottom:6px}
+.champ input,.champ textarea{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--bord-fort);border-radius:10px;background:var(--surface)}
+.champ textarea{min-height:150px;resize:vertical;line-height:1.5}
+.champ input:focus,.champ textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-pale)}
+.champ .aide{font-size:15px;color:var(--pale);margin-top:5px}
+.sauvegarde{font-size:15px;color:var(--pale);display:inline-flex;gap:6px;align-items:center}
+.sauvegarde.ok{color:var(--succes)}
+.tete-carte{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.elements{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:14px}
+.element{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:18px;align-items:start;border:1px solid var(--bord);border-radius:10px;padding:16px}
+.element .vignette{width:72px;height:92px}
+.element-champs{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px 16px}
+.element-champs .meta{grid-column:1/-1;margin:0}
+.envoye{grid-column:1/-1;display:inline-flex;gap:8px;align-items:center;color:var(--succes);font-weight:600;font-size:15px}
+.element-actions{display:grid;gap:8px}
+.champ select{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--bord-fort);border-radius:10px;background:var(--surface)}
+.champ select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-pale)}
+.zone-ajout{margin-top:16px;border:2px dashed var(--bord-fort);border-radius:var(--rayon);padding:26px 20px;text-align:center;background:var(--fond);transition:border-color .15s,background .15s}
+.zone-ajout.survol{border-color:var(--accent);background:var(--accent-pale)}
+.zone-ajout .actions{justify-content:center}
+.zone-ajout p{color:var(--doux);margin-top:12px;font-size:16px}
+.types-ajout{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:flex-start}
+.types-ajout span{background:var(--surface-2);border-radius:99px;padding:4px 12px;font-size:15px;color:var(--doux)}
+.tel-seulement{display:none!important}
+.progres-ajout{margin-top:16px;display:grid;gap:8px}
+.total{display:flex;justify-content:flex-end;gap:14px;align-items:baseline;margin-top:18px;font-size:20px}
+.total b{font-size:26px}
+.historique{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--succes-pale);color:var(--succes);display:grid;gap:4px}
+
+/* ---------- aide ---------- */
+.faq{display:grid;gap:12px;margin-top:28px}
+.faq details{background:var(--surface);border:1px solid var(--bord);border-radius:var(--rayon)}
+.faq summary{list-style:none;cursor:pointer;padding:20px 24px;font-weight:700;font-size:18px;display:flex;gap:14px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";margin-left:auto;font-size:26px;font-weight:400;color:var(--pale);line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq .reponse{padding:0 24px 22px;color:var(--doux);display:grid;gap:12px}
+.faq ol,.faq ul{margin:0;padding-left:24px;display:grid;gap:8px}
+.faq b{color:var(--texte)}
+
+/* ---------- fiche d'une facture ---------- */
+.voile{position:fixed;inset:0;background:rgba(12,32,70,.5);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+body.fiche-ouverte .voile{opacity:1;pointer-events:auto}
+.fiche{position:fixed;top:0;right:0;bottom:0;width:min(760px,100vw);background:var(--surface);z-index:61;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .25s ease;box-shadow:-10px 0 40px rgba(0,0,0,.15)}
+body.fiche-ouverte .fiche{transform:none}
+.fiche-tete{display:flex;gap:12px;align-items:center;padding:16px 18px 16px 24px;border-bottom:1px solid var(--bord)}
+.fiche-tete .titres{flex:1;min-width:0}
+.fiche-tete h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fiche-tete p{color:var(--doux);font-size:16px}
+.btn-carre{width:48px;height:48px;border-radius:10px;border:1.5px solid var(--bord-fort);background:var(--surface);display:grid;place-items:center;color:var(--texte)}
+.btn-carre:hover{background:var(--surface-2)}
+.fiche-corps{flex:1;position:relative;background:var(--surface-2);overflow:auto}
+.fiche-corps iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.fiche-image{display:block;width:100%;max-width:520px;margin:20px auto;border:1px solid var(--bord);background:#fff;border-radius:6px}
+.fiche-pied{border-top:1px solid var(--bord);padding:16px 24px 20px;display:grid;gap:14px}
+.fiche-infos{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--doux)}
+.fiche-infos b{color:var(--texte)}
+
+/* ---------- fenêtres ---------- */
+dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--surface);color:var(--texte);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(12,32,70,.55)}
+.fen{display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
+.fen-tete{display:flex;gap:16px;align-items:flex-start;padding:26px 26px 6px}
+.fen-tete h2{flex:1;font-size:24px}
+.fen-corps{padding:14px 26px;overflow:auto;display:grid;gap:18px}
+.fen-corps>p{color:var(--doux)}
+.fen-pied{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;padding:18px 26px 24px;border-top:1px solid var(--bord)}
+.choix-periode{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.choix-periode button{min-height:54px;border-radius:10px;border:1.5px solid var(--bord-fort);background:var(--surface);font-weight:600;font-size:17px}
+.choix-periode button[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-pale);color:var(--accent-fonce)}
+.dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.bloc-plus summary{cursor:pointer;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.info{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:10px;background:var(--accent-pale);color:var(--accent-fonce);font-size:16px}
+.info.succes{background:var(--succes-pale);color:var(--succes)}
+.info.attention{background:var(--note-pale);color:var(--note)}
+.info svg{margin-top:2px}
+.alerte{padding:14px 16px;border-radius:10px;background:var(--alerte-pale);color:var(--alerte);font-weight:600}
+.option{display:flex;gap:12px;align-items:flex-start;padding:12px 0;cursor:pointer}
+.option input{width:22px;height:22px;margin-top:2px;accent-color:var(--accent);flex:none}
+.option span{color:var(--doux)}
+.option b{color:var(--texte);display:block}
+.radio-carte{display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--bord-fort);border-radius:10px;padding:14px 16px;cursor:pointer}
+.radio-carte:has(input:checked){border:2px solid var(--accent);background:var(--accent-pale);padding:13px 15px}
+.radio-carte input{width:22px;height:22px;margin-top:2px;accent-color:var(--accent);flex:none}
+.radio-carte span{color:var(--doux)}
+.radio-carte b{display:block;color:var(--texte)}
+.progression{height:12px;border-radius:99px;background:var(--surface-2);overflow:hidden;position:relative}
+.progression div{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .4s}
+.progression.indet div{position:absolute;width:30%!important;animation:indet 1.3s ease-in-out infinite}
+@keyframes indet{from{left:-30%}to{left:100%}}
+.chiffres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chiffre{border:1px solid var(--bord);border-radius:10px;padding:14px 16px}
+.chiffre b{display:block;font-size:32px;line-height:1.1}
+.chiffre span{color:var(--doux)}
+.chiffre.fort{border:2px solid var(--succes);background:var(--succes-pale)}
+.chiffre.fort b{color:var(--succes)}
+.journal{margin:10px 0 0;max-height:220px;overflow:auto;background:var(--surface-2);border-radius:8px;padding:12px;font:13px/1.5 Consolas,monospace;color:var(--doux);white-space:pre-wrap}
+.qr{display:grid;place-items:center;padding:10px;background:#fff;border:1px solid var(--bord);border-radius:12px;width:max-content;margin:0 auto}
+.qr svg{width:240px;height:240px}
+.url{font-size:14px;color:var(--pale);word-break:break-all;text-align:center}
+.etapes-code{margin:0;padding:0;list-style:none;counter-reset:e;display:grid;gap:12px}
+.etapes-code li{counter-increment:e;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.etapes-code li::before{content:counter(e);width:34px;height:34px;border-radius:50%;background:var(--accent-pale);color:var(--accent-fonce);display:grid;place-items:center;font-weight:700}
+
+/* ---------- notifications ---------- */
+.toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:grid;gap:8px;z-index:90;width:min(520px,calc(100vw - 24px))}
+.toast{display:flex;gap:12px;align-items:center;background:var(--texte);color:#fff;padding:14px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:16px;animation:entre .2s ease-out}
+.toast svg{color:#8fd19e}
+.toast.err svg{color:var(--or)}
+@keyframes entre{from{opacity:0;transform:translateY(8px)}}
+#impression{display:none}
+
+/* ---------- téléphone ---------- */
+@media (max-width:760px){
+  body{font-size:17px}
+  h1{font-size:25px}
+  .app{display:block}
+  .nav-ordi{display:none}
+  .barre-tel{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--bord);padding:10px 12px 10px 16px;min-height:60px}
+  .barre-tel b{flex:1;font-size:19px}
+  .onglets-tel{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--bord);padding-bottom:env(safe-area-inset-bottom)}
+  .onglets-tel a{position:relative;display:grid;justify-items:center;gap:2px;padding:9px 4px 8px;color:var(--doux);text-decoration:none;font-size:13px;font-weight:600;min-height:62px}
+  .onglets-tel a[aria-current="page"]{color:var(--accent)}
+  .onglets-tel a[aria-current="page"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+  .onglets-tel .pastille{position:absolute;top:5px;left:calc(50% + 6px);min-width:22px;height:20px;font-size:12px;padding:0 6px;margin:0}
+  main{padding:22px 16px 110px}
+  .intro{font-size:17px}
+  .carte{padding:20px 18px}
+  .entete-accueil{grid-template-columns:1fr;gap:14px}
+  .entete-accueil .logo{display:none}
+  .vague{height:20px;margin-top:2px}
+  .etape{grid-template-columns:1fr;gap:12px;padding:20px}
+  .etape.active{padding:19px}
+  .etape .actions .btn{width:100%}
+  .rassurances{grid-template-columns:1fr}
+  .encart:not(.pour-tous){display:none}
+  .encart.pour-tous{flex-direction:column;align-items:flex-start}
+  .encart.pour-tous .btn,.proposition-actions .btn,.bien .actions .btn{width:100%}
+  .proposition{grid-template-columns:64px minmax(0,1fr);gap:12px}
+  .proposition .vignette{width:64px;height:64px}
+  .proposition-actions{grid-column:1/-1;min-width:0}
+  .filtres{flex-wrap:nowrap;overflow-x:auto;margin:18px -16px 0;padding:2px 16px 6px;scrollbar-width:none}
+  .filtres button{flex:none}
+  .bien{padding:16px}
+  .bien.justifie{padding:15px}
+  .chips{display:flex;gap:8px;overflow-x:auto;margin:16px -16px 0;padding:2px 16px 6px;scrollbar-width:none}
+  .chips button{flex:none;min-height:42px;padding:0 14px;border-radius:99px;border:1.5px solid var(--bord-fort);background:var(--surface);font-weight:600;font-size:15px;white-space:nowrap}
+  .chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .facture{grid-template-columns:72px minmax(0,1fr);gap:14px;padding:12px}
+  .facture.choisie{padding:11px}
+  .vignette{width:72px;height:72px}
+  .titre-facture{font-size:18px}
+  .btn-dossier{grid-column:1/-1;width:100%;min-width:0}
+  .grille-champs,.element-champs{grid-template-columns:1fr}
+  .element{grid-template-columns:56px minmax(0,1fr);gap:14px;padding:14px}
+  .element .vignette{width:56px;height:72px}
+  .element-actions{grid-column:1/-1;grid-template-columns:1fr 1fr}
+  .element-actions .btn:nth-child(3){grid-column:1/-1}
+  .tel-seulement{display:inline-flex!important}
+  .ordi-seulement{display:none!important}
+  .zone-ajout{padding:18px 14px}
+  .zone-ajout .btn{width:100%}
+  .actions-dossier .btn{width:100%}
+  .fiche{width:100vw}
+  .fiche-tete{padding:10px 12px 10px 16px}
+  .fiche-pied{padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+  .fiche-pied .actions .btn{flex:1 1 100%}
+  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:94dvh}
+  .fen{max-height:94dvh}
+  .fen-tete{padding:20px 18px 4px}
+  .fen-corps{padding:12px 18px}
+  .fen-pied{padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+  .fen-pied .btn{flex:1}
+  .choix-periode{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dates{grid-template-columns:1fr}
+  .toasts{bottom:84px}
+}
+@media (min-width:761px) and (max-width:1000px){
+  .app{grid-template-columns:240px minmax(0,1fr)}
+  main{padding:32px 26px 70px}
+  .rassurances{grid-template-columns:1fr}
+  .btn-dossier{min-width:0}
+  .facture{grid-template-columns:80px minmax(0,1fr)}
+  .facture .btn-dossier{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- impression de la liste ---------- */
+@media print{
+  body{background:#fff;font-size:12pt}
+  .app,.onglets-tel,.toasts,.voile,.fiche,dialog,.evitement{display:none!important}
+  #impression{display:block}
+  #impression h1{font-size:20pt;margin-bottom:4pt}
+  #impression table{width:100%;border-collapse:collapse;margin-top:14pt}
+  #impression th,#impression td{border:1px solid #999;padding:5pt 7pt;text-align:left;font-size:11pt}
+  #impression th{background:#dcebfc}
+  #impression .d{text-align:right;white-space:nowrap}
+  #impression .infos{margin-top:10pt;display:grid;gap:2pt}
+  #impression .note{margin-top:14pt;color:#555;font-size:10pt}
+}
+</style>
+<!-- logo intégré, pour que la page s'affiche aussi d'un double-clic, sans autre fichier -->
+<style>.logo{background-image:url("data:image/webp;base64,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")}</style>
+</head>
+<body>
+<a class="evitement" href="#principal">Aller au contenu</a>
+<div class="app">
+  <aside class="nav-ordi" aria-label="Menu">
+    <div class="marque"><div class="logo"></div><div><b>Mes factures</b><span>Justificatifs pour l'assurance</span></div></div>
+    <nav class="menu" aria-label="Pages">
+      <a href="#accueil" data-lien="accueil"><span data-ico="home"></span>Accueil</a>
+      <a href="#inventaire" data-lien="inventaire"><span data-ico="liste"></span>Mon inventaire<span class="pastille forte" data-nb="inventaire"></span></a>
+      <a href="#factures" data-lien="factures"><span data-ico="doc"></span>Mes factures<span class="pastille" data-nb="factures"></span></a>
+      <a href="#dossier" data-lien="dossier"><span data-ico="folder"></span>Mon dossier<span class="pastille forte" data-nb="dossier"></span></a>
+      <a href="#aide" data-lien="aide"><span data-ico="help"></span>Aide</a>
+    </nav>
+    <div class="rubriques-ordi" id="rubriques-ordi" hidden></div>
+    <div class="pied-nav" id="pied-nav"></div>
+  </aside>
+
+  <div class="colonne">
+    <header class="barre-tel">
+      <div class="logo"></div>
+      <b id="titre-tel">Mes factures</b>
+      <a class="btn-carre" href="#aide" aria-label="Aide" data-ico="help"></a>
+    </header>
+    <main id="principal" tabindex="-1">
+      <section class="vue" id="vue-accueil" aria-labelledby="t-accueil"></section>
+      <section class="vue" id="vue-factures" aria-labelledby="t-factures" hidden></section>
+      <section class="vue" id="vue-inventaire" aria-labelledby="t-inventaire" hidden></section>
+      <section class="vue" id="vue-dossier" aria-labelledby="t-dossier" hidden></section>
+      <section class="vue" id="vue-aide" aria-labelledby="t-aide" hidden>
+        <h1 id="t-aide">Aide</h1>
+        <p class="intro">Les réponses aux questions les plus fréquentes. Prenez votre temps : rien n'est perdu si vous fermez cette page.</p>
+        <div class="faq">
+          <details id="aide-code"><summary><span data-ico="lock"></span>Comment obtenir mon code d'accès Google ?</summary>
+            <div class="reponse">
+              <p>Pour lire vos e-mails et envoyer votre dossier, l'outil a besoin d'un <b>code d'accès Google de 16 lettres</b>. Ce n'est pas votre mot de passe habituel : c'est un code spécial, que vous pouvez supprimer à tout moment.</p>
+              <ol class="etapes-code">
+                <li><span>Ouvrez la page <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a> et connectez-vous à votre compte Gmail.</span></li>
+                <li><span>Si Google indique que l'option n'est pas disponible, activez d'abord la <a href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" rel="noopener">validation en deux étapes</a>, puis revenez à la page précédente.</span></li>
+                <li><span>Donnez un nom au code, par exemple « Mes factures », puis cliquez sur <b>Créer</b>.</span></li>
+                <li><span>Google affiche un code de 16 lettres. Copiez-le et collez-le dans le champ « Code d'accès Google » de cet outil.</span></li>
+              </ol>
+              <p>Le code n'est jamais enregistré sur l'ordinateur : il est redemandé à chaque ouverture de l'outil.</p>
+            </div></details>
+          <details id="aide-introuvable"><summary><span data-ico="search"></span>Je ne trouve pas la facture d'un objet</summary>
+            <div class="reponse">
+              <p>Essayez d'abord de chercher avec un autre mot : le nom du magasin, la marque, ou le type d'objet.</p>
+              <p>Si la facture n'est pas dans vos e-mails, d'autres documents peuvent souvent prouver un achat :</p>
+              <ul>
+                <li>l'<b>espace client</b> du magasin en ligne (rubrique « Mes commandes » ou « Mes factures »), où l'on peut télécharger la facture ;</li>
+                <li>un <b>duplicata</b> demandé au magasin, avec la date d'achat approximative ;</li>
+                <li>vos <b>relevés bancaires</b> montrant le paiement ;</li>
+                <li>des <b>photos</b> de l'objet chez vous, le certificat de garantie, la notice ou l'emballage.</li>
+              </ul>
+              <p>Votre assureur ou l'expert vous dira quels justificatifs il accepte.</p>
+            </div></details>
+          <details id="aide-photos"><summary><span data-ico="phone"></span>Comment ajouter des photos ou des factures papier ?</summary>
+            <div class="reponse">
+              <p>Dans <a href="#dossier">Mon dossier</a>, rubrique « Ajouter vos photos et documents » :</p>
+              <ul>
+                <li><b>Sur l'ordinateur</b> : cliquez sur « Choisir des photos ou des fichiers », ou faites glisser vos fichiers dans le cadre.</li>
+                <li><b>Sur le téléphone</b> : ouvrez l'outil sur votre téléphone (voir la question ci-dessous), puis touchez « Prendre une photo ». La photo arrive directement dans votre dossier, sur l'ordinateur aussi.</li>
+              </ul>
+              <p>Ensuite, indiquez de quel objet il s'agit et, si vous le connaissez, son prix ou sa valeur. Ces documents seront joints au PDF envoyé à l'assurance.</p>
+              <p><b>Conseils pour une facture papier</b> : posez-la à plat, dans une pièce bien éclairée, et photographiez-la d'au-dessus pour que tout soit lisible. Pour un objet abîmé, prenez une vue d'ensemble puis un gros plan des dégâts.</p>
+              <p>Une photo ajoutée par erreur ? Le bouton « Supprimer » la met dans la Corbeille de l'ordinateur.</p>
+            </div></details>
+          <details id="aide-inventaire"><summary><span data-ico="liste"></span>À quoi sert « Mon inventaire » ?</summary>
+            <div class="reponse">
+              <p>Certaines assurances, comme la MAIF, proposent de remplir un <b>inventaire des biens mobiliers</b> : la liste de ce que vous possédez, pièce par pièce, avec sa valeur.</p>
+              <p>Si vous l'avez au format PDF, ajoutez-le dans <a href="#inventaire">Mon inventaire</a>. L'outil compare chaque ligne à vos factures et vous montre celles qui peuvent correspondre. Par exemple, pour « four, micro-ondes », il vous proposera une facture de micro-ondes.</p>
+              <ul>
+                <li>Ce sont des <b>propositions</b> : l'outil peut se tromper. C'est vous qui choisissez, et « Ce n'est pas ça » écarte une proposition.</li>
+                <li>Toutes vos factures restent dans <a href="#factures">Mes factures</a>, qu'elles soient proposées ou non.</li>
+                <li>Un inventaire rempli à la main puis scanné ou photographié ne peut pas être lu.</li>
+              </ul>
+              <p>Vous n'avez pas d'inventaire ? Ce n'est pas obligatoire : choisissez directement vos factures.</p>
+            </div></details>
+          <details id="aide-montant"><summary><span data-ico="doc"></span>Le montant affiché est faux</summary>
+            <div class="reponse"><p>Le montant est lu automatiquement sur la facture : il peut se tromper. C'est pourquoi il est marqué « à vérifier ».</p>
+              <p>Dans <a href="#dossier">Mon dossier</a>, corrigez simplement le montant dans la case prévue. C'est ce montant qui sera utilisé dans la liste envoyée à l'assurance.</p></div></details>
+          <details id="aide-etat"><summary><span data-ico="print"></span>Qu'est-ce que la liste des objets (état des pertes) ?</summary>
+            <div class="reponse"><p>Votre assureur demande souvent une liste des biens abîmés ou détruits, avec pour chacun la date d'achat et le prix. L'outil la prépare pour vous à partir de votre dossier :</p>
+              <ul><li><b>Envoyer à mon assurance</b> : la liste et toutes les factures partent ensemble, dans un seul fichier PDF ;</li>
+                <li><b>Imprimer la liste</b> : pour en garder une copie papier ou la remettre à l'expert.</li></ul></div></details>
+          <details id="aide-telephone"><summary><span data-ico="phone"></span>Comment voir mes factures sur mon téléphone ?</summary>
+            <div class="reponse" id="reponse-telephone"></div></details>
+          <details id="aide-fichiers"><summary><span data-ico="folder"></span>Où sont rangés mes fichiers ?</summary>
+            <div class="reponse" id="reponse-fichiers"></div></details>
+          <details id="aide-securite"><summary><span data-ico="shield"></span>Mes informations sont-elles en sécurité ?</summary>
+            <div class="reponse"><ul>
+              <li>Vos factures restent <b>sur cet ordinateur</b>, dans le dossier « Factures » du Bureau. Rien n'est envoyé ailleurs, sauf quand vous envoyez vous-même votre dossier.</li>
+              <li><b>Rien n'est supprimé</b> de votre boîte mail : l'outil ne fait que lire les e-mails et copier les factures.</li>
+              <li>Le code d'accès Google n'est <b>jamais enregistré</b>. Vous pouvez le supprimer à tout moment sur la page de Google.</li>
+            </ul></div></details>
+        </div>
+        <div class="actions" id="actions-aide" style="margin-top:28px"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<nav class="onglets-tel" aria-label="Pages">
+  <a href="#accueil" data-lien="accueil"><span data-ico="home" data-taille="24"></span>Accueil</a>
+  <a href="#inventaire" data-lien="inventaire"><span data-ico="liste" data-taille="24"></span>Inventaire<span class="pastille forte" data-nb="inventaire"></span></a>
+  <a href="#factures" data-lien="factures"><span data-ico="doc" data-taille="24"></span>Factures</a>
+  <a href="#dossier" data-lien="dossier"><span data-ico="folder" data-taille="24"></span>Dossier<span class="pastille forte" data-nb="dossier"></span></a>
+  <a href="#aide" data-lien="aide"><span data-ico="help" data-taille="24"></span>Aide</a>
+</nav>
+
+<div class="voile" data-action="fermer-fiche"></div>
+<aside class="fiche" id="fiche" role="dialog" aria-modal="true" aria-labelledby="fiche-titre" aria-hidden="true">
+  <div class="fiche-tete">
+    <div class="titres"><h2 id="fiche-titre"></h2><p id="fiche-sous"></p></div>
+    <button class="btn-carre" type="button" data-action="fermer-fiche" aria-label="Fermer" data-ico="x"></button>
+  </div>
+  <div class="fiche-corps" id="fiche-corps"></div>
+  <div class="fiche-pied" id="fiche-pied"></div>
+</aside>
+
+<!-- Chercher dans les e-mails -->
+<dialog id="dlg-chercher" aria-labelledby="chercher-titre">
+  <form class="fen" method="dialog" id="form-chercher" novalidate>
+    <div class="fen-tete"><h2 id="chercher-titre">Chercher mes factures dans mes e-mails</h2>
+      <button class="btn-carre" type="button" data-action="fermer-dlg" aria-label="Fermer" data-ico="x"></button></div>
+    <div class="fen-corps" id="chercher-reglages">
+      <p>L'outil parcourt votre boîte Gmail et garde uniquement les <b>factures</b> et les <b>tickets de caisse</b>. Rien n'est supprimé de votre boîte mail.</p>
+      <div><h3 style="margin-bottom:10px">Depuis quand ?</h3>
+        <div class="choix-periode" role="group" aria-label="Période">
+          <button type="button" data-periode="12">1 an</button><button type="button" data-periode="24">2 ans</button>
+          <button type="button" data-periode="60">5 ans</button><button type="button" data-periode="120">10 ans</button>
+        </div>
+        <details class="bloc-plus" style="margin-top:12px"><summary>Choisir des dates précises</summary>
+          <div class="dates"><div class="champ"><label for="c-du">Du</label><input id="c-du" type="date" min="2004-01-01"></div>
+            <div class="champ"><label for="c-au">Au</label><input id="c-au" type="date" min="2004-01-01"></div></div></details>
+        <p class="aide" style="margin-top:10px;color:var(--pale);font-size:15px">Pour une assurance, il est utile de remonter loin : un canapé ou un réfrigérateur ont souvent plusieurs années.</p>
+      </div>
+      <div class="info"><span data-ico="check"></span><span>Les e-mails déjà parcourus ne sont pas relus : seuls les nouveaux sont examinés. Vous pouvez relancer la recherche sans risque.</span></div>
+      <div class="champ" id="c-champ-code" hidden><label for="c-code">Code d'accès Google (16 lettres)</label>
+        <input id="c-code" type="password" autocomplete="off" placeholder="xxxx xxxx xxxx xxxx">
+        <div class="aide"><a href="#aide/aide-code" data-action="fermer-dlg">Comment obtenir ce code ?</a></div></div>
+      <details class="bloc-plus"><summary>Options avancées</summary>
+        <label class="option"><input type="checkbox" id="c-rescanner"><span><b>Relire aussi les e-mails déjà parcourus</b>Plus long. Aucune facture ne sera ajoutée en double.</span></label>
+        <label class="option"><input type="checkbox" id="c-tout"><span><b>Examiner tous les documents PDF reçus</b>Même ceux dont l'e-mail ne parle pas de facture. Plus long.</span></label>
+      </details>
+      <div class="alerte" id="c-erreur" role="alert" hidden></div>
+    </div>
+    <div class="fen-corps" id="chercher-suivi" hidden>
+      <div><p id="s-etape" style="font-weight:700;font-size:19px">Connexion à votre boîte mail…</p><p id="s-compte" style="color:var(--doux)"></p></div>
+      <div class="progression" id="s-prog"><div></div></div>
+      <div class="chiffres"><div class="chiffre fort"><b id="s-trouvees">0</b><span>factures trouvées</span></div>
+        <div class="chiffre"><b id="s-ecartes">0</b><span>documents laissés de côté (contrats, billets…)</span></div></div>
+      <p id="s-message" style="color:var(--doux)">Vous pouvez fermer cette fenêtre : la recherche continue.</p>
+      <details class="bloc-plus"><summary>Voir le détail</summary><pre class="journal" id="s-journal"></pre></details>
+    </div>
+    <div class="fen-pied" id="chercher-pied"></div>
+  </form>
+</dialog>
+
+<!-- Envoyer à l'assurance -->
+<dialog id="dlg-envoyer" aria-labelledby="envoyer-titre">
+  <form class="fen" method="dialog" id="form-envoyer" novalidate>
+    <div class="fen-tete"><h2 id="envoyer-titre">Envoyer votre dossier à l'assurance</h2>
+      <button class="btn-carre" type="button" data-action="fermer-dlg" aria-label="Fermer" data-ico="x"></button></div>
+    <div class="fen-corps" id="envoyer-form">
+      <div class="champ"><label for="e-a">Adresse e-mail de votre assureur ou de l'expert</label>
+        <input id="e-a" type="email" autocomplete="email" placeholder="par exemple : sinistres@assureur.fr">
+        <div class="aide">Elle figure sur les courriers ou e-mails de votre assureur. Plusieurs adresses : séparez-les par une virgule.</div></div>
+      <div class="champ"><label for="e-objet">Objet du message</label><input id="e-objet" type="text"></div>
+      <div class="champ"><label for="e-message">Message</label><textarea id="e-message"></textarea></div>
+      <div><h3 style="margin-bottom:10px">Pièces jointes</h3>
+        <div class="pile" style="gap:10px">
+          <label class="radio-carte"><input type="radio" name="format" value="pdf_unique" checked><span><b>Un seul fichier PDF (recommandé)</b>La liste des objets puis toutes les factures, dans l'ordre.</span></label>
+          <label class="radio-carte"><input type="radio" name="format" value="separes"><span><b>Les factures une par une</b>Un fichier par facture, sans la liste.</span></label>
+        </div>
+        <p id="e-resume" style="color:var(--doux);margin-top:10px"></p></div>
+      <div class="champ" id="e-champ-code" hidden><label for="e-code">Code d'accès Google (16 lettres)</label>
+        <input id="e-code" type="password" autocomplete="off" placeholder="xxxx xxxx xxxx xxxx">
+        <div class="aide"><a href="#aide/aide-code" data-action="fermer-dlg">Comment obtenir ce code ?</a></div></div>
+      <div class="alerte" id="e-erreur" role="alert" hidden></div>
+    </div>
+    <div class="fen-corps" id="envoyer-ok" hidden>
+      <div class="info succes"><span data-ico="check" data-taille="22"></span><span id="e-ok-texte"></span></div>
+      <p>Une copie se trouve dans les « Messages envoyés » de votre Gmail. Gardez-la : elle prouve la date de votre envoi.</p>
+    </div>
+    <div class="fen-pied" id="envoyer-pied"></div>
+  </form>
+</dialog>
+
+<!-- Téléphone -->
+<dialog id="dlg-telephone" aria-labelledby="telephone-titre">
+  <div class="fen">
+    <div class="fen-tete"><h2 id="telephone-titre">Voir sur mon téléphone</h2>
+      <button class="btn-carre" type="button" data-action="fermer-dlg" aria-label="Fermer" data-ico="x"></button></div>
+    <div class="fen-corps" id="telephone-corps"></div>
+    <div class="fen-pied" id="telephone-pied"></div>
+  </div>
+</dialog>
+
+<!-- Bienvenue -->
+<dialog id="dlg-bienvenue" aria-labelledby="bienvenue-titre">
+  <div class="fen">
+    <div class="logo"></div>
+    <div class="fen-tete"><h2 id="bienvenue-titre">Bienvenue</h2></div>
+    <div class="fen-corps">
+      <p style="color:var(--texte)">Après un incendie, votre assureur vous demandera de prouver ce que vous possédiez et ce que cela valait. Cet outil vous aide en trois étapes :</p>
+      <ol class="etapes-code">
+        <li><span><b>Retrouver vos factures</b> dans vos e-mails.</span></li>
+        <li><span><b>Choisir</b> celles des objets abîmés ou détruits.</span></li>
+        <li><span><b>Les envoyer</b> à votre assurance en un seul dossier.</span></li>
+      </ol>
+      <div class="info succes"><span data-ico="shield"></span><span>Tout reste sur cet ordinateur. Vous pouvez fermer et revenir plus tard : rien n'est perdu.</span></div>
+    </div>
+    <div class="fen-pied"><button class="btn btn-principal" type="button" data-action="commencer">Commencer</button></div>
+  </div>
+</dialog>
+
+<!-- Page ouverte d'un double-clic -->
+<dialog id="dlg-icone" aria-labelledby="icone-titre">
+  <div class="fen">
+    <div class="fen-tete"><h2 id="icone-titre">Ouvrez l'outil depuis le Bureau</h2>
+      <button class="btn-carre" type="button" data-action="fermer-dlg" aria-label="Fermer" data-ico="x"></button></div>
+    <div class="fen-corps">
+      <p>Cette page a été ouverte directement depuis le dossier « Factures ». Elle permet de consulter vos factures et de préparer votre dossier, mais pas de chercher dans vos e-mails ni d'envoyer.</p>
+      <div class="info"><span data-ico="doc"></span><span>Fermez cette page, puis double-cliquez sur l'icône <b>« Mes factures »</b> de votre Bureau : tout fonctionnera.</span></div>
+    </div>
+    <div class="fen-pied"><button class="btn btn-principal" type="button" data-action="fermer-dlg">D'accord</button></div>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<input type="file" id="choisir-fichiers" multiple accept="image/*,application/pdf,.pdf" hidden>
+<input type="file" id="prendre-photo" accept="image/*" capture="environment" hidden>
+<input type="file" id="choisir-inventaire" accept="application/pdf,.pdf" hidden>
+<div id="impression"></div>
+
+<script>const DONNEES = /*__DONNEES__*/null; const JETON = "__JETON__"; const ACCES = "__ACCES__";</script>
+<script>
+(() => {
+"use strict";
+
+/* ===================== outils ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const urlDe = chemin => chemin.split("/").map(encodeURIComponent).join("/");
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const fmtJour = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const fmtMois = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
+const fmtEuros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+const fmtEurosRond = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const versDate = iso => { const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number); return new Date(y || 1970, (m || 1) - 1, d || 1); };
+const jourDe = iso => fmtJour.format(String(iso).length > 10 ? new Date(iso) : versDate(iso));
+const pluriel = (n, un, plusieurs) => `${n.toLocaleString("fr-FR")} ${n > 1 ? plusieurs : un}`;
+const pad2 = n => String(n).padStart(2, "0");
+const isoJour = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const moisAvant = n => { const d = new Date(); d.setMonth(d.getMonth() - n); return isoJour(d); };
+const stock = {
+  lire(k, def) { try { const v = localStorage.getItem("mesfactures." + k); return v === null ? def : JSON.parse(v); } catch { return def; } },
+  ecrire(k, v) { try { localStorage.setItem("mesfactures." + k, JSON.stringify(v)); } catch {} },
+};
+function lireMontant(texte) {
+  const t = String(texte || "").replace(/[\s  €]/g, "").replace(/eur(os?)?$/i, "");
+  if (!t) return null;
+  const n = Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN;
+}
+const ecrireMontant = v => v == null ? "" : v.toFixed(2).replace(".", ",");
+
+const P = {
+  liste: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="m8.5 10.5 1.2 1.2 2-2.2M8.5 16l1.2 1.2 2-2.2M14 11h2M14 16.5h2"/>',
+  home: '<path d="m3.5 11 8.5-7 8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-6h4v6"/>',
+  doc: '<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  folder: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2h.01" stroke-width="2.6"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="1.8"/><path d="M8 20h8M12 16v4"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  external: '<path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/>',
+  print: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="1.8"/><path d="M7 14.5h10v6H7z"/>',
+  download: '<path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/>',
+  send: '<path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5z"/>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01" stroke-width="2.4"/>',
+  left: '<path d="m15 6-6 6 6 6"/>', right: '<path d="m9 6 6 6-6 6"/>',
+  trash: '<path d="M4.5 7h15M10 11v6M14 11v6"/><path d="M6.5 7l1 13h9l1-13"/><path d="M9.5 7V4.5h5V7"/>',
+  power: '<path d="M12 3v8"/><path d="M6.6 6.6a7.5 7.5 0 1 0 10.8 0"/>',
+};
+const ico = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || P.doc}</svg>`;
+function poserIcones() {
+  $$("[data-ico]").forEach(el => { el.insertAdjacentHTML("afterbegin", ico(el.dataset.ico, +(el.dataset.taille || 20))); el.removeAttribute("data-ico"); });
+}
+
+/* ===================== état ===================== */
+const SERVEUR = (ACCES === "local" || ACCES === "telephone") && !!JETON;
+const SUR_ORDI = ACCES === "local";
+const ecranTel = matchMedia("(max-width: 760px)");
+let data = DONNEES || { arbre: { type: "dossier", nom: "Factures", chemin: "", enfants: [] }, utiles: [], racine: "", adresse: "" };
+const dossierVide = () => ({ nom: "", numero: "", date_sinistre: "", email_assureur: "", elements: [], envois: [], refus: [] });
+let dossier = dossierVide();
+let fichiers = [], parChemin = new Map(), rubriques = [], visibles = [];
+const PROPOSEES = "*proposees";  // filtre « Proposées d'après mon inventaire »
+const etat = { vue: "accueil", rubrique: "", recherche: "", fiche: null, filtreBiens: "", gardes: new Set(), bienCible: null, pieceCible: null };
+let codeConnu = false;
+
+function indexer() {
+  fichiers = []; parChemin = new Map();
+  const compte = new Map();
+  (function parcourir(n, rub) {
+    for (const e of n.enfants || []) {
+      if (e.type === "dossier") { parcourir(e, rub ?? e.nom); continue; }
+      e.rubrique = rub || "";
+      fichiers.push(e); parChemin.set(e.chemin, e);
+      compte.set(e.rubrique, (compte.get(e.rubrique) || 0) + 1);
+    }
+  })(data.arbre, null);
+  fichiers.sort((a, b) => b.date.localeCompare(a.date) || nomDe(a).localeCompare(nomDe(b), "fr"));
+  const utiles = data.utiles || [];
+  const autres = [...compte.keys()].filter(n => !utiles.includes(n))
+    .sort((a, b) => (["", "Autres"].includes(a) - ["", "Autres"].includes(b)) || a.localeCompare(b, "fr"));
+  rubriques = [...utiles.filter(u => compte.has(u)).map(nom => ({ nom, nb: compte.get(nom), utile: true })),
+               ...autres.map(nom => ({ nom, nb: compte.get(nom), utile: false }))];
+  if (etat.rubrique && etat.rubrique !== PROPOSEES && !compte.has(etat.rubrique)) etat.rubrique = "";
+  indexerInventaire();
+}
+const TYPES = { photo: "Photo de l'objet", papier: "Facture papier", ticket: "Ticket de caisse", releve: "Relevé bancaire", autre: "Autre justificatif", facture: "Facture" };
+const typeDe = (f, el) => el?.type || (f.ajoute ? (f.ext === "pdf" ? "autre" : "photo") : (f.ticket ? "ticket" : "facture"));
+const nomDe = f => f.ajoute
+  ? (elementDe(f.chemin)?.objet?.trim() || (f.ext === "pdf" ? "Document ajouté" : "Photo ajoutée"))
+  : (f.expediteur || f.titre || f.nom);
+const libelleRubrique = r => r || "Sans rubrique";
+
+/* ===================== dossier ===================== */
+const elementDe = c => dossier.elements.find(e => e.chemin === c);
+const dansDossier = c => !!elementDe(c);
+const elementsValides = () => dossier.elements.filter(e => parChemin.has(e.chemin));
+function montantDe(c) { const el = elementDe(c); return el && el.montant != null ? el.montant : (parChemin.get(c)?.montant ?? null); }
+const totalDossier = () => elementsValides().reduce((s, e) => s + (montantDe(e.chemin) || 0), 0);
+
+async function chargerDossier() {
+  if (SERVEUR) { try { dossier = await api("/api/dossier"); } catch {} }
+  else dossier = { ...dossierVide(), ...stock.lire("dossier", {}) };
+}
+let minuterieDossier = null, sauvegardeEnCours = null, objetsModifies = false;
+function sauverDossier() {
+  clearTimeout(minuterieDossier);
+  afficherSauvegarde("attente");
+  minuterieDossier = setTimeout(sauverMaintenant, 450);
+}
+async function sauverMaintenant() {
+  clearTimeout(minuterieDossier);
+  if (!SERVEUR) { stock.ecrire("dossier", dossier); afficherSauvegarde("ok"); return; }
+  sauvegardeEnCours = api("/api/dossier", { dossier }).then(() => afficherSauvegarde("ok"))
+    .catch(() => { afficherSauvegarde("erreur"); toast("Votre dossier n'a pas pu être enregistré. L'outil est-il toujours ouvert ?", true); });
+  return sauvegardeEnCours;
+}
+function afficherSauvegarde(statut) {
+  $$("[data-sauvegarde]").forEach(el => {
+    el.className = "sauvegarde" + (statut === "ok" ? " ok" : "");
+    el.innerHTML = statut === "ok" ? `${ico("check", 16)}Enregistré` : statut === "erreur" ? "Non enregistré" : "Enregistrement…";
+  });
+}
+const retires = new Map();  // ce qui avait été saisi sur une facture retirée : on le retrouve si elle est remise
+function ajouterElement(c) {
+  const el = retires.get(c) || { chemin: c, objet: "", montant: null, ajoute_le: new Date().toISOString(), envoye_le: "", biens: [] };
+  retires.delete(c); dossier.elements.push(el); return el;
+}
+function retirerElement(c) {
+  const el = elementDe(c); if (!el) return;
+  retires.set(c, { ...el, biens: [] });
+  dossier.elements = dossier.elements.filter(e => e.chemin !== c);
+}
+function apresDossier(c) {
+  sauverDossier();
+  majBoutonsDossier(); rendreNav();
+  if (etat.fiche === c) rendreFiche();
+  if (etat.vue === "dossier") rendreDossier();
+  if (etat.vue === "inventaire") rendreInventaire();
+  if (etat.vue === "factures" && data.inventaire) rendreListe();
+}
+function basculerDossier(c) {
+  const f = parChemin.get(c); if (!f) return;
+  if (dansDossier(c)) { const nom = nomDe(f); retirerElement(c); toast(`« ${nom} » n'est plus dans votre dossier`); }
+  else {
+    // un seul bien de l'inventaire attend cette facture : on les relie directement
+    const possibles = biensPossibles(c).filter(b => etatBien(b.id) !== "justifie");
+    if (possibles.length === 1) { lierBien(possibles[0].id, c, false); toast(`Ajouté à votre dossier pour « ${possibles[0].libelle} »`); }
+    else { ajouterElement(c); toast(`« ${nomDe(f)} » est dans votre dossier`); }
+  }
+  apresDossier(c);
+}
+function majBoutonsDossier() {
+  $$('[data-action="basculer-dossier"]').forEach(b => {
+    const dans = dansDossier(b.dataset.chemin);
+    b.setAttribute("aria-pressed", String(dans));
+    b.innerHTML = dans ? `${ico("check")}Dans mon dossier` : `${ico("plus")}Ajouter à mon dossier`;
+    b.closest(".facture")?.classList.toggle("choisie", dans);
+  });
+}
+
+/* ===================== inventaire des biens ===================== */
+let biensParId = new Map(), propositionsParBien = new Map(), propositionsParFacture = new Map();
+function indexerInventaire() {
+  biensParId = new Map(); propositionsParBien = new Map(); propositionsParFacture = new Map();
+  for (const b of data.inventaire?.biens || []) biensParId.set(b.id, b);
+  for (const p of data.inventaire?.propositions || []) {
+    if (!parChemin.has(p.chemin) || !biensParId.has(p.bien)) continue;
+    (propositionsParBien.get(p.bien) || propositionsParBien.set(p.bien, []).get(p.bien)).push(p);
+    (propositionsParFacture.get(p.chemin) || propositionsParFacture.set(p.chemin, []).get(p.chemin)).push(p);
+  }
+}
+const cleRefus = (bien, c) => `${bien}|${c}`;
+const refusee = p => (dossier.refus || []).includes(cleRefus(p.bien, p.chemin));
+const biensLies = c => (elementDe(c)?.biens || []).filter(b => biensParId.has(b));
+const facturesLiees = bien => elementsValides().filter(e => (e.biens || []).includes(bien));
+const ouvertes = bien => (propositionsParBien.get(bien) || []).filter(p => !refusee(p) && !biensLies(p.chemin).includes(bien));
+const biensPossibles = c => (propositionsParFacture.get(c) || []).filter(p => !refusee(p)).map(p => biensParId.get(p.bien));
+// « propose » : au moins une facture qui ne sert pas déjà à justifier un autre bien
+const etatBien = bien => facturesLiees(bien).length ? "justifie" : ouvertes(bien).some(p => !biensLies(p.chemin).length) ? "propose" : "sans";
+function bilanBiens() {
+  const b = { justifie: 0, propose: 0, sans: 0, tous: biensParId.size };
+  for (const id of biensParId.keys()) b[etatBien(id)]++;
+  return b;
+}
+const nomBien = b => b.libelle.replace(/^(Autres|Divers) : /, "").replace(/^./, c => c.toUpperCase());
+const bienEtPiece = b => `${nomBien(b)} (${b.piece.toLowerCase()})`;
+
+function lierBien(bien, c, annoncer = true) {
+  const b = biensParId.get(bien); if (!b || !parChemin.has(c)) return;
+  const nouveau = !dansDossier(c), el = elementDe(c) || ajouterElement(c);
+  if (nouveau) el.depuis_inventaire = true;
+  el.biens = [...new Set([...(el.biens || []), bien])];
+  const nom = (propositionsParBien.get(bien) || []).find(p => p.chemin === c)?.objet || nomBien(b);
+  if (!(el.objet || "").trim()) el.objet = nom;
+  else if (!norm(el.objet).includes(norm(nom))) el.objet = `${el.objet}, ${nom}`;
+  dossier.refus = (dossier.refus || []).filter(r => r !== cleRefus(bien, c));
+  etat.gardes.add(bien);
+  if (annoncer) { toast(`Ajouté à votre dossier pour « ${nomBien(b)} »`); apresDossier(c); }
+}
+function delierBien(bien, c) {
+  const el = elementDe(c); if (!el) return;
+  el.biens = (el.biens || []).filter(x => x !== bien);
+  if (!el.biens.length && el.depuis_inventaire) retirerElement(c);  // elle n'était dans le dossier que pour ce bien
+  etat.gardes.add(bien);
+  toast("C'est annulé"); apresDossier(c);
+}
+function refuser(bien, c) {
+  dossier.refus = [...new Set([...(dossier.refus || []), cleRefus(bien, c)])];
+  etat.gardes.add(bien); apresDossier(c);
+}
+function revoirRefus(bien) {
+  dossier.refus = (dossier.refus || []).filter(r => !r.startsWith(bien + "|"));
+  etat.gardes.add(bien); apresDossier("");
+}
+
+function ligneProposition(p, b) {
+  const f = parChemin.get(p.chemin), lie = biensLies(p.chemin).includes(b.id);
+  const ailleurs = biensLies(p.chemin).filter(x => x !== b.id).map(x => biensParId.get(x));
+  return `<li class="proposition">${vignette(f)}
+    <div><button type="button" class="titre-facture" data-action="fiche" data-chemin="${esc(f.chemin)}">${esc(nomDe(f))}</button>
+      <div class="meta">${esc(sousTitre(f))}</div>${ligneMontant(f)}
+      ${p.extrait && p.extrait !== nomDe(f) ? `<div class="extrait">« ${esc(p.extrait)} »</div>` : ""}
+      ${ailleurs.length ? `<div class="meta">Déjà utilisée pour : ${esc(ailleurs.map(bienEtPiece).join(", "))}</div>` : ""}</div>
+    <div class="proposition-actions">${lie
+      ? `<span class="bien-etat justifie">${ico("check", 20)}Dans votre dossier</span><button type="button" class="btn btn-petit" data-action="delier" data-bien="${esc(b.id)}" data-chemin="${esc(f.chemin)}">Annuler</button>`
+      : `<button type="button" class="btn btn-petit ${ailleurs.length ? "" : "btn-principal"}" data-action="lier" data-bien="${esc(b.id)}" data-chemin="${esc(f.chemin)}">${ico("check", 18)}${ailleurs.length ? "Utiliser aussi ici" : "C'est la bonne"}</button>
+         <button type="button" class="btn btn-petit" data-action="refuser" data-bien="${esc(b.id)}" data-chemin="${esc(f.chemin)}">Ce n'est pas ça</button>`}</div></li>`;
+}
+function rendreBien(b) {
+  const statut = etatBien(b.id), libres = ouvertes(b.id).sort((x, y) => biensLies(x.chemin).length - biensLies(y.chemin).length);
+  const liees = facturesLiees(b.id).map(e => (propositionsParBien.get(b.id) || []).find(p => p.chemin === e.chemin) || { bien: b.id, chemin: e.chemin, extrait: "" });
+  const ecartees = (propositionsParBien.get(b.id) || []).filter(refusee).length;
+  const nouvelles = libres.filter(p => !biensLies(p.chemin).length).length;
+  const mot = norm(nomBien(b).split(/[,(:]/)[0]).trim().replace(/[sx]$/, "");
+  const lignes = [...liees, ...libres];
+  return `<li class="bien ${statut}"><div class="bien-tete"><div><h3>${esc(b.libelle)}</h3><div class="meta">Valeur déclarée : ${fmtEurosRond.format(b.valeur)}</div></div>
+      <span class="bien-etat ${statut}">${statut === "justifie" ? `${ico("check", 20)}Justifié` : statut === "propose" ? pluriel(nouvelles, "facture possible", "factures possibles") : libres.length ? "Facture déjà utilisée ailleurs" : "Pas de facture trouvée"}</span></div>
+    ${lignes.length ? `<ul class="propositions">${lignes.map(p => ligneProposition(p, b)).join("")}</ul>` : ""}
+    ${statut === "sans" ? `<div class="actions"><button type="button" class="btn btn-petit" data-action="photo-bien" data-bien="${esc(b.id)}">${ico("plus", 18)}Ajouter une photo ou un document</button>
+      <button type="button" class="btn btn-petit" data-action="chercher-bien" data-mot="${esc(mot)}">${ico("search", 18)}Chercher dans mes factures</button></div>` : ""}
+    ${ecartees ? `<div class="suite">${pluriel(ecartees, "proposition écartée", "propositions écartées")} · <button type="button" class="btn-lien" style="min-height:0" data-action="revoir-refus" data-bien="${esc(b.id)}">Revoir</button></div>` : ""}</li>`;
+}
+function rendreInventaire() {
+  const vue = $("#vue-inventaire"), inv = data.inventaire;
+  const intro = `Si vous aviez rempli l'inventaire des biens de votre assurance (par exemple celui de la MAIF), ajoutez-le ici. L'outil le compare à vos factures et vous propose celles qui peuvent correspondre.`;
+  if (SERVEUR && inv === undefined) {  // page à jour, mais outil ouvert avant la mise à jour
+    vue.innerHTML = `<h1 id="t-inventaire">Mon inventaire</h1><div class="info" style="margin-top:22px">${ico("help")}<span>Pour utiliser cette nouveauté, fermez l'outil (<a href="#aide">Aide</a>, puis « Fermer l'outil ») et rouvrez-le avec l'icône « Mes factures » du Bureau.</span></div>`;
+    return;
+  }
+  if (!inv || inv.erreur) {
+    vue.innerHTML = `<h1 id="t-inventaire">Mon inventaire</h1><p class="intro">${intro}</p>
+      ${inv?.erreur ? `<div class="alerte" role="alert" style="margin-top:20px">${esc(inv.erreur)}</div>` : ""}
+      <div class="carte" style="margin-top:28px"><div class="zone-ajout" id="zone-ajout" style="margin-top:0">
+        <div class="actions"><button type="button" class="btn btn-principal" data-action="choisir-inventaire">${ico("plus")}Choisir mon inventaire (PDF)</button></div>
+        <p class="ordi-seulement">Ou faites glisser le fichier ici.</p></div>
+        <div class="alerte" id="i-erreur" role="alert" style="margin-top:16px" hidden></div></div>
+      <p style="margin-top:22px;color:var(--doux)">Vous n'en avez pas ? Ce n'est pas obligatoire : <a href="#factures">choisissez directement vos factures</a>.</p>`;
+    return;
+  }
+  const bilan = bilanBiens();
+  if (!etat.filtreBiens) etat.filtreBiens = bilan.propose ? "propose" : "tous";
+  const filtre = etat.filtreBiens;
+  const montres = inv.biens.filter(b => filtre === "tous" || etatBien(b.id) === filtre || etat.gardes.has(b.id));
+  const pieces = [...new Set(montres.map(b => b.piece))];
+  const bouton = (cle, nom) => `<button type="button" data-filtre-biens="${cle}" aria-pressed="${filtre === cle}">${nom}<b>${bilan[cle]}</b></button>`;
+  const vides = { propose: ["Plus rien à vérifier", "Toutes les propositions ont été traitées. Pour les biens restants, vous pouvez ajouter une photo ou une facture papier."],
+                  justifie: ["Aucun bien justifié pour l'instant", "Quand une proposition est la bonne, cliquez sur « C'est la bonne » : la facture rejoint votre dossier."],
+                  sans: ["Tous vos biens ont une facture possible", ""] };
+  vue.innerHTML = `<h1 id="t-inventaire">Mon inventaire</h1>
+    <p class="intro">${inv.titulaire ? `<b>${esc(inv.titulaire)}</b><br>` : ""}${pluriel(bilan.tous, "bien déclaré", "biens déclarés")}, pour ${fmtEurosRond.format(inv.total)}. Pour chacun, voici les factures qui peuvent correspondre : à vous de confirmer.</p>
+    ${inv.lecture_complete ? "" : `<div class="info attention" style="margin-top:18px">${ico("alert")}<span>Certaines lignes de votre inventaire n'ont peut-être pas été lues : vérifiez avec le document d'origine.</span></div>`}
+    <div class="filtres" role="group" aria-label="Biens à afficher">${bouton("propose", "À vérifier")}${bouton("justifie", "Justifiés")}${bouton("sans", "Sans facture")}${bouton("tous", "Tous")}</div>
+    ${pieces.map(piece => `<section class="piece"><h2>${esc(piece)}</h2><ul class="biens">${montres.filter(b => b.piece === piece).map(rendreBien).join("")}</ul></section>`).join("")
+      || `<div class="vide-etat"><h2>${vides[filtre][0]}</h2><p>${vides[filtre][1]}</p><button type="button" class="btn" data-filtre-biens="tous">Voir tous mes biens</button></div>`}
+    <section class="carte pied-inventaire"><h2>Votre document</h2>
+      <p style="color:var(--doux);margin-top:6px">Ajouté le ${esc(jourDe(inv.ajoute_le))}${data.adresse ? `, relié au compte ${esc(data.adresse)}` : ""}.</p>
+      <div class="actions" style="margin-top:16px"><a class="btn" href="${esc(urlDe(inv.chemin))}" target="_blank" rel="noopener">${ico("external")}Ouvrir mon inventaire</a>
+        ${SERVEUR ? `<button type="button" class="btn" data-action="choisir-inventaire">Le remplacer</button><button type="button" class="btn btn-danger" data-action="retirer-inventaire">Le retirer</button>` : ""}</div>
+      <div class="alerte" id="i-erreur" role="alert" style="margin-top:16px" hidden></div></section>`;
+  visibles = [...new Set(montres.flatMap(b => [...facturesLiees(b.id).map(e => e.chemin), ...ouvertes(b.id).map(p => p.chemin)]))].map(c => parChemin.get(c));
+}
+async function importerInventaire(fichier) {
+  if (!fichier) return;
+  if (!SERVEUR) { $("#dlg-icone").showModal(); return; }
+  if (etat.vue !== "inventaire") { location.hash = "inventaire"; await new Promise(r => setTimeout(r, 50)); }
+  const erreur = msg => { const a = $("#i-erreur"); if (a) { a.textContent = msg; a.hidden = !msg; a.scrollIntoView({ block: "nearest" }); } else toast(msg, true); };
+  if (fichier.type !== "application/pdf" && !/\.pdf$/i.test(fichier.name)) { erreur("Choisissez l'inventaire au format PDF."); return; }
+  if (data.inventaire && !data.inventaire.erreur && !confirm("Remplacer votre inventaire actuel ?\n\nL'ancien sera mis dans la Corbeille de l'ordinateur. Votre dossier n'est pas modifié.")) return;
+  erreur(""); toast("Lecture de votre inventaire…");
+  try {
+    await sauverMaintenant();
+    const r = await fetch("/api/inventaire", { method: "POST", body: fichier, headers: { "X-Jeton": JETON, "Content-Type": "application/pdf" } });
+    let j = {}; try { j = await r.json(); } catch {}
+    if (!r.ok) throw new Error(j.erreur || "L'inventaire n'a pas pu être ajouté.");
+    etat.filtreBiens = ""; etat.gardes.clear();
+    await rafraichir();
+    const b = bilanBiens();
+    toast(`${pluriel(j.nb, "bien lu", "biens lus")}. ${b.propose ? `${pluriel(b.propose, "bien a", "biens ont")} des factures possibles.` : "Aucune facture ne semble correspondre pour l'instant."}`);
+  } catch (e) { erreur(e.message); }
+}
+async function retirerInventaire() {
+  if (!confirm("Retirer votre inventaire ?\n\nIl sera mis dans la Corbeille de l'ordinateur. Vos factures et votre dossier ne changent pas.")) return;
+  try { await api("/api/inventaire/retirer", {}); etat.filtreBiens = ""; if (etat.rubrique === PROPOSEES) etat.rubrique = ""; await rafraichir(); toast("Votre inventaire a été retiré."); }
+  catch (e) { toast(e.message, true); }
+}
+
+/* ===================== navigation ===================== */
+const TITRES = { accueil: "Accueil", inventaire: "Mon inventaire", factures: "Mes factures", dossier: "Mon dossier", aide: "Aide" };
+function appliquerRoute() {
+  if (location.hash.startsWith("#relier/")) {  // lien ouvert depuis la page de l'expert
+    let lien = ""; try { lien = decodeURIComponent(location.hash.slice(8)); } catch {}
+    history.replaceState(null, "", "#dossier");
+    if (SUR_ORDI) setTimeout(() => relierExpert(lien), 100); else $("#dlg-icone").showModal();
+  }
+  const [vue, ancre] = location.hash.slice(1).split("/");
+  etat.vue = TITRES[vue] ? vue : "accueil";
+  $$(".vue").forEach(v => { v.hidden = v.id !== "vue-" + etat.vue; });
+  fermerFiche();
+  etat.gardes.clear();
+  rendreVue(); rendreNav();
+  // un objet vient d'être nommé dans le dossier : il peut correspondre à un bien de l'inventaire
+  if (objetsModifies && data.inventaire && SERVEUR) { objetsModifies = false; sauverMaintenant().then(rafraichir); }
+  document.title = etat.vue === "factures" ? "Mes factures" : `${TITRES[etat.vue]} – Mes factures`;
+  $("#titre-tel").textContent = etat.vue === "accueil" ? "Mes factures" : TITRES[etat.vue];
+  if (ancre) {
+    const cible = document.getElementById(ancre);
+    if (cible) { if (cible.tagName === "DETAILS") cible.open = true; setTimeout(() => cible.scrollIntoView({ block: "start" }), 50); }
+  } else window.scrollTo(0, 0);
+}
+function rendreVue() {
+  ({ accueil: rendreAccueil, inventaire: rendreInventaire, factures: rendreFactures, dossier: rendreDossier, aide: rendreAide })[etat.vue]();
+}
+function rendreNav() {
+  $$("[data-lien]").forEach(a => a.dataset.lien === etat.vue ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  const nbD = elementsValides().length;
+  $$('[data-nb="dossier"]').forEach(el => { el.textContent = nbD || ""; el.hidden = !nbD; });
+  $$('[data-nb="factures"]').forEach(el => { el.textContent = fichiers.length || ""; el.hidden = !fichiers.length; });
+  const aVerifier = data.inventaire ? bilanBiens().propose : 0;
+  $$('[data-nb="inventaire"]').forEach(el => { el.textContent = aVerifier || ""; el.hidden = !aVerifier; });
+  const rub = $("#rubriques-ordi");
+  rub.hidden = etat.vue !== "factures" || !fichiers.length;
+  if (!rub.hidden) {
+    const bouton = (nom, nb, libelle) => `<button type="button" class="rubrique" data-rubrique="${esc(nom)}" aria-pressed="${etat.rubrique === nom}"><span>${esc(libelle)}</span><span class="nb">${nb}</span></button>`;
+    const utiles = rubriques.filter(r => r.utile), autres = rubriques.filter(r => !r.utile);
+    rub.innerHTML = bouton("", fichiers.length, "Toutes les factures")
+      + (facturesProposees().length ? `<div class="titre-groupe">D'après mon inventaire</div>` + bouton(PROPOSEES, facturesProposees().length, "Factures proposées") : "")
+      + (utiles.length ? `<div class="titre-groupe">Utiles pour l'assurance</div>` + utiles.map(r => bouton(r.nom, r.nb, r.nom)).join("") : "")
+      + (autres.length ? `<div class="titre-groupe">Autres dépenses</div>` + autres.map(r => bouton(r.nom, r.nb, libelleRubrique(r.nom))).join("") : "");
+  }
+  $("#pied-nav").innerHTML = SUR_ORDI ? `<button class="btn" type="button" data-action="telephone">${ico("phone")}Voir sur mon téléphone</button>` : "";
+}
+
+/* ===================== accueil ===================== */
+function rendreAccueil() {
+  const n = fichiers.length, s = data.synchro, nbD = elementsValides().length;
+  const envois = dossier.envois || [], dernier = envois[envois.length - 1];
+  const aVerifier = data.inventaire ? bilanBiens().propose : 0;
+  const etapes = [
+    { faite: n > 0, titre: "Retrouver mes factures",
+      texte: "L'outil cherche dans vos e-mails les factures et les tickets de caisse, et les range pour vous.",
+      statut: n ? `${pluriel(n, "facture retrouvée", "factures retrouvées")}${s ? ` · dernière recherche le ${jourDe(s.le)}` : ""}` : "Pas encore fait",
+      bouton: p => `<button type="button" class="btn ${p}" data-action="chercher">${ico("search")}Chercher dans mes e-mails</button>` },
+    { faite: nbD > 0, titre: "Choisir les factures utiles",
+      texte: "Ajoutez à votre dossier les factures des objets abîmés ou détruits, ainsi que vos photos et factures papier.",
+      statut: nbD ? `${pluriel(nbD, "facture", "factures")} dans votre dossier · ${fmtEuros.format(totalDossier())}` : "Votre dossier est vide",
+      bouton: p => (aVerifier ? `<a class="btn ${p}" href="#inventaire">${ico("liste")}Voir les factures proposées (${aVerifier})</a>` : "")
+        + `<a class="btn ${aVerifier ? "" : p}" href="#factures">${ico("doc")}Choisir mes factures</a>` },
+    { faite: !!dernier, titre: "Envoyer à mon assurance",
+      texte: "Tout part en une fois : la liste des objets et toutes les factures, dans un seul fichier.",
+      statut: dernier ? `Envoyé le ${jourDe(dernier.le)} à ${dernier.a.join(", ")}` : "Pas encore envoyé",
+      bouton: p => `<a class="btn ${p}" href="#dossier">${ico("send")}Préparer l'envoi</a>` },
+  ];
+  const active = etapes.findIndex(e => !e.faite);  // -1 : tout est fait, aucune étape mise en avant
+  $("#vue-accueil").innerHTML = `
+    <header class="entete-accueil"><div class="logo"></div>
+      <div><h1 id="t-accueil">Rassemblez vos justificatifs pour l'assurance</h1>
+      <p class="intro">Après un incendie, votre assureur vous demandera de prouver ce que vous possédiez. Suivez ces trois étapes, à votre rythme.</p></div>
+      <svg class="vague" viewBox="190 944 940 170" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M190 1106C250 1058 315 1030 390 1030c100 0 170 36 260 36 140 0 215-120 370-120 45 0 82 12 110 24-48-5-88-4-120 4-130 32-200 139-360 139-110 0-205-51-310-51-58 0-105 18-150 44z"/></svg></header>
+    <div id="accueil-expert">${accueilExpert()}</div>
+    <ol class="etapes">${etapes.map((e, i) => `
+      <li class="etape${e.faite ? " faite" : ""}${i === active ? " active" : ""}">
+        <span class="num" aria-hidden="true">${e.faite ? ico("check", 22) : i + 1}</span>
+        <div><h2>${i + 1}. ${e.titre}</h2><p>${e.texte}</p>
+          <span class="statut">${e.faite ? ico("check", 18) : ""}${esc(e.statut)}</span>
+          <div class="actions">${e.bouton(i === active ? "btn-principal" : "")}</div></div>
+      </li>`).join("")}</ol>
+    ${data.inventaire === null && n ? `<div class="encart pour-tous">${ico("liste", 28)}<div class="texte"><h3>Vous aviez fait l'inventaire de vos biens ?</h3><p>Ajoutez-le : l'outil vous proposera les factures qui correspondent à chaque objet.</p></div>
+      <a class="btn" href="#inventaire">Ajouter mon inventaire</a></div>` : ""}
+    <ul class="rassurances">
+      <li>${ico("shield")}<span>Tout reste sur cet ordinateur.</span></li>
+      <li>${ico("check")}<span>Rien n'est supprimé de votre boîte mail.</span></li>
+      <li>${ico("check")}<span>Vous pouvez fermer et revenir plus tard.</span></li>
+    </ul>
+    ${SUR_ORDI ? `<div class="encart">${ico("phone", 28)}<div class="texte"><h3>Vous préférez votre téléphone ?</h3><p>Consultez vos factures et votre dossier depuis votre téléphone, sur le même Wi-Fi.</p></div>
+      <button class="btn" type="button" data-action="telephone">Voir sur mon téléphone</button></div>` : ""}`;
+}
+
+/* ===================== factures ===================== */
+const facturesProposees = () => fichiers.filter(f => biensPossibles(f.chemin).length || biensLies(f.chemin).length);
+function correspondance(f) {
+  const lies = biensLies(f.chemin).map(b => biensParId.get(b));
+  const l = lies.length ? lies : biensPossibles(f.chemin);
+  if (!l.length) return "";
+  return `<div class="correspond${lies.length ? " fait" : ""}">${lies.length ? "Justifie" : "Peut correspondre à"} : <b>${esc(l.slice(0, 2).map(bienEtPiece).join(", "))}</b>${l.length > 2 ? ` et ${pluriel(l.length - 2, "autre bien", "autres biens")}` : ""}</div>`;
+}
+function filtrer() {
+  let l = fichiers;
+  if (etat.rubrique === PROPOSEES) l = facturesProposees();
+  else if (etat.rubrique) l = l.filter(f => f.rubrique === etat.rubrique);
+  const mots = norm(etat.recherche).split(/\s+/).filter(Boolean);
+  if (mots.length) l = l.filter(f => {
+    const h = norm(`${f.nom} ${f.expediteur} ${f.titre} ${f.rubrique} ${elementDe(f.chemin)?.objet || ""} ${fmtMois.format(versDate(f.date))}`) + " " + (f.texte || "");
+    return mots.every(m => h.includes(m));
+  });
+  return { liste: l, mots };
+}
+function extrait(f, mots) {
+  const t = f.texte || "";
+  if (!mots.length || norm(`${f.nom} ${f.expediteur}`).includes(mots[0])) return "";
+  const i = t.indexOf(mots[0]); if (i < 0) return "";
+  const debut = Math.max(0, i - 40), fin = Math.min(t.length, i + mots[0].length + 50);
+  const morceau = esc(t.slice(debut, fin));
+  const surligne = morceau.replace(new RegExp(mots.map(m => m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g"), m => `<mark>${m}</mark>`);
+  return `<div class="extrait">« ${debut ? "…" : ""}${surligne}${fin < t.length ? "…" : ""} »</div>`;
+}
+function vignette(f, action = "fiche") {
+  const contenu = f.apercu ? `<img src="${f.apercu}" alt="" loading="lazy">`
+    : ["jpg", "jpeg", "png"].includes(f.ext) ? `<img src="${esc(urlDe(f.chemin))}" alt="" loading="lazy">` : `<span class="vide">${ico("doc", 28)}</span>`;
+  return `<button type="button" class="vignette" data-action="${action}" data-chemin="${esc(f.chemin)}" aria-label="Voir ${f.ajoute ? "le document" : "la facture"} ${esc(nomDe(f))} du ${esc(jourDe(f.date))}">${contenu}</button>`;
+}
+function ligneMontant(f) {
+  const m = montantDe(f.chemin), el = elementDe(f.chemin);
+  if (f.ajoute) return m != null ? `<div class="montant">${fmtEuros.format(m)}</div>` : "";
+  return m != null ? `<div class="montant">${fmtEuros.format(m)} <span class="a-verifier">${el?.montant != null ? "(corrigé par vous)" : "(à vérifier)"}</span></div>` : `<div class="montant a-verifier">Montant non trouvé sur la facture</div>`;
+}
+const sousTitre = f => f.ajoute ? `${TYPES[typeDe(f, elementDe(f.chemin))]} · ajouté le ${jourDe(f.date)}` : `${jourDe(f.date)} · ${libelleRubrique(f.rubrique)}`;
+function rendreFactures() {
+  const vue = $("#vue-factures");
+  const dates = fichiers.map(f => f.date).sort();
+  const periode = dates.length ? `, ${dates[0].slice(0, 7) === dates[dates.length - 1].slice(0, 7) ? `en ${fmtMois.format(versDate(dates[0]))}` : `de ${fmtMois.format(versDate(dates[0]))} à ${fmtMois.format(versDate(dates[dates.length - 1]))}`}` : "";
+  if (!vue.dataset.pret) {
+    vue.innerHTML = `
+      <h1 id="t-factures">Mes factures</h1>
+      <p class="intro" id="f-intro"></p>
+      <div class="recherche"><label for="q">Que cherchez-vous ?</label>
+        <div class="champ-recherche">${ico("search", 22)}<input id="q" type="search" autocomplete="off" placeholder="Par exemple : télévision, canapé, Darty…"></div></div>
+      <div class="chips" id="chips" role="group" aria-label="Rubriques"></div>
+      <div id="f-resultat" class="resultat" aria-live="polite"></div>
+      <div id="f-liste"></div>`;
+    vue.dataset.pret = "1";
+    let minuterie;
+    $("#q").addEventListener("input", e => { clearTimeout(minuterie); minuterie = setTimeout(() => { etat.recherche = e.target.value.trim(); rendreListe(); }, 150); });
+  }
+  $("#q").value = etat.recherche;
+  $("#f-intro").textContent = fichiers.length
+    ? `${pluriel(fichiers.length, "facture retrouvée", "factures retrouvées")} dans vos e-mails${periode}. Ajoutez à votre dossier celles des objets abîmés ou détruits.`
+    : "Vos factures apparaîtront ici une fois retrouvées dans vos e-mails.";
+  $("#chips").innerHTML = fichiers.length ? [{ nom: "", nb: fichiers.length, libelle: "Toutes" }, ...(facturesProposees().length ? [{ nom: PROPOSEES, nb: facturesProposees().length, libelle: "Proposées" }] : []), ...rubriques.map(r => ({ ...r, libelle: libelleRubrique(r.nom) }))]
+    .map(r => `<button type="button" data-rubrique="${esc(r.nom)}" aria-pressed="${etat.rubrique === r.nom}">${esc(r.libelle)} (${r.nb})</button>`).join("") : "";
+  rendreListe();
+}
+function rendreListe() {
+  const { liste, mots } = filtrer();
+  visibles = liste;
+  const zone = $("#f-liste"), resultat = $("#f-resultat");
+  if (!fichiers.length) {
+    resultat.innerHTML = "";
+    zone.innerHTML = `<div class="vide-etat"><h2>Aucune facture pour l'instant</h2><p>Commencez par chercher vos factures dans vos e-mails. Cela prend quelques minutes.</p>
+      <button type="button" class="btn btn-principal" data-action="chercher">${ico("search")}Chercher dans mes e-mails</button></div>`;
+    return;
+  }
+  const filtres = [];
+  if (etat.rubrique === PROPOSEES) filtres.push("votre inventaire");
+  else if (etat.rubrique) filtres.push(`rubrique « ${esc(libelleRubrique(etat.rubrique))} »`);
+  if (mots.length) filtres.push(`« ${esc(etat.recherche)} »`);
+  resultat.innerHTML = filtres.length
+    ? `<span>${pluriel(liste.length, "facture", "factures")} pour ${filtres.join(" et ")}</span><button type="button" class="btn-lien" data-action="tout-afficher">Tout afficher</button>` : "";
+  if (!liste.length) {
+    zone.innerHTML = `<div class="vide-etat"><h2>Aucune facture ne correspond</h2>
+      <p>Essayez un autre mot : le nom du magasin, la marque ou le type d'objet. Si la facture n'est pas dans vos e-mails, d'autres documents peuvent prouver l'achat.</p>
+      <div class="actions" style="justify-content:center"><button type="button" class="btn" data-action="tout-afficher">Tout afficher</button><a class="btn" href="#aide/aide-introuvable">Que faire si je ne trouve pas ?</a></div></div>`;
+    return;
+  }
+  let html = "", mois = "";
+  for (const f of liste) {
+    const m = f.date.slice(0, 7);
+    if (m !== mois) { html += `${mois ? "</ul>" : ""}<h2 class="mois">${esc(cap(fmtMois.format(versDate(f.date))))}</h2><ul class="liste">`; mois = m; }
+    const dans = dansDossier(f.chemin);
+    html += `<li class="facture${dans ? " choisie" : ""}">
+      ${vignette(f)}
+      <div><button type="button" class="titre-facture" data-action="fiche" data-chemin="${esc(f.chemin)}">${esc(nomDe(f))}</button>${f.ticket ? `<span class="etiquette">Ticket de caisse</span>` : ""}
+        <div class="meta">${esc(sousTitre(f))}</div>${ligneMontant(f)}${correspondance(f)}${extrait(f, mots)}</div>
+      <button type="button" class="btn btn-dossier" data-action="basculer-dossier" data-chemin="${esc(f.chemin)}" aria-pressed="${dans}"></button></li>`;
+  }
+  zone.innerHTML = html + "</ul>";
+  majBoutonsDossier();
+}
+
+/* ===================== fiche d'une facture ===================== */
+function ouvrirFiche(c) {
+  if (!parChemin.has(c)) return;
+  etat.fiche = c;
+  rendreFiche();
+  document.body.classList.add("fiche-ouverte");
+  $("#fiche").setAttribute("aria-hidden", "false");
+  setTimeout(() => $('#fiche [data-action="fermer-fiche"]').focus(), 50);
+}
+function rendreFiche() {
+  const f = parChemin.get(etat.fiche); if (!f) return fermerFiche();
+  $("#fiche-titre").textContent = nomDe(f);
+  $("#fiche-sous").textContent = sousTitre(f);
+  const src = urlDe(f.chemin);
+  const corps = $("#fiche-corps");
+  const quoi = f.ajoute ? "le document" : "la facture";
+  if (f.ext === "pdf" && !ecranTel.matches) corps.innerHTML = `<iframe src="${esc(src)}#navpanes=0&view=FitH" title="${esc(nomDe(f))}"></iframe>`;
+  else if (["jpg", "jpeg", "png"].includes(f.ext)) corps.innerHTML = `<a href="${esc(src)}" target="_blank" rel="noopener" aria-label="Ouvrir ${quoi} en grand"><img class="fiche-image" src="${esc(src)}" alt="${esc(nomDe(f))}"></a>`;
+  else if (f.apercu) corps.innerHTML = `<a href="${esc(src)}" target="_blank" rel="noopener" aria-label="Ouvrir ${quoi} en grand"><img class="fiche-image" src="${f.apercu}" alt="Première page de ${quoi} ${esc(nomDe(f))}"></a>`;
+  else corps.innerHTML = `<div class="vide-etat" style="margin:20px">${ico("doc", 32)}<p>Aperçu indisponible. Utilisez « Ouvrir ${quoi} ».</p></div>`;
+  const dans = dansDossier(f.chemin), m = montantDe(f.chemin);
+  const i = visibles.findIndex(v => v.chemin === f.chemin);
+  $("#fiche-pied").innerHTML = `
+    <div class="fiche-infos">${f.ajoute ? (m != null ? `<span>Montant indiqué : <b>${fmtEuros.format(m)}</b></span>` : "")
+      : `<span>Montant : <b>${m != null ? fmtEuros.format(m) : "non trouvé"}</b>${m != null ? " (à vérifier)" : ""}</span>${f.ticket ? "<span>Ticket de caisse</span>" : ""}`}</div>
+    ${correspondance(f)}
+    <div class="actions">
+      <button type="button" class="btn ${dans ? "" : "btn-principal"}" data-action="basculer-dossier" data-chemin="${esc(f.chemin)}" aria-pressed="${dans}"></button>
+      <a class="btn" href="${esc(src)}" target="_blank" rel="noopener">${ico("external")}Ouvrir ${quoi}</a>
+      ${SUR_ORDI ? `<button type="button" class="btn" data-action="explorer" data-chemin="${esc(f.chemin)}">${ico("monitor")}Voir sur l'ordinateur</button>` : ""}
+      ${visibles.length > 1 && i >= 0 ? `<span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn-carre" data-action="precedente" aria-label="Facture précédente">${ico("left")}</button><button type="button" class="btn-carre" data-action="suivante" aria-label="Facture suivante">${ico("right")}</button></span>` : ""}
+    </div>`;
+  majBoutonsDossier();
+}
+function fermerFiche() {
+  if (!etat.fiche) return;
+  etat.fiche = null;
+  document.body.classList.remove("fiche-ouverte");
+  $("#fiche").setAttribute("aria-hidden", "true");
+  setTimeout(() => { if (!etat.fiche) $("#fiche-corps").innerHTML = ""; }, 300);
+}
+function naviguer(sens) {
+  const i = visibles.findIndex(v => v.chemin === etat.fiche);
+  if (i < 0 || !visibles.length) return;
+  etat.fiche = visibles[(i + sens + visibles.length) % visibles.length].chemin;
+  rendreFiche();
+}
+
+/* ===================== dossier de l'expert ===================== */
+let expert = { relie: false };
+const ETATS_PIECE = { manquante: "À envoyer", refusee: "À renvoyer", recue: "Envoyée, votre expert la vérifie", validee: "Validée par votre expert" };
+const AUPRES = { Banque: "à demander à votre banque", Notaire: "à demander à votre notaire", Artisan: "à demander à un artisan", Mairie: "à demander à votre mairie", Pompiers: "à demander aux pompiers", "Police ou gendarmerie": "à demander à la police ou à la gendarmerie" };
+const piecesAttendues = () => expert.relie && !expert.etat.clos ? expert.etat.pieces.filter(p => p.obligatoire && ["manquante", "refusee"].includes(p.statut)) : [];
+async function chargerExpert() {
+  if (!SERVEUR) return;
+  let neuf; try { neuf = await api("/api/expert"); } catch { return; }  // outil ouvert avant la mise à jour
+  const avant = JSON.stringify([expert.etat, expert.erreur]); expert = neuf;
+  if (JSON.stringify([expert.etat, expert.erreur]) !== avant) montrerExpert();
+}
+function montrerExpert() {
+  const z = $("#carte-expert"); if (z && !z.contains(document.activeElement)) z.innerHTML = carteExpert();
+  const a = $("#accueil-expert"); if (a) a.innerHTML = accueilExpert();
+}
+function accueilExpert() {
+  const n = piecesAttendues().length;
+  return expert.relie ? `<div class="encart pour-tous"><div class="texte"><h3>${n ? `Votre expert attend ${pluriel(n, "pièce", "pièces")}` : "Vous avez envoyé tout ce que votre expert a demandé"}</h3><p>${n ? esc(piecesAttendues().slice(0, 3).map(p => p.nom).join(", ")) + (n > 3 ? "…" : "") : "Il vous préviendra s'il a besoin d'autre chose."}</p></div><a class="btn${n ? " btn-principal" : ""}" href="#dossier">${n ? "Envoyer les pièces" : "Voir mon dossier"}</a></div>` : "";
+}
+function carteExpert() {
+  if (!SERVEUR) return "";
+  if (!expert.relie) return SUR_ORDI ? `<section class="carte"><h2>Votre expert vous a donné un lien ?</h2><p style="color:var(--doux);margin-top:6px">Collez-le ici pour voir les pièces qu'il demande et les lui envoyer.</p>
+      <div class="actions" style="margin-top:14px"><div class="champ" style="flex:1;min-width:220px"><input id="lien-expert" type="url" aria-label="Lien donné par votre expert" placeholder="http://…/lien/…"></div><button type="button" class="btn" data-action="relier">Relier à mon dossier</button></div></section>` : "";
+  const e = expert.etat, ordre = { refusee: 0, manquante: 1, recue: 3, validee: 4 }, rang = p => ordre[p.statut] + (p.statut === "manquante" && !p.obligatoire ? 1 : 0);
+  const ligne = p => {
+    const ouverte = ["manquante", "refusee"].includes(p.statut), couleur = { validee: "var(--succes)", recue: "var(--accent)", refusee: "var(--alerte)" }[p.statut] || "var(--pale)";
+    const bouton = e.clos || p.statut === "validee" ? "" : p.code === "justificatifs"
+      ? (elementsValides().length ? `<button type="button" class="btn btn-petit${ouverte ? " btn-principal" : ""}" data-action="dossier-expert">${ico("send", 18)}${ouverte ? "Envoyer mes justificatifs" : "Envoyer la dernière version"}</button>` : `<a class="btn btn-petit" href="#factures">Choisir mes factures</a>`)
+      : `<button type="button" class="btn btn-petit" data-action="piece-expert" data-code="${esc(p.code)}">${ico("plus", 18)}${p.nb ? "Ajouter un autre fichier" : "Ajouter et envoyer"}</button>`;
+    return `<li class="actions" style="justify-content:space-between;border-top:1px solid var(--bord);padding:14px 0"><div style="flex:1;min-width:220px"><b>${esc(p.nom)}</b>${p.obligatoire ? "" : ` <span style="color:var(--pale)">(facultatif)</span>`}
+      <div style="color:${couleur};font-weight:600;font-size:16px">${ETATS_PIECE[p.statut] || ""}${p.motif ? ` : ${esc(p.motif)}` : ""}</div>
+      ${ouverte && (p.aide || AUPRES[p.de]) ? `<div style="color:var(--doux);font-size:15px">${esc([AUPRES[p.de] && AUPRES[p.de].replace(/^à/, "À") + ".", p.aide].filter(Boolean).join(" "))}</div>` : ""}</div>${bouton}</li>`;
+  };
+  const n = piecesAttendues().length;
+  return `<section class="carte" style="border:2px solid var(--accent)"><h2>Demandé par votre expert</h2>
+    <p style="color:var(--doux);margin-top:6px">Dossier ${e.numero ? `n° ${esc(e.numero)} ` : ""}au nom de ${esc(e.nom)} : ${e.clos ? "votre expert a clôturé ce dossier." : n ? `il manque ${pluriel(n, "pièce", "pièces")}. Vous pouvez les envoyer en plusieurs fois.` : "vous avez envoyé tout ce qui est obligatoire."}</p>
+    ${expert.erreur ? `<div class="info attention" style="margin-top:14px">${ico("alert")}<span>${esc(expert.erreur)} Liste vue le ${esc(jourDe(expert.vu_le))}.</span></div>` : ""}
+    <div class="alerte" id="x-erreur" role="alert" style="margin-top:14px" hidden></div>
+    <ul style="list-style:none;margin:16px 0 0;padding:0">${e.pieces.slice().sort((a, b) => rang(a) - rang(b)).map(ligne).join("")}</ul>
+    ${SUR_ORDI ? `<button type="button" class="btn-lien" data-action="delier-expert">Ne plus être relié à cet expert</button>` : ""}</section>`;
+}
+const erreurExpert = m => { const z = $("#x-erreur"); if (z) { z.textContent = m; z.hidden = false; z.scrollIntoView({ block: "center" }); } else toast(m, true); };
+async function relierExpert(lien) {
+  if (!lien) { toast("Collez d'abord le lien donné par votre expert.", true); return; }
+  try {
+    const a = await api("/api/expert/apercu", { lien });
+    const inv = a.inventaire && data.inventaire ? "\n\nL'inventaire de ce dossier remplacera le vôtre, sauf si c'est le même. L'ancien ira dans la Corbeille." : "";
+    if (!confirm(`Relier cet outil au dossier de ${a.nom}${a.numero ? ` (n° ${a.numero})` : ""} ?\n\nVotre expert ne reçoit que ce que vous lui envoyez.${inv}`)) return;
+    expert = await api("/api/expert/relier", { lien });
+    etat.filtreBiens = "";
+    document.activeElement?.blur();
+    await rafraichir(); rendreVue(); toast("Vous êtes relié au dossier de votre expert.");
+    if (expert.avertissement) toast(expert.avertissement, true);
+  } catch (e) { toast(e.message, true); }
+}
+async function pieceExpert(liste, code) {
+  for (const f of liste) {
+    toast(`Envoi de « ${f.name || "photo"} »…`);
+    try { expert = await envoyerFichier(f, `/api/expert/piece?code=${encodeURIComponent(code)}`); document.activeElement?.blur(); montrerExpert(); toast("Envoyé à votre expert."); }
+    catch (e) { erreurExpert(e.message); }
+  }
+}
+async function dossierExpert(bouton) {
+  const sans = elementsValides().filter(e => !e.objet).length;
+  if (!confirm(`Envoyer ${pluriel(elementsValides().length, "justificatif", "justificatifs")} à votre expert, pour ${fmtEuros.format(totalDossier())} ?${sans ? `\n\n${pluriel(sans, "document n'a", "documents n'ont")} pas de nom d'objet.` : ""}`)) return;
+  bouton.disabled = true;
+  try { await sauverMaintenant(); expert = await api("/api/expert/dossier", {}); dossier = expert.dossier; bouton.blur(); rendreDossier(); toast("Vos justificatifs sont chez votre expert."); }
+  catch (e) { bouton.disabled = false; erreurExpert(e.message); }
+}
+
+/* ===================== dossier ===================== */
+function rendreDossier() {
+  const els = elementsValides(), envois = dossier.envois || [];
+  const vue = $("#vue-dossier");
+  const champ = (id, libelle, type, valeur, aide, attrs = "") => `<div class="champ"><label for="${id}">${libelle}</label>
+    <input id="${id}" type="${type}" value="${esc(valeur)}" data-info="${id.slice(2)}" ${attrs}>${aide ? `<div class="aide">${aide}</div>` : ""}</div>`;
+  vue.innerHTML = `
+    <h1 id="t-dossier">Mon dossier pour l'assurance</h1>
+    <p class="intro">Pour chaque objet abîmé ou détruit : indiquez de quel objet il s'agit et vérifiez le montant. Tout est enregistré au fur et à mesure.</p>
+    <div id="carte-expert" style="margin-top:28px">${carteExpert()}</div>
+    <div class="pile" style="margin-top:20px">
+      <section class="carte" aria-labelledby="t-sinistre">
+        <div class="tete-carte"><h2 id="t-sinistre">Votre sinistre</h2><span data-sauvegarde class="sauvegarde"></span></div>
+        <p style="color:var(--doux);margin-top:6px">Ces informations apparaîtront en tête de la liste envoyée à l'assurance. Elles sont facultatives.</p>
+        <div class="grille-champs">
+          ${champ("d-nom", "Nom et prénom de l'assuré(e)", "text", dossier.nom, "", 'autocomplete="name"')}
+          ${champ("d-numero", "Numéro de sinistre", "text", dossier.numero, "Il figure sur les courriers de votre assureur.")}
+          ${champ("d-date_sinistre", "Date du sinistre", "date", dossier.date_sinistre, "")}
+          ${champ("d-email_assureur", "E-mail de votre assureur ou de l'expert", "email", dossier.email_assureur, "Pour l'envoi du dossier.", 'autocomplete="email"')}
+        </div>
+      </section>
+      <section class="carte" aria-labelledby="t-ajout">
+        <h2 id="t-ajout">Ajouter vos photos et documents</h2>
+        <p style="color:var(--doux);margin-top:6px">Depuis cet ordinateur ou depuis votre téléphone : photos des objets abîmés, factures papier, tickets de caisse, relevés bancaires…</p>
+        <div class="zone-ajout" id="zone-ajout">
+          <div class="actions">
+            <button type="button" class="btn btn-principal tel-seulement" data-action="prendre-photo">${ico("phone")}Prendre une photo</button>
+            <button type="button" class="btn ${ecranTel.matches ? "" : "btn-principal"}" data-action="choisir-fichiers">${ico("plus")}Choisir des photos ou des fichiers</button>
+          </div>
+          <p class="ordi-seulement">Ou faites glisser vos fichiers ici. Photos (JPEG, PNG) et documents PDF acceptés.</p>
+          <p class="tel-seulement" style="display:block">Photos et documents PDF acceptés.</p>
+          <div class="progres-ajout" id="progres-ajout" hidden></div>
+        </div>
+        ${SUR_ORDI ? `<p style="color:var(--pale);font-size:15px;margin-top:12px">Pour photographier vos objets avec votre téléphone : <button type="button" class="btn-lien" data-action="telephone" style="min-height:0">ouvrez l'outil sur votre téléphone</button>, puis « Prendre une photo ».</p>` : ""}
+      </section>
+      <section class="carte" aria-labelledby="t-objets">
+        <div class="tete-carte"><h2 id="t-objets">Objets et justificatifs${els.length ? ` (${els.length})` : ""}</h2>${els.length ? `<a class="btn btn-petit" href="#factures">${ico("plus", 18)}Ajouter une facture</a>` : ""}</div>
+        ${els.length ? `<ol class="elements">${els.map((el, n) => {
+          const f = parChemin.get(el.chemin), detecte = f.montant, type = typeDe(f, el);
+          return `<li class="element">
+            ${vignette(f)}
+            <div class="element-champs">
+              <div class="meta">${f.ajoute ? `<b style="color:var(--texte)">${esc(TYPES[type])}</b> · ajouté le ${esc(jourDe(f.date))}`
+                : `<b style="color:var(--texte)">${esc(nomDe(f))}</b> · acheté le ${esc(jourDe(f.date))}`}</div>
+              <div class="champ"><label for="o-${n}">Quel objet ?</label><input id="o-${n}" type="text" value="${esc(el.objet)}" data-objet="${esc(el.chemin)}" placeholder="Par exemple : lave-linge, canapé…"></div>
+              <div class="champ"><label for="m-${n}">${f.ajoute ? "Montant ou valeur" : "Montant"}</label><input id="m-${n}" type="text" inputmode="decimal" value="${esc(ecrireMontant(montantDe(el.chemin)))}" data-montant="${esc(el.chemin)}" placeholder="0,00">
+                <div class="aide">${f.ajoute ? "Facultatif : prix payé ou valeur estimée" : el.montant != null ? "Montant corrigé par vous" : detecte != null ? "Lu sur la facture : à vérifier" : "Non trouvé : à remplir"}</div></div>
+              ${f.ajoute ? `
+              <div class="champ"><label for="t-${n}">Type de document</label><select id="t-${n}" data-type="${esc(el.chemin)}">
+                ${["photo", "papier", "ticket", "releve", "autre"].map(t => `<option value="${t}"${t === type ? " selected" : ""}>${TYPES[t]}</option>`).join("")}</select></div>
+              <div class="champ"><label for="a-${n}">Date d'achat (si vous la connaissez)</label><input id="a-${n}" type="date" value="${esc(el.date_achat || "")}" data-date-achat="${esc(el.chemin)}"></div>` : ""}
+              ${biensLies(el.chemin).length ? `<div class="meta">Pour votre inventaire : ${esc(biensLies(el.chemin).map(b => bienEtPiece(biensParId.get(b))).join(", "))}</div>` : ""}
+              ${el.envoye_le ? `<span class="envoye">${ico("check", 18)}Envoyé à l'assurance le ${esc(jourDe(el.envoye_le))}</span>` : ""}
+            </div>
+            <div class="element-actions">
+              <button type="button" class="btn btn-petit" data-action="fiche" data-chemin="${esc(el.chemin)}">Voir</button>
+              <button type="button" class="btn btn-petit" data-action="retirer" data-chemin="${esc(el.chemin)}">Retirer du dossier</button>
+              ${f.ajoute && SERVEUR ? `<button type="button" class="btn btn-petit btn-danger" data-action="supprimer" data-chemin="${esc(el.chemin)}">${ico("trash", 18)}Supprimer</button>` : ""}
+            </div></li>`;
+        }).join("")}</ol>
+        <div class="total"><span>Total</span><b id="total-dossier">${fmtEuros.format(totalDossier())}</b></div>`
+        : `<div class="vide-etat" style="margin-top:18px"><h2>Votre dossier est vide</h2><p>Allez dans « Mes factures » et cliquez sur <b>Ajouter à mon dossier</b> pour chaque objet abîmé ou détruit. Vous pouvez aussi ajouter vos propres photos et documents ci-dessus.</p>
+            <a class="btn btn-principal" href="#factures">${ico("doc")}Choisir mes factures</a></div>`}
+      </section>
+      ${els.length ? `<section class="carte actions-dossier" aria-labelledby="t-envoi">
+        <h2 id="t-envoi">Envoyer à votre assurance</h2>
+        <p style="color:var(--doux);margin-top:6px">L'assurance reçoit un seul fichier PDF : la liste des objets avec leurs montants, puis toutes les factures, photos et documents.</p>
+        <div class="actions" style="margin-top:18px">
+          <button type="button" class="btn btn-principal" data-action="envoyer">${ico("send")}Envoyer à mon assurance</button>
+          ${SERVEUR ? `<button type="button" class="btn" data-action="telecharger-pdf">${ico("download")}Télécharger le dossier (PDF)</button>` : ""}
+          <button type="button" class="btn" data-action="imprimer">${ico("print")}Imprimer la liste</button>
+        </div>
+        ${envois.length ? `<div class="historique">${envois.slice().reverse().map(e => `<span>${ico("check", 16).replace("<svg", '<svg style="display:inline;vertical-align:-3px;margin-right:6px"')}Envoyé le ${esc(jourDe(e.le))} à ${esc(e.a.join(", "))} (${pluriel(e.nb, "document", "documents")})</span>`).join("")}</div>` : ""}
+      </section>` : ""}
+    </div>`;
+  afficherSauvegarde("ok");
+}
+function majTotal() { const t = $("#total-dossier"); if (t) t.textContent = fmtEuros.format(totalDossier()); }
+
+function imprimer() {
+  const els = elementsValides();
+  if (!els.length) { toast("Votre dossier est vide.", true); return; }
+  const lignes = els.map((el, i) => { const f = parChemin.get(el.chemin), m = montantDe(el.chemin);
+    const date = el.date_achat ? versDate(el.date_achat).toLocaleDateString("fr-FR") : f.ajoute ? "—" : versDate(f.date).toLocaleDateString("fr-FR");
+    return `<tr><td>${i + 1}</td><td>${esc(el.objet || "—")}</td><td>${esc(TYPES[typeDe(f, el)])}</td><td>${esc(date)}</td><td>${esc(f.ajoute ? "—" : nomDe(f))}</td><td class="d">${m != null ? fmtEuros.format(m) : "—"}</td></tr>`; }).join("");
+  const infos = [["Assuré(e)", dossier.nom], ["Numéro de sinistre", dossier.numero], ["Date du sinistre", dossier.date_sinistre ? versDate(dossier.date_sinistre).toLocaleDateString("fr-FR") : ""], ["Document préparé le", new Date().toLocaleDateString("fr-FR")]]
+    .filter(([, v]) => v).map(([k, v]) => `<div><b>${k} :</b> ${esc(v)}</div>`).join("");
+  $("#impression").innerHTML = `<h1>Justificatifs d'achat</h1><div>Dossier de sinistre — liste des biens</div><div class="infos">${infos}</div>
+    <table><thead><tr><th>N°</th><th>Objet</th><th>Justificatif</th><th>Date d'achat</th><th>Magasin</th><th class="d">Montant</th></tr></thead><tbody>${lignes}
+    <tr><td colspan="5" class="d"><b>Total</b></td><td class="d"><b>${fmtEuros.format(totalDossier())}</b></td></tr></tbody></table>
+    <p class="note">Les montants sont ceux indiqués par l'assuré(e) d'après les factures et justificatifs.</p>`;
+  window.print();
+}
+async function telechargerPdf() {
+  await sauverMaintenant();
+  try {
+    const r = await fetch("/api/dossier/pdf", { headers: { "X-Jeton": JETON } });
+    if (!r.ok) { let j = {}; try { j = await r.json(); } catch {} throw new Error(j.erreur || "Le fichier n'a pas pu être préparé."); }
+    const url = URL.createObjectURL(await r.blob());
+    const a = Object.assign(document.createElement("a"), { href: url, download: "Justificatifs sinistre.pdf" });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast("Le dossier a été téléchargé (dossier « Téléchargements »).");
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ===================== photos et documents ajoutés ===================== */
+async function reduirePhoto(fichier) {
+  // Réduit la photo (2400 px max) et la convertit en JPEG : envoi plus rapide, formats d'iPhone compris.
+  let source;
+  try { source = await createImageBitmap(fichier, { imageOrientation: "from-image" }); }
+  catch {
+    source = await new Promise((ok, ko) => { const img = new Image(); img.onload = () => ok(img); img.onerror = ko; img.src = URL.createObjectURL(fichier); })
+      .catch(() => { throw new Error(`La photo « ${fichier.name} » n'a pas pu être lue. Sur iPhone, choisissez « Le plus compatible » dans Réglages › Appareil photo › Formats, puis réessayez.`); });
+  }
+  const k = Math.min(1, 2400 / Math.max(source.width, source.height));
+  const toile = Object.assign(document.createElement("canvas"), { width: Math.round(source.width * k), height: Math.round(source.height * k) });
+  const ctx = toile.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, toile.width, toile.height);
+  ctx.drawImage(source, 0, 0, toile.width, toile.height);
+  const blob = await new Promise(ok => toile.toBlob(ok, "image/jpeg", 0.85));
+  if (!blob) throw new Error(`La photo « ${fichier.name} » n'a pas pu être préparée.`);
+  return blob;
+}
+async function envoyerFichier(fichier, route = "/api/ajouter") {
+  let nom = fichier.name || "photo.jpg", corps = fichier;
+  const estPdf = fichier.type === "application/pdf" || /\.pdf$/i.test(nom);
+  if (!estPdf) {
+    if (!(fichier.type || "").startsWith("image/") && !/\.(jpe?g|png|heic|heif|webp|gif|bmp)$/i.test(nom))
+      throw new Error(`« ${nom} » n'est ni une photo ni un document PDF.`);
+    corps = await reduirePhoto(fichier);
+    nom = nom.replace(/\.[^.]+$/, "") + ".jpg";
+  }
+  if (corps.size > 25 * 1048576) throw new Error(`« ${nom} » est trop lourd (25 Mo maximum).`);
+  const r = await fetch(route, { method: "POST", body: corps,
+    headers: { "X-Jeton": JETON, "X-Nom-Fichier": encodeURIComponent(nom), "Content-Type": estPdf ? "application/pdf" : "image/jpeg" } });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok) throw new Error(j.erreur ? `« ${nom} » : ${j.erreur}` : `« ${nom} » n'a pas pu être ajouté.`);
+  return j;
+}
+let ajoutEnCours = false;
+async function ajouterFichiers(liste, bien = null) {
+  const fichiers = [...(liste || [])];
+  if (!fichiers.length) return;
+  if (!SERVEUR) { $("#dlg-icone").showModal(); return; }
+  if (ajoutEnCours) { toast("Patientez : un ajout est déjà en cours.", true); return; }
+  ajoutEnCours = true;
+  if (bien) toast("Ajout en cours…");
+  else if (etat.vue !== "dossier") location.hash = "dossier";
+  await sauverMaintenant();
+  const progres = () => $("#progres-ajout");
+  let ajoutes = 0;
+  const erreurs = [];
+  for (const [i, f] of fichiers.entries()) {
+    const zone = progres();
+    if (zone) { zone.hidden = false; zone.innerHTML = `<p style="margin:0;color:var(--texte)">Ajout ${i + 1} sur ${fichiers.length} : ${esc(f.name || "photo")}…</p><div class="progression"><div style="width:${Math.round((i + 0.5) / fichiers.length * 100)}%"></div></div>`; }
+    try {
+      const r = await envoyerFichier(f); if (r.dossier) dossier = r.dossier; ajoutes++;
+      const el = bien && elementDe(r.chemin);
+      if (el) { el.biens = [bien]; el.objet = nomBien(biensParId.get(bien)); etat.gardes.add(bien); await sauverMaintenant(); }
+    }
+    catch (e) { erreurs.push(e.message); }
+  }
+  ajoutEnCours = false;
+  try { data = await api("/api/donnees"); indexer(); } catch {}
+  if (etat.vue === "dossier") rendreDossier(); else rendreVue();
+  rendreNav();
+  if (ajoutes && bien) toast(`${pluriel(ajoutes, "document ajouté", "documents ajoutés")} pour « ${nomBien(biensParId.get(bien))} »`);
+  else if (ajoutes) {
+    toast(`${pluriel(ajoutes, "document ajouté", "documents ajoutés")} à votre dossier. Indiquez de quel objet il s'agit.`);
+    const champs = $$("#vue-dossier [data-objet]");
+    champs[champs.length - ajoutes]?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  erreurs.forEach(m => toast(m, true));
+}
+async function supprimerDocument(c) {
+  const f = parChemin.get(c); if (!f) return;
+  if (!confirm(`Supprimer « ${nomDe(f)} » ?\n\nLe fichier sera mis dans la Corbeille de l'ordinateur : vous pourrez encore le récupérer.`)) return;
+  try {
+    await sauverMaintenant();
+    const r = await api("/api/supprimer", { chemin: c });
+    dossier = r.dossier;
+    data = await api("/api/donnees"); indexer();
+    if (etat.fiche === c) fermerFiche();
+    rendreVue(); rendreNav();
+    toast("Le document a été mis à la Corbeille.");
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ===================== aide ===================== */
+function rendreAide() {
+  $("#reponse-telephone").innerHTML = SUR_ORDI
+    ? `<p>Votre téléphone doit être connecté au <b>même Wi-Fi</b> que cet ordinateur. Cliquez sur le bouton ci-dessous : un code s'affiche, visez-le avec l'appareil photo du téléphone.</p>
+       <div class="actions"><button type="button" class="btn" data-action="telephone">${ico("phone")}Voir sur mon téléphone</button></div>`
+    : ACCES === "telephone" ? `<p>Vous y êtes déjà ! Cette page fonctionne tant que « Mes factures » reste ouvert sur l'ordinateur.</p>`
+    : `<p>Ouvrez l'outil avec l'icône « Mes factures » du Bureau, puis cliquez sur <b>Voir sur mon téléphone</b>.</p>`;
+  $("#reponse-fichiers").innerHTML = `<p>Toutes vos factures sont dans le dossier <b>« Factures »</b> sur le Bureau de l'ordinateur, rangées par rubrique.</p>`
+    + (SUR_ORDI ? `<div class="actions"><button type="button" class="btn" data-action="explorer" data-chemin="">${ico("monitor")}Ouvrir le dossier sur l'ordinateur</button></div>` : "");
+  $("#actions-aide").innerHTML = SUR_ORDI ? `<button type="button" class="btn" data-action="quitter">${ico("power")}Fermer l'outil</button>` : "";
+}
+
+/* ===================== serveur ===================== */
+async function api(route, corps) {
+  const r = await fetch(route, { method: corps ? "POST" : "GET", headers: { "Content-Type": "application/json", "X-Jeton": JETON }, body: corps ? JSON.stringify(corps) : undefined });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (r.status === 403 && j.erreur === "Accès refusé." && !api.avertie) {
+    api.avertie = true;  // l'outil a été relancé depuis : la clé de cette page n'est plus valable
+    toast("L'outil a été relancé : rechargez cette page (touche F5).", true);
+  }
+  if (!r.ok) { const e = new Error(j.erreur || `Erreur ${r.status}`); e.donnees = j; throw e; }
+  return j;
+}
+let dernierRafraichissement = Date.now();
+async function rafraichir() {
+  if (!SERVEUR) return;
+  dernierRafraichissement = Date.now();
+  try { [data] = await Promise.all([api("/api/donnees"), chargerDossier()]); indexer(); if (etat.vue !== "dossier" || !document.activeElement?.closest("#vue-dossier")) rendreVue(); rendreNav(); if (etat.fiche) rendreFiche(); } catch {}
+}
+async function explorer(chemin) {
+  try { await api("/api/explorer", { chemin }); toast("Le dossier s'ouvre sur l'ordinateur."); } catch (e) { toast(e.message, true); }
+}
+
+/* ===================== chercher dans les e-mails ===================== */
+const recherche = { etat: null, minuterie: null, enCoursVu: false, vue: "reglages", piedPour: null };
+function ouvrirChercher() {
+  if (!SERVEUR) { $("#dlg-icone").showModal(); return; }
+  if (recherche.etat?.en_cours) { vueChercher("suivi"); rendreSuivi(recherche.etat); }
+  else {
+    const s = data.synchro;
+    $("#c-du").value = s?.depuis || moisAvant(24); $("#c-au").value = isoJour(new Date());
+    $("#c-du").max = $("#c-au").max = isoJour(new Date());
+    majPeriodes();
+    $("#c-champ-code").hidden = codeConnu;
+    erreurChercher("");
+    vueChercher("reglages");
+  }
+  if (!$("#dlg-chercher").open) $("#dlg-chercher").showModal();
+}
+function majPeriodes() {
+  const du = $("#c-du").value, au = $("#c-au").value, auj = isoJour(new Date());
+  $$("[data-periode]").forEach(b => b.setAttribute("aria-pressed", String(au === auj && du === moisAvant(+b.dataset.periode))));
+}
+function erreurChercher(msg) { const a = $("#c-erreur"); a.textContent = msg; a.hidden = !msg; }
+function vueChercher(vue) {
+  recherche.vue = vue;
+  $("#chercher-reglages").hidden = vue !== "reglages";
+  $("#chercher-suivi").hidden = vue !== "suivi";
+  const e = recherche.etat || {};
+  $("#chercher-titre").textContent = vue === "reglages" ? "Chercher mes factures dans mes e-mails" : e.en_cours ? "Recherche en cours…" : "Recherche terminée";
+  $("#chercher-pied").innerHTML = vue === "reglages"
+    ? `<button class="btn" type="button" data-action="fermer-dlg">Annuler</button><button class="btn btn-principal" type="button" data-action="lancer-recherche" id="btn-lancer">${ico("search")}Lancer la recherche</button>`
+    : e.en_cours ? `<button class="btn" type="button" data-action="arreter-recherche">Arrêter</button><button class="btn btn-principal" type="button" data-action="fermer-dlg">Continuer en arrière-plan</button>`
+    : `<button class="btn" type="button" data-action="autre-recherche">Autre période</button><a class="btn btn-principal" href="#factures" data-action="fermer-dlg">Voir mes factures</a>`;
+  recherche.piedPour = vue === "suivi" ? !!e.en_cours : null;
+}
+async function lancerRecherche() {
+  const du = $("#c-du").value, au = $("#c-au").value;
+  if (!du || !au) { erreurChercher("Choisissez une période."); return; }
+  if (du > au) { erreurChercher("La date de début doit être avant la date de fin."); return; }
+  if (!codeConnu && !$("#c-code").value.trim()) { $("#c-champ-code").hidden = false; erreurChercher("Indiquez votre code d'accès Google (16 lettres)."); $("#c-code").focus(); return; }
+  erreurChercher("");
+  const btn = $("#btn-lancer"); btn.disabled = true;
+  try {
+    await api("/api/synchro", { depuis: du, jusqu_au: au, rescanner: $("#c-rescanner").checked, tout: $("#c-tout").checked, mot_de_passe: $("#c-code").value || undefined });
+    $("#c-code").value = "";
+    recherche.etat = { en_cours: true, etape: "connexion", journal: [] }; recherche.enCoursVu = true;
+    vueChercher("suivi"); rendreSuivi(recherche.etat);
+    suivreRecherche();
+  } catch (e) {
+    if (e.donnees?.besoin_mot_de_passe) { codeConnu = false; $("#c-champ-code").hidden = false; $("#c-code").focus(); }
+    erreurChercher(e.message);
+  } finally { btn.disabled = false; }
+}
+function suivreRecherche() { clearInterval(recherche.minuterie); recherche.minuterie = setInterval(sonderRecherche, 800); sonderRecherche(); }
+async function sonderRecherche() {
+  let e; try { e = await api("/api/synchro"); } catch { return; }
+  recherche.etat = e;
+  if (e.en_cours) recherche.enCoursVu = true;
+  rendreSuivi(e);
+  if (!e.en_cours) { clearInterval(recherche.minuterie); if (recherche.enCoursVu) { recherche.enCoursVu = false; finRecherche(e); } }
+}
+const ETAPES = { connexion: "Connexion à votre boîte mail…", recherche: "Recherche des e-mails de la période…", analyse: "Lecture des nouveaux e-mails…", enregistrement: "Rangement des factures…" };
+function rendreSuivi(e) {
+  const r = e.resultat || {}, fini = !e.en_cours && e.etape === "termine";
+  $("#s-etape").textContent = fini ? (e.erreur ? "La recherche n'a pas pu aboutir." : r.annule ? "Recherche arrêtée." : "C'est terminé !") : (ETAPES[e.etape] || "Préparation…");
+  const total = e.total || 0, fait = fini ? total : (e.fait || 0);
+  $("#s-compte").textContent = total ? `${fait} e-mail${fait > 1 ? "s" : ""} lu${fait > 1 ? "s" : ""} sur ${total}` : "";
+  $("#s-prog").classList.toggle("indet", !fini && !total);
+  $("#s-prog div").style.width = fini ? "100%" : total ? `${Math.round(fait / total * 100)}%` : "0";
+  $("#s-trouvees").textContent = fini ? (r.nouvelles ?? 0) : (e.nouvelles || 0);
+  $("#s-ecartes").textContent = fini ? (r.ecartes ?? 0) : (e.ecartes || 0);
+  $("#s-message").textContent = fini
+    ? (e.erreur ? e.erreur : r.nouvelles ? `${pluriel(r.nouvelles, "nouvelle facture a été ajoutée", "nouvelles factures ont été ajoutées")} à « Mes factures ».`
+      : `Aucune nouvelle facture : tout était déjà là${r.deja_traites ? ` (${pluriel(r.deja_traites, "e-mail déjà lu", "e-mails déjà lus")})` : ""}.`)
+    : "Vous pouvez fermer cette fenêtre : la recherche continue.";
+  const j = $("#s-journal"), enBas = j.scrollHeight - j.scrollTop - j.clientHeight < 30;
+  j.textContent = (e.journal || []).join("\n");
+  if (enBas) j.scrollTop = j.scrollHeight;
+  if (recherche.vue === "suivi" && recherche.piedPour !== !!e.en_cours) vueChercher("suivi");
+}
+async function finRecherche(e) {
+  if (e.erreur) {
+    if (e.besoin_mot_de_passe) { codeConnu = false; if ($("#dlg-chercher").open) { vueChercher("reglages"); $("#c-champ-code").hidden = false; erreurChercher(e.erreur); } }
+    if (!$("#dlg-chercher").open) toast(e.erreur, true);
+    return;
+  }
+  codeConnu = true;
+  await rafraichir();
+  const n = e.resultat?.nouvelles || 0;
+  if (!$("#dlg-chercher").open) toast(n ? pluriel(n, "nouvelle facture ajoutée", "nouvelles factures ajoutées") : "Aucune nouvelle facture : tout était déjà là.");
+}
+
+/* ===================== envoyer ===================== */
+function ouvrirEnvoyer() {
+  if (!SERVEUR) { $("#dlg-icone").showModal(); return; }
+  const els = elementsValides(); if (!els.length) return;
+  const numero = dossier.numero ? ` n° ${dossier.numero}` : "";
+  const date = dossier.date_sinistre ? ` du ${versDate(dossier.date_sinistre).toLocaleDateString("fr-FR")}` : "";
+  $("#e-a").value = dossier.email_assureur || "";
+  $("#e-objet").value = `Sinistre${numero}${date} – justificatifs d'achat`;
+  $("#e-message").value = `Madame, Monsieur,\n\nSuite au sinistre${date}${dossier.numero ? ` (dossier n° ${dossier.numero})` : ""}, vous trouverez ci-joint les justificatifs d'achat des biens endommagés : ${pluriel(els.length, "facture", "factures")}, pour un montant total de ${fmtEuros.format(totalDossier())}.\n\nJe reste à votre disposition pour tout document complémentaire.\n\nCordialement,\n${dossier.nom || ""}`.trim();
+  const sansObjet = els.filter(e => !e.objet.trim()).length;
+  $("#e-resume").innerHTML = `${pluriel(els.length, "facture", "factures")} · total ${fmtEuros.format(totalDossier())}`
+    + (sansObjet ? `<span class="info attention" style="margin-top:10px">${ico("alert")}<span>${sansObjet > 1 ? `${sansObjet} factures n'indiquent pas` : "Une facture n'indique pas"} de quel objet il s'agit. Vous pouvez envoyer quand même, ou compléter d'abord <a href="#dossier" data-action="fermer-dlg">votre dossier</a>.</span></span>` : "");
+  $("#e-champ-code").hidden = codeConnu;
+  erreurEnvoi("");
+  $("#envoyer-form").hidden = false; $("#envoyer-ok").hidden = true;
+  $("#envoyer-pied").innerHTML = `<button class="btn" type="button" data-action="fermer-dlg">Annuler</button><button class="btn btn-principal" type="button" data-action="confirmer-envoi" id="btn-envoyer">${ico("send")}Envoyer</button>`;
+  $("#dlg-envoyer").showModal();
+  if (!$("#e-a").value) $("#e-a").focus();
+}
+function erreurEnvoi(msg) { const a = $("#e-erreur"); a.textContent = msg; a.hidden = !msg; }
+async function confirmerEnvoi() {
+  const a = $("#e-a").value.trim();
+  if (!a) { erreurEnvoi("Indiquez l'adresse e-mail de votre assureur."); $("#e-a").focus(); return; }
+  if (!codeConnu && !$("#e-code").value.trim()) { $("#e-champ-code").hidden = false; erreurEnvoi("Indiquez votre code d'accès Google (16 lettres)."); $("#e-code").focus(); return; }
+  if (dossier.email_assureur !== a) { dossier.email_assureur = a; }
+  await sauverMaintenant();
+  const btn = $("#btn-envoyer"); btn.disabled = true; btn.lastChild.textContent = "Envoi en cours…";
+  erreurEnvoi("");
+  try {
+    const r = await api("/api/envoyer", { destinataires: a, objet: $("#e-objet").value, message: $("#e-message").value,
+      fichiers: elementsValides().map(e => e.chemin), format: document.querySelector('input[name="format"]:checked').value,
+      depuis_dossier: true, mot_de_passe: $("#e-code").value || undefined });
+    codeConnu = true; $("#e-code").value = "";
+    if (r.dossier) dossier = r.dossier;
+    $("#e-ok-texte").textContent = `Votre dossier a bien été envoyé à ${r.destinataires.join(", ")}.`;
+    $("#envoyer-form").hidden = true; $("#envoyer-ok").hidden = false;
+    $("#envoyer-pied").innerHTML = `<button class="btn btn-principal" type="button" data-action="fermer-dlg">Fermer</button>`;
+    rendreVue(); rendreNav();
+  } catch (e) {
+    if (e.donnees?.besoin_mot_de_passe) { codeConnu = false; $("#e-champ-code").hidden = false; $("#e-code").focus(); }
+    erreurEnvoi(e.message);
+    btn.disabled = false; btn.lastChild.textContent = "Envoyer";
+  }
+}
+
+/* ===================== téléphone ===================== */
+async function ouvrirTelephone() {
+  if (!SUR_ORDI) return;
+  $("#dlg-telephone").showModal();
+  try { const e = await api("/api/etat"); rendreTelephone(e.telephone || { actif: false }); } catch (err) { rendreTelephone({ actif: false }); }
+}
+function rendreTelephone(t) {
+  if (!t.actif) {
+    $("#telephone-corps").innerHTML = `
+      <p>Vous pouvez consulter vos factures et votre dossier depuis votre téléphone, à condition qu'il soit connecté au <b>même Wi-Fi</b> que cet ordinateur.</p>
+      <div class="info attention">${ico("alert")}<span>À faire uniquement sur le Wi-Fi de votre domicile, pas sur un Wi-Fi public (gare, hôtel, café).</span></div>
+      <div class="info">${ico("help")}<span>Si Windows vous demande d'autoriser « Python » sur le réseau, choisissez <b>Autoriser</b>.</span></div>
+      <div class="alerte" id="t-erreur" hidden></div>`;
+    $("#telephone-pied").innerHTML = `<button class="btn" type="button" data-action="fermer-dlg">Annuler</button><button class="btn btn-principal" type="button" data-action="activer-telephone">${ico("phone")}Afficher le code à scanner</button>`;
+  } else {
+    $("#telephone-corps").innerHTML = `
+      <ol class="etapes-code"><li><span>Ouvrez l'<b>appareil photo</b> de votre téléphone.</span></li><li><span>Visez ce code, puis touchez le lien qui apparaît.</span></li></ol>
+      ${t.qr ? `<div class="qr">${t.qr}</div>` : ""}
+      <p class="url">${t.qr ? "Ou tapez cette adresse dans le navigateur du téléphone :" : "Tapez cette adresse dans le navigateur du téléphone :"}<br>${esc(t.url)}</p>
+      <p style="color:var(--doux)">L'accès s'arrête quand vous fermez l'outil ou cliquez sur « Arrêter l'accès ».</p>`;
+    $("#telephone-pied").innerHTML = `<button class="btn" type="button" data-action="desactiver-telephone">Arrêter l'accès au téléphone</button><button class="btn btn-principal" type="button" data-action="fermer-dlg">Fermer</button>`;
+  }
+}
+
+/* ===================== notifications ===================== */
+function toast(msg, erreur = false) {
+  const t = document.createElement("div");
+  t.className = "toast" + (erreur ? " err" : "");
+  t.setAttribute("role", erreur ? "alert" : "status");
+  t.innerHTML = ico(erreur ? "alert" : "check", 22) + `<span>${esc(msg)}</span>`;
+  $("#toasts").appendChild(t);
+  setTimeout(() => { t.style.transition = "opacity .3s"; t.style.opacity = "0"; setTimeout(() => t.remove(), 300); }, erreur ? 7000 : 3500);
+}
+
+/* ===================== événements ===================== */
+document.addEventListener("click", async ev => {
+  const el = ev.target.closest("[data-action],[data-rubrique],[data-periode],[data-filtre-biens]");
+  if (!el) return;
+  if (el.dataset.rubrique !== undefined) {
+    etat.rubrique = el.dataset.rubrique;
+    rendreNav(); $$("#chips [data-rubrique]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.rubrique === etat.rubrique)));
+    rendreListe(); window.scrollTo({ top: 0, behavior: "smooth" }); return;
+  }
+  if (el.dataset.filtreBiens !== undefined) { etat.filtreBiens = el.dataset.filtreBiens; etat.gardes.clear(); rendreInventaire(); return; }
+  if (el.dataset.periode !== undefined) {
+    $("#c-du").value = moisAvant(+el.dataset.periode); $("#c-au").value = isoJour(new Date()); majPeriodes(); erreurChercher(""); return;
+  }
+  const c = el.dataset.chemin, bien = el.dataset.bien;
+  switch (el.dataset.action) {
+    case "lier": lierBien(bien, c); break;
+    case "delier": delierBien(bien, c); break;
+    case "refuser": refuser(bien, c); break;
+    case "revoir-refus": revoirRefus(bien); break;
+    case "relier": relierExpert($("#lien-expert").value.trim()); break;
+    case "delier-expert":
+      if (!confirm("Ne plus être relié à cet expert ?\n\nCe que vous avez déjà envoyé reste chez lui.")) break;
+      try { expert = await api("/api/expert/delier", {}); el.blur(); rendreVue(); } catch (e) { toast(e.message, true); } break;
+    case "piece-expert": etat.bienCible = null; etat.pieceCible = el.dataset.code; $("#choisir-fichiers").click(); break;
+    case "dossier-expert": dossierExpert(el); break;
+    case "photo-bien": if (!SERVEUR) { $("#dlg-icone").showModal(); break; } etat.pieceCible = null; etat.bienCible = bien; $("#choisir-fichiers").click(); break;
+    case "chercher-bien": etat.rubrique = ""; etat.recherche = el.dataset.mot; location.hash = "factures"; break;
+    case "choisir-inventaire": if (!SERVEUR) { $("#dlg-icone").showModal(); break; } $("#choisir-inventaire").click(); break;
+    case "retirer-inventaire": retirerInventaire(); break;
+    case "fiche": ouvrirFiche(c); break;
+    case "fermer-fiche": fermerFiche(); break;
+    case "precedente": naviguer(-1); break;
+    case "suivante": naviguer(1); break;
+    case "basculer-dossier": basculerDossier(c); break;
+    case "retirer": basculerDossier(c); break;
+    case "supprimer": supprimerDocument(c); break;
+    case "choisir-fichiers": if (!SERVEUR) { $("#dlg-icone").showModal(); break; } etat.pieceCible = etat.bienCible = null; $("#choisir-fichiers").click(); break;
+    case "prendre-photo": if (!SERVEUR) { $("#dlg-icone").showModal(); break; } etat.pieceCible = etat.bienCible = null; $("#prendre-photo").click(); break;
+    case "explorer": explorer(c || ""); break;
+    case "tout-afficher": etat.rubrique = ""; etat.recherche = ""; if ($("#q")) $("#q").value = ""; rendreFactures(); rendreNav(); break;
+    case "chercher": ouvrirChercher(); break;
+    case "lancer-recherche": lancerRecherche(); break;
+    case "arreter-recherche": try { await api("/api/synchro/annuler", {}); toast("Arrêt demandé : l'e-mail en cours se termine…"); } catch (e) { toast(e.message, true); } break;
+    case "autre-recherche": recherche.etat = { ...recherche.etat, en_cours: false }; ouvrirChercher(); vueChercher("reglages"); break;
+    case "envoyer": ouvrirEnvoyer(); break;
+    case "confirmer-envoi": confirmerEnvoi(); break;
+    case "telecharger-pdf": telechargerPdf(); break;
+    case "imprimer": imprimer(); break;
+    case "telephone": ouvrirTelephone(); break;
+    case "activer-telephone":
+      el.disabled = true; el.lastChild.textContent = "Préparation…";
+      try { rendreTelephone(await api("/api/telephone", { activer: true })); }
+      catch (e) { el.disabled = false; el.lastChild.textContent = "Afficher le code à scanner"; const a = $("#t-erreur"); if (a) { a.textContent = e.message; a.hidden = false; } }
+      break;
+    case "desactiver-telephone": try { await api("/api/telephone", { activer: false }); } catch {} rendreTelephone({ actif: false }); toast("L'accès depuis le téléphone est arrêté."); break;
+    case "quitter":
+      if (!confirm("Fermer l'outil Mes factures ? Vous pourrez le rouvrir avec l'icône du Bureau.")) break;
+      try { await api("/api/quitter", {}); } catch {}
+      document.body.innerHTML = `<main style="max-width:560px;margin:15vh auto;padding:24px;text-align:center"><h1>L'outil est fermé</h1><p class="intro" style="margin:12px auto">Vous pouvez fermer cet onglet. Pour revenir, double-cliquez sur l'icône « Mes factures » du Bureau.</p></main>`;
+      break;
+    case "commencer": stock.ecrire("bienvenue", true); el.closest("dialog").close(); break;
+    case "fermer-dlg": el.closest("dialog")?.close(); break;
+  }
+});
+
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  if (t.dataset.info) { dossier[t.dataset.info] = t.value; sauverDossier(); }
+  else if (t.dataset.objet !== undefined) { const el = elementDe(t.dataset.objet); if (el) { el.objet = t.value; objetsModifies = true; sauverDossier(); } }
+  else if (t.dataset.montant !== undefined) {
+    const el = elementDe(t.dataset.montant); if (!el) return;
+    const v = lireMontant(t.value);
+    if (Number.isNaN(v)) { t.setAttribute("aria-invalid", "true"); return; }
+    t.removeAttribute("aria-invalid");
+    el.montant = v; sauverDossier(); majTotal();
+    const aide = t.parentElement.querySelector(".aide"); if (aide) aide.textContent = v == null ? "Lu sur la facture : à vérifier" : "Montant corrigé par vous";
+  }
+});
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  const el = elementDe(t.dataset.type ?? t.dataset.dateAchat ?? "");
+  if (!el) return;
+  if (t.dataset.type !== undefined) { el.type = t.value; sauverDossier(); }
+  else { el.date_achat = t.value; sauverDossier(); }
+});
+["#choisir-fichiers", "#prendre-photo"].forEach(s => $(s).addEventListener("change", e => { const l = [...e.target.files], bien = etat.bienCible; const piece = etat.pieceCible; e.target.value = ""; etat.bienCible = etat.pieceCible = null; piece ? pieceExpert(l, piece) : ajouterFichiers(l, bien); }));
+$("#choisir-inventaire").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; importerInventaire(f); });
+// glisser-déposer des fichiers depuis l'ordinateur (n'importe où dans la page)
+let profondeurGlisser = 0;
+const contientFichiers = e => [...(e.dataTransfer?.types || [])].includes("Files");
+document.addEventListener("dragenter", e => { if (!contientFichiers(e)) return; profondeurGlisser++; $("#zone-ajout")?.classList.add("survol"); });
+document.addEventListener("dragleave", e => { if (!contientFichiers(e)) return; if (--profondeurGlisser <= 0) { profondeurGlisser = 0; $("#zone-ajout")?.classList.remove("survol"); } });
+document.addEventListener("dragover", e => { if (contientFichiers(e)) e.preventDefault(); });
+document.addEventListener("drop", e => {
+  if (!contientFichiers(e)) return;
+  e.preventDefault(); profondeurGlisser = 0; $("#zone-ajout")?.classList.remove("survol");
+  if (etat.vue === "inventaire" && !(data.inventaire && !data.inventaire.erreur)) importerInventaire(e.dataTransfer.files[0]);
+  else ajouterFichiers(e.dataTransfer.files);
+});
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape" && etat.fiche && !document.querySelector("dialog[open]")) { fermerFiche(); return; }
+  if (etat.fiche && !ev.target.matches("input,textarea") && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) naviguer(ev.key === "ArrowLeft" ? -1 : 1);
+});
+$$("#c-du,#c-au").forEach(i => i.addEventListener("input", () => { majPeriodes(); erreurChercher(""); }));
+$("#form-chercher").addEventListener("submit", e => { e.preventDefault(); if (recherche.vue === "reglages") lancerRecherche(); });
+$("#form-envoyer").addEventListener("submit", e => { e.preventDefault(); if (!$("#envoyer-form").hidden) confirmerEnvoi(); });
+window.addEventListener("hashchange", appliquerRoute);
+window.addEventListener("afterprint", () => { $("#impression").innerHTML = ""; });
+ecranTel.addEventListener?.("change", () => { if (etat.fiche) rendreFiche(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - dernierRafraichissement > 5000) { rafraichir(); chargerExpert(); } });
+setInterval(() => { if (!document.hidden && expert.relie) chargerExpert(); }, 20000);
+
+/* ===================== démarrage ===================== */
+(async function demarrer() {
+  // ouverte depuis le QR code : on retire la clé de la barre d'adresse (elle reste dans un cookie)
+  if (new URLSearchParams(location.search).has("cle")) history.replaceState(null, "", location.pathname + location.hash);
+  poserIcones();
+  indexer();
+  await chargerDossier();
+  const parLien = location.hash.startsWith("#relier/");
+  appliquerRoute();
+  if (SERVEUR) {
+    chargerExpert();
+    api("/api/etat").then(e => { codeConnu = !!e.mot_de_passe_connu; }).catch(() => {});
+    api("/api/synchro").then(e => { recherche.etat = e; if (e.en_cours) { recherche.enCoursVu = true; suivreRecherche(); } }).catch(() => {});
+  }
+  if (!parLien && !stock.lire("bienvenue", false)) $("#dlg-bienvenue").showModal();
+})();
+})();
+</script>
+</body>
+</html>
