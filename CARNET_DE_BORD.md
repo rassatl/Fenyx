@@ -46,6 +46,19 @@ Commande : `python evaluer.py` (détail dans `jeu_de_test/resultats.md`).
 
 Durée : environ 0,6 seconde par document.
 
+## Gemini comparé aux règles
+
+Nous avons d'abord essayé Mistral, mais son API demande un paiement à l'usage, même sur l'offre gratuite. Nous sommes passés à Gemini, qui a une offre gratuite sans carte bancaire. Le texte lu par l'OCR, masqué, est envoyé à `gemini-flash-lite-latest` (`python evaluer.py --gemini-seul`, détail dans `jeu_de_test/resultats_gemini.md`).
+
+| Méthode | Type de pièce reconnu | Temps par document | Données envoyées hors de l'ordinateur |
+|---|---|---|---|
+| Règles + OCR | 10/10 | environ 0,6 s | aucune |
+| Gemini seul | 10/10 | environ 2 s de plus par appel | le texte masqué |
+
+Gemini reconnaît tous les documents sans qu'on lui ait écrit de règle, avec une confiance de 0,95 à 1. Les règles font aussi bien, plus vite, gratuitement et sans rien envoyer. Cela confirme la règle d'or du cours : une règle simple suffit pour ces documents, et Gemini reste un second avis pour les cas où les règles hésitent.
+
+Le premier essai avec `gemini-flash-latest` a échoué (erreur 503, modèle surchargé). Le code réessaie maintenant deux fois, et le modèle par défaut est `gemini-flash-lite-latest`. En offre gratuite, Google peut utiliser les textes envoyés pour améliorer ses produits : c'est acceptable pour nos documents fictifs, pas pour de vrais dossiers de sinistrés.
+
 ## Les erreurs, une par une
 
 - **Dates (première version)** : l'attestation de prêt donnait le 30/09/2026 (date du capital restant dû) au lieu du 6 octobre 2026 (date du document). L'attestation de propriété donnait la date de l'acte de vente de 2015. Correction : la date retenue est celle annoncée par « Date : », « Fait à …, le », « Établi le » ou « Le … » en début de ligne.
@@ -56,7 +69,7 @@ Durée : environ 0,6 seconde par document.
 - Nous avons écrit à la fois les règles et les documents de test : le risque de biais est réel.
 - Après les corrections, les dates du jeu de test et les 5 documents de la démo ne sont plus des exemples « jamais vus ».
 - Les documents sont propres : police nette, une seule page, aucun texte manuscrit.
-- Le second avis de Gemini n'a pas encore été mesuré. Nous avons d'abord essayé Mistral, mais son API demande un paiement à l'usage, même sur l'offre gratuite. Gemini a une offre gratuite sans carte bancaire. En contrepartie, Google peut utiliser les textes envoyés pour améliorer ses produits : c'est acceptable pour nos documents fictifs, pas pour de vrais dossiers de sinistrés. La mesure se lance avec `python evaluer.py --gemini-seul`.
+- Les règles et Gemini ont été mesurés sur les mêmes 10 documents. Ce n'est donc pas un test jamais vu pour les règles, alors que ça en est un pour Gemini.
 
 La vraie mesure demandera 30 à 50 vrais documents anonymisés, fournis par un expert indépendant.
 

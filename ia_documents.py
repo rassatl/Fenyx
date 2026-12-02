@@ -310,7 +310,7 @@ def masquer(texte: str) -> str:
 
 
 ERREUR_IA = ""  # dernière erreur d'appel, pour l'évaluation
-MODELE_GEMINI = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+MODELE_GEMINI = os.environ.get("GEMINI_MODEL", "gemini-flash-lite-latest")
 
 
 def avis_gemini(texte: str) -> tuple[str, float] | None:
