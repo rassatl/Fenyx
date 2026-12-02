@@ -115,7 +115,7 @@ Les données sont sur le Bureau, hors de ce dossier :
 | `CARNET_DE_BORD.md` | Choix techniques, résultats et erreurs de la brique d'IA |
 | `pieces_a_fournir.csv` | Les 18 pièces du dossier après un incendie |
 | `exemples_expert.py` | Dossiers d'exemple, à personnes inventées, de l'espace expert |
-| `Démo vidéo\` | Version de démonstration, scénario et vidéos |
+| `Démo vidéo\` | Version de démonstration, scénario et vidéo |
 | `Schéma\` | Schéma du projet (draw.io et image) |
 
 ## Modifier

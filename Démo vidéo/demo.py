@@ -11,6 +11,7 @@ from __future__ import annotations
 import contextlib
 import datetime as dt
 import io
+import os
 import shutil
 import sys
 import threading
@@ -23,6 +24,7 @@ sys.path[:0] = [str(ICI), str(ICI.parent)]
 import compte  # noqa: E402
 import donnees_fictives as fictif  # noqa: E402
 import expert  # noqa: E402
+import ia_documents  # noqa: E402
 import tableau_de_bord as tdb  # noqa: E402
 import telecharger_factures as gmail  # noqa: E402
 
@@ -36,7 +38,10 @@ SCENES = {"2": "l'expert crée le dossier", "3": "le sinistré se connecte", "4"
           "5": "le sinistré envoie son dossier", "6": "l'expert vérifie et répond"}
 
 
-# --- rien ne sort de la démonstration : ni Gmail, ni e-mail, ni Corbeille
+# --- rien ne sort de la démonstration : ni Gmail, ni Mistral, ni e-mail, ni Corbeille
+os.environ.pop("MISTRAL_API_KEY", None)
+
+
 def supprimer(p: Path) -> bool:
     shutil.rmtree(p) if p.is_dir() else p.unlink()
     return True
@@ -141,7 +146,7 @@ class Demo:
         dossier = self.s.lire_dossier()
         dossier["elements"][-1]["objet"] = "Bureau et ordinateur brûlés"
         self.s.enregistrer_dossier({"dossier": dossier})
-        for code, nom in (("declaration", "Déclaration de sinistre.pdf"), ("identite", "Pièce d'identité.pdf"), ("rib", "RIB.pdf")):
+        for code, nom in (("declaration", "Déclaration de sinistre.pdf"), ("identite", "Photo carte d'identité.jpg"), ("rib", "Scan banque.pdf")):
             self.verifier(self.s.vers_expert("piece", (A_DEPOSER / nom).read_bytes(), nom, code))
 
     @staticmethod
@@ -155,6 +160,8 @@ def main() -> None:
         demo = Demo()
     except OSError:
         sys.exit("La démonstration est déjà ouverte : utilisez l'autre fenêtre, ou fermez-la avant de relancer.")
+    if not ia_documents.ocr_disponible():
+        print("\n  Attention : Tesseract n'est pas installé (voir le README). La photo et le scan de la scène 6 ne seront pas reconnus.")
     scene = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in SCENES else "2"
     ouvrir = "--sans-navigateur" not in sys.argv
     while scene != "q":

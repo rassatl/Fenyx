@@ -8,7 +8,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 from fpdf import FPDF
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 logging.getLogger("fontTools").setLevel(logging.ERROR)
 ADRESSE = "ines.m@example.com"
@@ -199,15 +199,54 @@ def photo(chemin: Path) -> None:
     im.filter(ImageFilter.GaussianBlur(1.2)).save(chemin, quality=90)
 
 
+def _police(taille: int, gras: bool = False) -> ImageFont.FreeTypeFont:
+    return ImageFont.truetype("arialbd.ttf" if gras else "arial.ttf", taille)
+
+
+def photo_carte(chemin: Path) -> None:
+    """Fausse carte d'identité photographiée sur une table : une image, que seul l'OCR peut lire."""
+    carte = Image.new("RGB", (1000, 640), "#dfe7f0")
+    d = ImageDraw.Draw(carte)
+    d.text((40, 30), "RÉPUBLIQUE FRANÇAISE", fill="#14285a", font=_police(30, True))
+    d.text((40, 75), "CARTE NATIONALE D'IDENTITÉ", fill="#14285a", font=_police(30, True))
+    d.rectangle((40, 140, 290, 460), fill="#bec3cd")
+    d.ellipse((115, 195, 215, 315), fill="#8f97a5")
+    d.pieslice((70, 330, 260, 590), 180, 360, fill="#8f97a5")
+    for i, (k, v) in enumerate((("Nom", "M. (SPÉCIMEN)"), ("Prénoms", "Inès"), ("Sexe", "F"), ("Date de naissance", "04 05 2003"), ("Lieu de naissance", "POITIERS (86)"))):
+        d.text((330, 140 + i * 64), k, fill="#5a5a6e", font=_police(19))
+        d.text((330, 163 + i * 64), v, fill="#0a0a0a", font=_police(28, True))
+    d.text((40, 560), MENTION, fill="#5a5a6e", font=_police(24))
+    table = Image.new("RGB", (1300, 940), "#6e5a46")
+    table.paste(carte, (150, 150))
+    table.rotate(-3, resample=Image.Resampling.BICUBIC, fillcolor="#6e5a46").filter(ImageFilter.GaussianBlur(0.8)).save(chemin, quality=85)
+
+
+def scan_releve(chemin: Path) -> None:
+    """Faux relevé de compte scanné (PDF sans texte), envoyé par erreur à la place du RIB."""
+    mois = dt.date.today().replace(day=1) - dt.timedelta(days=1)
+    im = Image.new("L", (1240, 1754), 250)
+    d = ImageDraw.Draw(im)
+    d.text((90, 90), "Banque Exemple", fill=25, font=_police(40, True))
+    d.text((90, 150), "RELEVÉ DE COMPTE", fill=25, font=_police(34, True))
+    d.text((90, 205), f"Du 01/{mois:%m/%Y} au {mois:%d/%m/%Y} - Compte courant de Inès M.", fill=25, font=_police(25))
+    for i, ligne in enumerate((("Date", "Libellé de l'opération", "Débit", "Crédit"), ("03", "Carte - Supermarché", "42,18", ""), ("05", "Virement - Bourse", "", "480,00"),
+                               ("12", "Prélèvement - Loyer", "395,00", ""), ("21", "Carte - Librairie", "18,50", ""))):
+        for x, mot in zip((90, 240, 800, 1000), ligne):
+            d.text((x, 300 + i * 48), f"{mot}/{mois:%m}" if i and x == 90 else mot, fill=25, font=_police(25, not i))
+    d.text((90, 590), "Ancien solde : 312,40 €     Nouveau solde : 336,72 €", fill=25, font=_police(26, True))
+    d.text((90, 1670), MENTION, fill=120, font=_police(20))
+    im.rotate(0.6, resample=Image.Resampling.BICUBIC, fillcolor=250).filter(ImageFilter.GaussianBlur(0.5)).save(chemin, "PDF", resolution=150)
+
+
 def pieces_a_deposer(dossier: Path) -> None:
     incendie = dt.date.today() - dt.timedelta(days=6)
     for nom, titre, lignes in (
         ("Déclaration de sinistre.pdf", "Déclaration de sinistre",
          ["Assurée : Inès M.", f"Date de l'incendie : {incendie:%d/%m/%Y}", "Logement : studio, 86000 Poitiers", "Départ de feu électrique près du bureau."]),
-        ("Pièce d'identité.pdf", "Pièce d'identité", ["Prénom : Inès", "Nom : M.", "Numéro : 000000000000"]),
         ("RIB.pdf", "Relevé d'identité bancaire", ["Titulaire : Inès M.", "Banque Exemple", "IBAN : FR00 0000 0000 0000 0000 0000 000"]),
     ):
         if not (dossier / nom).exists():
             (dossier / nom).write_bytes(_piece(titre, lignes))
-    if not (dossier / "Photo du bureau brûlé.jpg").exists():
-        photo(dossier / "Photo du bureau brûlé.jpg")
+    for nom, fabriquer in (("Photo du bureau brûlé.jpg", photo), ("Photo carte d'identité.jpg", photo_carte), ("Scan banque.pdf", scan_releve)):
+        if not (dossier / nom).exists():
+            fabriquer(dossier / nom)

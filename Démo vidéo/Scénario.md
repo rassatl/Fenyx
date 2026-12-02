@@ -6,6 +6,8 @@ Durée visée : environ 2 min 30.
 
 Les fichiers à utiliser sont dans le dossier `À déposer`.
 
+Pour la scène 6, Tesseract doit être installé avec le français (voir le README) : c'est lui qui lit la photo et le scan. S'il manque, la fenêtre noire le signale.
+
 ---
 
 ## Scène 1 : introduction (15 s)
@@ -49,14 +51,15 @@ Les fichiers à utiliser sont dans le dossier `À déposer`.
 
 **À dire** : « En un clic, tout part chez son expert. »
 
-## Scène 6 : l'expert vérifie et répond (30 s) – bandeau vert, puis bleu
+## Scène 6 : l'IA lit les pièces, l'expert répond (35 s) – bandeau vert, puis bleu
 
 **À faire**
-1. Sur la déclaration de sinistre, clique sur **Valider**.
-2. Sur le RIB, clique sur **À refaire**, écris « Document illisible », puis **Enregistrer**.
-3. Ouvre `http://127.0.0.1:8770/#dossier` : le RIB affiche « À renvoyer : Document illisible ».
+1. Montre la pièce d'identité : c'est une photo, et l'étiquette verte indique « Pièce d'identité (100 %) ». Clique sur **Valider**.
+2. Montre le RIB : l'étiquette rouge indique « Ressemble à : Relevé bancaire (100 %) ». Inès s'est trompée de document.
+3. Clique sur **À refaire**, écris « C'est un relevé de compte, pas un RIB », puis **Enregistrer**.
+4. Ouvre `http://127.0.0.1:8770/#dossier` : le RIB affiche « À renvoyer : C'est un relevé de compte, pas un RIB ».
 
-**À dire** : « L'expert reçoit les pièces, déjà rangées. Il valide, ou demande à refaire en expliquant pourquoi. Inès le voit aussitôt de son côté. Fényx : moins de papiers, moins de relances, un dossier complet plus vite. »
+**À dire** : « L'expert reçoit les pièces, déjà rangées. Fényx a lu chaque document, même une photo ou un scan. Ici, la carte d'identité est reconnue. Mais à la place du RIB, Inès a envoyé un relevé de compte : l'expert est prévenu. C'est lui qui décide : il demande à refaire, et Inès le voit aussitôt. Fényx : moins de papiers, moins de relances, un dossier complet plus vite. »
 
 ---
 
@@ -65,5 +68,6 @@ Les fichiers à utiliser sont dans le dossier `À déposer`.
 - La mention « Démonstration : données fictives » reste affichée en bas à droite de chaque page : garde-la dans l'image.
 - La boîte Gmail est simulée. Le tri des factures, lui, est fait par le vrai programme.
 - La notification automatique du schéma n'existe pas encore : Inès doit savoir qu'elle peut se connecter (par exemple, l'expert l'appelle).
-- `Vidéo démo Fényx (1 minute).mp4` est la version courte, sans son. Les deux autres vidéos montrent l'ancienne version, avec le lien à copier.
+- `Vidéo démo Fényx (1 minute).mp4` est la version courte, sans son, à commenter en direct.
+- Le pourcentage n'est pas une probabilité : c'est un indice de confiance, expliqué dans `CARNET_DE_BORD.md`.
 - La photo fournie est un dessin. Pour mieux faire, remplace `Photo du bureau brûlé.jpg` par une vraie photo portant le même nom.
