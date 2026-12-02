@@ -56,6 +56,7 @@ Durée : environ 0,6 seconde par document.
 - Nous avons écrit à la fois les règles et les documents de test : le risque de biais est réel.
 - Après les corrections, les dates du jeu de test et les 5 documents de la démo ne sont plus des exemples « jamais vus ».
 - Les documents sont propres : police nette, une seule page, aucun texte manuscrit.
+- Le second avis de Mistral est codé mais n'a pas été mesuré. Sur l'offre gratuite de Mistral, l'API demande d'activer un paiement à l'usage, avec une carte bancaire, et nous ne l'avons pas fait pour un prototype. Le script est prêt : `python evaluer.py --mistral-seul` compare Mistral et les règles sur les 10 documents dès qu'une clé est disponible.
 
 La vraie mesure demandera 30 à 50 vrais documents anonymisés, fournis par un expert indépendant.
 
@@ -66,5 +67,5 @@ Si l'OCR ne fonctionne pas sur l'ordinateur de démonstration, un membre de l'é
 ## Prochaines étapes
 
 1. Récupérer de vrais documents anonymisés auprès d'un expert et refaire la mesure.
-2. Mesurer le second avis de Mistral sur les documents où la confiance est basse.
+2. Mesurer le second avis de Mistral avec `python evaluer.py --mistral-seul`, avec une clé payante ou un modèle local (Ollama), qui éviterait aussi d'envoyer les documents hors de l'ordinateur.
 3. Afficher aussi la confiance côté sinistré, au moment où il dépose une pièce.
