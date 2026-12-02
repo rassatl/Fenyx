@@ -22,7 +22,12 @@ JEU = ICI / "jeu_de_test"
 def main() -> None:
     avec_mistral = "--mistral" in sys.argv
     if not ia.ocr_disponible():
-        sys.exit("Tesseract n'est pas installé : impossible de lire les photos et les PDF scannés.")
+        sys.exit("Tesseract n'est pas installé ou introuvable : impossible de lire les photos et les PDF scannés.\n"
+                 "Indiquez son chemin avec la variable TESSERACT_CMD.")
+    if ia.pdfium is None:
+        sys.exit("Il manque pypdfium2 pour lire les PDF scannés : python -m pip install pypdfium2")
+    if "fra" not in ia.langues():
+        print("Attention : la langue française de Tesseract n'est pas installée, la lecture sera moins bonne.\n")
     with open(JEU / "attendus.csv", encoding="utf-8") as f:
         attendus = list(csv.DictReader(f, delimiter=";"))
 
@@ -48,7 +53,7 @@ def main() -> None:
     types = sorted({l["type"] for l in lignes} | {l["predit"] for l in lignes})
 
     sortie = [f"# Résultats de la brique d'IA sur le jeu de test",
-              "", f"Méthode : {'règles + OCR + second avis Mistral' if avec_mistral else 'règles + OCR Tesseract, sans appel externe'}",
+              "", f"Méthode : {'règles + OCR + second avis Mistral' if avec_mistral else 'règles + OCR Tesseract, sans appel externe'} (langues : {ia.langues()})",
               f"Durée : {duree:.1f} s pour {len(lignes)} documents ({duree / len(lignes):.1f} s par document)", "",
               "| Mesure | Score |", "|---|---|",
               f"| Type de pièce reconnu | **{t_ok}/{t_n}** ({100 * t_ok / t_n:.0f} %) |",

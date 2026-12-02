@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import sys
 import unicodedata
 import urllib.request
@@ -43,14 +44,28 @@ except ImportError:  # pragma: no cover
     Image = ImageOps = None
 try:
     import pytesseract
-    if os.name == "nt" and not os.environ.get("TESSERACT_CMD"):
-        _defaut = Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
-        if _defaut.exists():
-            pytesseract.pytesseract.tesseract_cmd = str(_defaut)
-    if os.environ.get("TESSERACT_CMD"):
-        pytesseract.pytesseract.tesseract_cmd = os.environ["TESSERACT_CMD"]
 except ImportError:  # pragma: no cover
     pytesseract = None
+
+
+def _trouver_tesseract() -> str | None:
+    """Chemin de tesseract.exe : variable TESSERACT_CMD, PATH, puis les dossiers d'installation habituels de Windows."""
+    if os.environ.get("TESSERACT_CMD") and Path(os.environ["TESSERACT_CMD"]).exists():
+        return os.environ["TESSERACT_CMD"]
+    trouve = shutil.which("tesseract")
+    if trouve:
+        return trouve
+    if os.name == "nt":
+        for base in (os.environ.get("LOCALAPPDATA", "") + r"\Programs", os.environ.get("ProgramFiles", r"C:\Program Files"),
+                     os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")):
+            chemin = Path(base) / "Tesseract-OCR" / "tesseract.exe"
+            if base and chemin.exists():
+                return str(chemin)
+    return None
+
+
+if pytesseract is not None and _trouver_tesseract():
+    pytesseract.pytesseract.tesseract_cmd = _trouver_tesseract()
 try:
     from pypdf import PdfReader
 except ImportError:  # pragma: no cover
@@ -149,12 +164,31 @@ def _preparer(image: "Image.Image") -> "Image.Image":
     return ImageOps.autocontrast(image)
 
 
+_LANGUES: str | None = None
+
+
+def langues() -> str:
+    """« fra+eng » si le français est installé, sinon l'anglais seul (moins bon sur les accents)."""
+    global _LANGUES
+    if _LANGUES is None:
+        try:
+            dispo = set(pytesseract.get_languages(config=""))
+        except Exception:
+            dispo = set()
+        _LANGUES = "+".join(l for l in ("fra", "eng") if l in dispo) or "eng"
+    return _LANGUES
+
+
+def pdf_scanne_lisible() -> bool:
+    return pdfium is not None and ocr_disponible()
+
+
 def _ocr(image: "Image.Image") -> str:
     image = _preparer(image)
-    texte = pytesseract.image_to_string(image, lang="fra+eng", config="--psm 3")
+    texte = pytesseract.image_to_string(image, lang=langues(), config="--psm 3")
     if len(texte.strip()) < TEXTE_MINIMUM:  # document peut-être photographié de travers
         for angle in (90, 270):
-            essai = pytesseract.image_to_string(image.rotate(angle, expand=True), lang="fra+eng", config="--psm 3")
+            essai = pytesseract.image_to_string(image.rotate(angle, expand=True), lang=langues(), config="--psm 3")
             if len(essai.strip()) > len(texte.strip()) * 2:
                 texte = essai
     return texte
@@ -192,7 +226,7 @@ def lire_texte(chemin: Path) -> tuple[str, str]:
             finally:
                 doc.close()
             return "\n".join(textes), "ocr"
-        return texte, "pdf" if texte.strip() else "aucune"
+        return texte, "pdf" if texte.strip() else "illisible"
     return "", "aucune"
 
 
@@ -218,6 +252,7 @@ def classer(texte: str, source: str = "pdf") -> tuple[str, float, dict[str, floa
     nb_mots = len(re.findall(r"[a-zA-Z]{3,}", texte or ""))
     if s1 < 3:
         # peu d'indices : une photo sans texte est une photo, sinon on ne sait pas
+        # (un PDF qu'on n'a pas pu lire n'est pas une photo : il reste « inconnu »)
         if nb_mots < 15 and source in ("ocr", "aucune"):
             return "photos", 0.7 if nb_mots < 5 else 0.5, s
         return "inconnu", 0.0, s
@@ -324,4 +359,6 @@ if __name__ == "__main__":
         sys.exit("Usage : python ia_documents.py document.pdf [code_attendu]")
     if not ocr_disponible():
         print("Attention : Tesseract n'est pas installé, les photos et PDF scannés ne seront pas lus.")
+    elif pdfium is None:
+        print("Attention : pypdfium2 manque (python -m pip install pypdfium2), les PDF scannés ne seront pas lus.")
     print(json.dumps(analyser(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None), ensure_ascii=False, indent=2))

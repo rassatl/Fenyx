@@ -1,7 +1,7 @@
 # Résultats de la brique d'IA sur le jeu de test
 
-Méthode : règles + OCR Tesseract, sans appel externe
-Durée : 5.9 s pour 10 documents (0.6 s par document)
+Méthode : règles + OCR Tesseract, sans appel externe (langues : fra+eng)
+Durée : 6.1 s pour 10 documents (0.6 s par document)
 
 | Mesure | Score |
 |---|---|
