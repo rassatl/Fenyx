@@ -31,6 +31,7 @@ import os
 import re
 import shutil
 import sys
+import time
 import unicodedata
 import urllib.error
 import urllib.request
@@ -332,8 +333,15 @@ def avis_gemini(texte: str) -> tuple[str, float] | None:
     requete = urllib.request.Request(url, data=corps, method="POST",
                                      headers={"x-goog-api-key": cle, "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(requete, timeout=30) as r:
-            reponse = json.loads(r.read())
+        for essai in range(3):  # le service répond parfois 503 (surcharge) ou 429 (trop de requêtes)
+            try:
+                with urllib.request.urlopen(requete, timeout=30) as r:
+                    reponse = json.loads(r.read())
+                break
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 503) or essai == 2:
+                    raise
+                time.sleep(5 * (essai + 1))
         rep = json.loads(reponse["candidates"][0]["content"]["parts"][0]["text"])
         code = rep.get("type")
         if code in NOMS:
