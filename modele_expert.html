@@ -87,7 +87,7 @@ tr:last-child td{border-bottom:0}
 .menu button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:7px}.menu button:hover{background:var(--surface-2)}
 dl{display:grid;gap:10px;margin:0}dt{font-size:14px;color:var(--pale)}dd{margin:0;overflow-wrap:anywhere}
 .histo{list-style:none;margin:0;padding:0;display:grid;gap:12px}.histo time{display:block;font-size:14px;color:var(--pale)}
-.histo .contact b,.histo .reception b{color:var(--accent-fonce)}
+.histo .evt-contact b,.histo .evt-reception b{color:var(--accent-fonce)}
 dialog{border:0;border-radius:14px;padding:0;width:min(680px,calc(100vw - 24px));color:var(--texte);box-shadow:0 30px 80px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(12,32,70,.55)}
 dialog form{display:grid;max-height:calc(100dvh - 40px);grid-template-rows:auto 1fr auto}
@@ -246,7 +246,7 @@ function rendreDossier(d) {
         <button class="btn petit" style="margin-top:14px" data-a="importer-ici">Importer un envoi d'assuré</button></section>
     </div><div class="pile">
       <section class="carte"><h2>Coordonnées</h2><dl>${info("Lien avec l'assuré", d.relie_le ? `Relié depuis le ${jour(d.relie_le)}` : d.cle ? "Lien créé, pas encore ouvert" : "")}${info("Téléphone", d.telephone && `<a href="tel:${esc(d.telephone.replace(/\s/g, ""))}">${esc(d.telephone)}</a>`)}${info("E-mail", d.email && `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>`)}${info("Adresse du sinistre", esc(d.adresse))}${info("Assureur", esc(d.assureur))}${info("Logement", (d.occupation === "locataire" ? "Locataire" : "Propriétaire") + (d.pret ? ", prêt en cours" : ""))}${info("Échéance", jour(d.date_limite))}${info("Notes", esc(d.notes).replace(/\n/g, "<br>"))}</dl></section>
-      <section class="carte"><h2>Historique</h2><ul class="histo">${d.evenements.slice().reverse().map(e => `<li class="${e.type}"><time>${jour(e.le)}</time><b style="font-weight:${e.type === "contact" || e.type === "reception" ? 600 : 400}">${esc(e.quoi)}</b></li>`).join("")}</ul></section>
+      <section class="carte"><h2>Historique</h2><ul class="histo">${d.evenements.slice().reverse().map(e => `<li class="evt-${e.type}"><time>${jour(e.le)}</time><b style="font-weight:${e.type === "contact" || e.type === "reception" ? 600 : 400}">${esc(e.quoi)}</b></li>`).join("")}</ul></section>
       <div class="ligne"><button class="btn petit" data-a="explorer">Voir les fichiers</button>${r.etape !== "clos" && r.etape !== "complet" ? `<button class="btn petit" data-a="clore">Clôturer</button>` : ""}<button class="btn petit danger" data-a="supprimer">Supprimer</button></div>
     </div></div>`;
 }
@@ -323,7 +323,7 @@ function confirmer(titre, texte, bouton, action) { fenetre(titre, `<p>${texte}</
 /* ---------- avis de la brique d'IA ---------- */
 function avisIA(a) {
   if (!a) return "";
-  const pct = Math.round(a.confiance * 100), plus = [a.montant != null ? `${String(a.montant).replace(".", ",")} €` : "", a.date || ""].filter(Boolean).join(" · ");
+  const pct = Math.round(a.confiance * 100), plus = [a.montant != null ? `${Number(a.montant).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` : "", a.date ? a.date.split("-").reverse().join("/") : ""].filter(Boolean).join(" · ");
   const titre = `Lu par ${a.par === "mistral" ? "Mistral" : "Fényx (OCR et règles)"} · confiance ${pct} %${plus ? " · " + plus : ""}`;
   if (a.correspond === false) return `<span class="ia non" title="${esc(titre)}">Ressemble à : ${esc(a.type_nom)} (${pct} %)</span>`;
   if (a.correspond === null || a.a_verifier) return `<span class="ia doute" title="${esc(titre)}">À vérifier (${pct} %)</span>`;
