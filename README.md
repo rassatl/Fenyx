@@ -20,8 +20,10 @@ Il faut Windows et [Python](https://www.python.org/downloads/) (développé et t
 1. Ouvrir un terminal dans ce dossier et installer les bibliothèques :
 
    ```powershell
-   python -m pip install pypdf pypdfium2 pillow fpdf2 segno
+   python -m pip install pypdf pypdfium2 pillow fpdf2 segno pytesseract
    ```
+
+   Pour lire les photos et les PDF scannés, installer aussi [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) en cochant la langue française. Sans lui, l'appli fonctionne, mais ne lit que les PDF qui contiennent du texte.
 
 2. Dans `telecharger_factures.py`, remplacer la valeur de `ADRESSE` par l'adresse Gmail du sinistré.
 
@@ -73,7 +75,9 @@ Les données sont sur le Bureau, hors de ce dossier :
 
 ## Ce qui est automatique, et ce qui ne l'est pas
 
-- Le tri des factures, la lecture des montants et les rapprochements avec l'inventaire suivent des règles écrites dans le code, sans intelligence artificielle. Ce sont des propositions : le sinistré confirme et vérifie les montants.
+- Le tri des factures, la lecture des montants et les rapprochements avec l'inventaire suivent des règles écrites dans le code. Ce sont des propositions : le sinistré confirme et vérifie les montants.
+- Les photos et les PDF scannés sont lus par reconnaissance de caractères (OCR, Tesseract), dans `ia_documents.py`. Quand le sinistré envoie une pièce, l'espace expert affiche le type de document reconnu et un niveau de confiance, et signale un document qui ne correspond pas à la pièce demandée. Mesure sur 10 documents de test et choix techniques : [CARNET_DE_BORD.md](CARNET_DE_BORD.md).
+- Un second avis de Mistral est prévu pour les documents incertains, seulement si la variable `MISTRAL_API_KEY` est définie. Sinon, rien ne sort de l'ordinateur.
 - La notification du sinistré, présente sur le schéma, **n'existe pas encore** : l'expert envoie le lien lui-même.
 
 ## Limites actuelles
@@ -81,7 +85,7 @@ Les données sont sur le Bureau, hors de ce dossier :
 - Windows et Gmail uniquement.
 - Les deux outils communiquent sur le même ordinateur ou le même Wi-Fi. La liaison entre deux ordinateurs n'a pas encore été testée en conditions réelles.
 - Seul le modèle d'inventaire de la MAIF est lu.
-- Une facture scannée (image sans texte) n'est reconnue que si le nom du fichier est explicite, et son montant n'est pas lu.
+- La lecture des photos et des PDF scannés a été mesurée sur des documents fictifs propres, pas encore sur de vrais documents. L'écriture manuscrite n'est pas lue.
 - La liste des pièces à fournir doit être validée par un expert.
 - Un usage réel demanderait un hébergement sécurisé et un cadre RGPD.
 
@@ -96,6 +100,10 @@ Les données sont sur le Bureau, hors de ce dossier :
 | `modele_expert.html` | Page de « Espace expert » |
 | `inventaire.py` | Lit l'inventaire des biens et propose les factures correspondantes |
 | `categories.py` | Catégories de factures et mots qui servent à les reconnaître |
+| `ia_documents.py` | Brique d'IA : lecture des photos et PDF scannés (OCR), type de pièce, confiance, montant et date |
+| `evaluer.py` | Mesure la brique d'IA sur le jeu de test |
+| `jeu_de_test\` | 10 documents fictifs, bonnes réponses et résultats |
+| `CARNET_DE_BORD.md` | Choix techniques, résultats et erreurs de la brique d'IA |
 | `pieces_a_fournir.csv` | Les 18 pièces du dossier après un incendie |
 | `exemples_expert.py` | Dossiers d'exemple, à personnes inventées, de l'espace expert |
 | `Démo vidéo\` | Version de démonstration, scénario et vidéos |

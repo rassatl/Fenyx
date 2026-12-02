@@ -58,6 +58,16 @@ RE_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 RE_ID = re.compile(r"[0-9a-f]{12}")
 
 
+def analyser_piece(fichier: Path, code: str) -> dict | None:
+    """Avis de la brique d'IA (ia_documents.py) sur une pièce reçue. Jamais bloquant : None en cas de souci."""
+    try:
+        import ia_documents
+        r = ia_documents.analyser(fichier, attendu=code)
+        return {k: r[k] for k in ("type", "type_nom", "confiance", "par", "montant", "date", "a_verifier", "correspond") if k in r}
+    except Exception:
+        return None
+
+
 def maintenant() -> str:
     return dt.datetime.now().isoformat(timespec="seconds")
 
@@ -428,18 +438,25 @@ class EspaceExpert:
         cible.write_bytes(donnees)
         return cible.name
 
-    def _recevoir(self, d: dict, code: str, fichier: str) -> None:
+    def _recevoir(self, d: dict, code: str, fichier: str, chemin: Path | None = None) -> None:
         p = next((p for p in d["pieces"] if p["code"] == code), None)
         if p is None:
             return
         if fichier not in [f["nom"] for f in p["fichiers"]]:
-            p["fichiers"].append({"nom": fichier, "le": maintenant()})
+            entree = {"nom": fichier, "le": maintenant()}
+            avis = analyser_piece(chemin / "pieces" / fichier, code) if chemin else None
+            if avis:
+                entree["ia"] = avis
+                if avis.get("correspond") is False:
+                    self._noter(d, "piece", f"{p['nom']} : le document « {fichier} » ressemble plutôt à : "
+                                            f"{avis['type_nom']} ({round(avis['confiance'] * 100)} %). À vérifier.")
+            p["fichiers"].append(entree)
         p.update(statut="recue", motif="", maj_le=maintenant())
 
     def joindre(self, donnees: bytes, nom: str, ident: str, code: str, quoi: str = "reçue") -> dict:
         chemin, d = self._trouver(ident)
         p = self._piece(d, code)
-        self._recevoir(d, code, self._ranger(chemin, donnees, nom))
+        self._recevoir(d, code, self._ranger(chemin, donnees, nom), chemin)
         self._noter(d, "reception", f"{p['nom']} : {quoi}")
         self._ecrire(chemin, d)
         return {"id": ident}

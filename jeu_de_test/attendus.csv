@@ -1,0 +1,11 @@
+fichier;type;montant;date;remarque
+01 facture televiseur.jpg;justificatifs;688.90;2023-03-14;photo de travers, éclairage inégal
+02 ticket bricolage.jpg;justificatifs;124.40;2025-09-02;ticket étroit, police à chasse fixe
+03 rib.pdf;rib;;;PDF scanné sans texte
+04 carte identite.jpg;identite;;;carte photographiée sur une table (spécimen inventé)
+05 attestation pret.pdf;pret;;2026-10-06;PDF scanné, beaucoup de montants
+06 attestation propriete.pdf;propriete;;2026-10-21;PDF scanné
+07 devis peintre.jpg;devis;5775.00;2026-10-15;contient aussi « fourniture » et des montants comme une facture
+08 attestation pompiers.png;pompiers;;2026-07-23;image en niveaux de gris
+09 releve de compte.pdf;releves;;;même banque que le RIB : risque de confusion
+10 photo degats.jpg;photos;;;photo sans texte

@@ -80,6 +80,8 @@ tr:last-child td{border-bottom:0}
 .piece.survol{background:var(--accent-pale)}
 .biens{border-top:1px solid var(--bord)}.biens summary{cursor:pointer;padding:11px 0}.biens table{margin-bottom:10px}.biens td{padding:8px 12px}.carte>p+.biens{margin-top:14px}
 .fichiers{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:15px;overflow-wrap:anywhere}
+.ia{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.ia.ok{background:var(--succes-pale);color:var(--succes)}.ia.doute{background:var(--or-pale);color:var(--note)}.ia.non{background:var(--alerte-pale);color:var(--alerte)}
 .piece details{position:relative}.piece summary{list-style:none}.piece summary::-webkit-details-marker{display:none}
 .menu{position:absolute;right:0;top:40px;z-index:5;background:var(--surface);border:1px solid var(--bord-fort);border-radius:10px;padding:6px;display:grid;min-width:210px;box-shadow:0 8px 24px rgba(12,32,70,.16)}
 .menu button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:7px}.menu button:hover{background:var(--surface-2)}
@@ -208,7 +210,7 @@ function rendrePiece(d, p) {
   return `<div class="piece" data-piece="${p.code}"><div><b>${esc(p.nom)}</b> <span class="petit-texte">${p.obligatoire ? "" : "facultative"}</span>
       <div class="statut ${p.statut}">${STATUTS[p.statut]}${p.maj_le && p.statut !== "manquante" ? ` · ${jour(p.maj_le)}` : ""}${p.motif ? ` : ${esc(p.motif)}` : ""}</div>
       ${p.aide && (p.statut === "manquante" || p.statut === "refusee") ? `<div class="petit-texte">${esc(p.aide)}</div>` : ""}
-      ${p.fichiers.length ? `<div class="fichiers">${p.fichiers.map(f => `<a href="/fichier?id=${d.id}&nom=${encodeURIComponent(f.nom)}" target="_blank" rel="noopener">${esc(f.nom)}</a>`).join("")}</div>` : ""}</div>
+      ${p.fichiers.length ? `<div class="fichiers">${p.fichiers.map(f => `<span><a href="/fichier?id=${d.id}&nom=${encodeURIComponent(f.nom)}" target="_blank" rel="noopener">${esc(f.nom)}</a>${avisIA(f.ia)}</span>`).join("")}</div>` : ""}</div>
     <div class="btns">${principal}<details><summary class="btn petit" aria-label="Autres actions pour ${esc(p.nom)}">Modifier</summary><div class="menu">${p.statut === "manquante" || p.statut === "refusee" ? "" : `<button data-a="joindre" data-code="${p.code}">Ajouter un fichier</button>`}${menu.map(([s, t]) => `<button data-statut="${s}" data-code="${p.code}">${t}</button>`).join("")}</div></details></div></div>`;
 }
 function biensHtml(d) {
@@ -317,6 +319,16 @@ function message(d) {
   $("#sig").oninput = e => { const m = $("#msg"); if (m.value.endsWith("\n" + avant)) m.value = m.value.slice(0, m.value.length - avant.length) + e.target.value; avant = e.target.value; try { localStorage.setItem("signature", avant); } catch {} };
 }
 function confirmer(titre, texte, bouton, action) { fenetre(titre, `<p>${texte}</p>`, `<button class="btn ${/Supprimer|Retirer/.test(bouton) ? "danger" : "principal"}">${bouton}</button>`, action); }
+
+/* ---------- avis de la brique d'IA ---------- */
+function avisIA(a) {
+  if (!a) return "";
+  const pct = Math.round(a.confiance * 100), plus = [a.montant != null ? `${String(a.montant).replace(".", ",")} €` : "", a.date || ""].filter(Boolean).join(" · ");
+  const titre = `Lu par ${a.par === "mistral" ? "Mistral" : "Fényx (OCR et règles)"} · confiance ${pct} %${plus ? " · " + plus : ""}`;
+  if (a.correspond === false) return `<span class="ia non" title="${esc(titre)}">Ressemble à : ${esc(a.type_nom)} (${pct} %)</span>`;
+  if (a.correspond === null || a.a_verifier) return `<span class="ia doute" title="${esc(titre)}">À vérifier (${pct} %)</span>`;
+  return `<span class="ia ok" title="${esc(titre)}">✓ ${esc(a.type_nom)} (${pct} %)${plus ? " · " + esc(plus) : ""}</span>`;
+}
 
 /* ---------- fichiers ---------- */
 const entete = f => ({ "Content-Type": "application/octet-stream", "X-Nom-Fichier": encodeURIComponent(f.name) });

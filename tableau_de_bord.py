@@ -88,6 +88,23 @@ RE_TICKET = re.compile(r"ticket.?(de.?)?caisse", re.IGNORECASE)
 IGNORES = {"desktop.ini", "thumbs.db", NOM_HTML.lower()}
 
 
+try:
+    import ia_documents  # brique d'IA : lecture des photos et des PDF scannés (OCR)
+except Exception:  # l'appli fonctionne sans
+    ia_documents = None
+
+
+def lecture_ocr(chemin: Path) -> tuple[str, str | None]:
+    """Texte d'une photo ou d'un PDF scanné, et type de pièce reconnu. ("", None) si l'OCR n'est pas installé."""
+    if ia_documents is None or not ia_documents.ocr_disponible():
+        return "", None
+    try:
+        texte, source = ia_documents.lire_texte(chemin)
+        return texte, ia_documents.classer(texte, source)[0]
+    except Exception:
+        return "", None
+
+
 def ecrire_fichier_cache(chemin: Path, texte: str) -> None:
     """Écrit un fichier caché (Windows refuse d'écraser un fichier caché : on retire l'attribut le temps d'écrire)."""
     if os.name == "nt":
@@ -200,6 +217,15 @@ def infos_pdf(chemin: Path) -> dict:
                     infos["_produits"] = moteur_inventaire.lignes_produits(brut, m.group(3) if m else chemin.stem)
         except Exception:
             pass
+    if len(infos["texte"]) < 40:  # PDF scanné : pas de texte, on le lit comme une image
+        brut, genre = lecture_ocr(chemin)
+        if brut.strip():
+            infos["texte"], infos["ocr"] = normaliser(brut)[:3000], True
+            if genre in ("justificatifs", "devis", "inconnu"):
+                infos["montant"] = detecter_montant(brut)
+            if moteur_inventaire:
+                m = RE_NOM.match(chemin.stem)
+                infos["_produits"] = moteur_inventaire.lignes_produits(brut, m.group(3) if m else chemin.stem)
     with _verrou_infos:
         _cache_infos[cle] = infos
     return infos
@@ -223,6 +249,12 @@ def infos_image(chemin: Path) -> dict:
             infos["apercu"] = "data:image/jpeg;base64," + base64.b64encode(tampon.getvalue()).decode()
     except Exception:
         pass
+    # photo d'une facture ou d'un ticket : l'OCR lit le texte et le montant
+    brut, genre = lecture_ocr(chemin)
+    if brut.strip() and genre != "photos":
+        infos["texte"], infos["ocr"] = normaliser(brut)[:3000], True
+        if genre in ("justificatifs", "devis"):
+            infos["montant"] = detecter_montant(brut)
     with _verrou_infos:
         _cache_infos[cle] = infos
     return infos
