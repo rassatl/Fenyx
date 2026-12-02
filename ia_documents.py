@@ -307,6 +307,9 @@ def masquer(texte: str) -> str:
     return re.sub(r"\d{6,}", "[numéro]", t)
 
 
+ERREUR_MISTRAL = ""  # dernière erreur d'appel, pour l'évaluation
+
+
 def avis_mistral(texte: str) -> tuple[str, float] | None:
     cle = os.environ.get("MISTRAL_API_KEY")
     if not cle or not texte.strip():
@@ -326,8 +329,9 @@ def avis_mistral(texte: str) -> tuple[str, float] | None:
         code = rep.get("type")
         if code in NOMS:
             return code, float(rep.get("confiance", 0.5))
-    except Exception:
-        pass
+    except Exception as e:
+        global ERREUR_MISTRAL
+        ERREUR_MISTRAL = f"{type(e).__name__} : {e}"
     return None
 
 
