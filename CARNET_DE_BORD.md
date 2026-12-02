@@ -23,7 +23,7 @@ Avant cette brique, l'appli ne lisait que les PDF qui contiennent du texte. Une 
    - la quantité d'indices : points du 1er / 8, plafonnée à 1.
 
    Exemple : une capture d'appli bancaire avec un IBAN masqué obtient 6 points pour le RIB et 2 pour le relevé de compte (colonnes « Débit » et « Crédit »). Écart : (6 − 2) / 6 = 0,67. Quantité : 6 / 8 = 0,75. Confiance : (0,67 + 0,75) / 2 = 71 %. Ce n'est pas une probabilité, c'est un indice que nous avons défini. Sous 60 %, l'expert voit « À vérifier ». Sous 3 points, le document est classé « photo » s'il contient très peu de texte, sinon « type non reconnu ».
-4. **Rien ne sort de l'ordinateur par défaut.** Un second avis de Mistral est prévu pour les documents incertains, seulement si une clé `MISTRAL_API_KEY` est définie. Les e-mails, téléphones, IBAN et longs numéros sont masqués avant l'envoi.
+4. **Rien ne sort de l'ordinateur par défaut.** Un second avis de Gemini (Google) est prévu pour les documents incertains, seulement si une clé `GEMINI_API_KEY` est définie. Les e-mails, téléphones, IBAN et longs numéros sont masqués avant l'envoi.
 5. **Jamais bloquant.** Si Tesseract n'est pas installé ou si l'analyse échoue, l'appli fonctionne comme avant.
 
 Voies écartées : Teachable Machine classe des images par leur apparence, alors qu'ici c'est le texte qui distingue un RIB d'un relevé. Un modèle Hugging Face de lecture de documents demandait PyTorch et plusieurs gigaoctets, trop lourd pour un prototype qui tourne sur un ordinateur portable.
@@ -56,7 +56,7 @@ Durée : environ 0,6 seconde par document.
 - Nous avons écrit à la fois les règles et les documents de test : le risque de biais est réel.
 - Après les corrections, les dates du jeu de test et les 5 documents de la démo ne sont plus des exemples « jamais vus ».
 - Les documents sont propres : police nette, une seule page, aucun texte manuscrit.
-- Le second avis de Mistral est codé mais n'a pas été mesuré. Sur l'offre gratuite de Mistral, l'API demande d'activer un paiement à l'usage, avec une carte bancaire, et nous ne l'avons pas fait pour un prototype. Le script est prêt : `python evaluer.py --mistral-seul` compare Mistral et les règles sur les 10 documents dès qu'une clé est disponible.
+- Le second avis de Gemini n'a pas encore été mesuré. Nous avons d'abord essayé Mistral, mais son API demande un paiement à l'usage, même sur l'offre gratuite. Gemini a une offre gratuite sans carte bancaire. En contrepartie, Google peut utiliser les textes envoyés pour améliorer ses produits : c'est acceptable pour nos documents fictifs, pas pour de vrais dossiers de sinistrés. La mesure se lance avec `python evaluer.py --gemini-seul`.
 
 La vraie mesure demandera 30 à 50 vrais documents anonymisés, fournis par un expert indépendant.
 
@@ -67,5 +67,5 @@ Si l'OCR ne fonctionne pas sur l'ordinateur de démonstration, un membre de l'é
 ## Prochaines étapes
 
 1. Récupérer de vrais documents anonymisés auprès d'un expert et refaire la mesure.
-2. Mesurer le second avis de Mistral avec `python evaluer.py --mistral-seul`, avec une clé payante ou un modèle local (Ollama), qui éviterait aussi d'envoyer les documents hors de l'ordinateur.
+2. Pour de vrais dossiers, passer à une offre payante de Gemini (textes non réutilisés par Google) ou à un modèle local (Ollama), qui éviterait d'envoyer les documents hors de l'ordinateur.
 3. Afficher aussi la confiance côté sinistré, au moment où il dépose une pièce.

@@ -12,7 +12,7 @@ Comment ça marche :
      scanné passe par la reconnaissance de caractères (OCR) de Tesseract, en français.
   2. Type de pièce : des indices pondérés (mots et motifs) donnent un score à chaque
      type ; la confiance compare le meilleur score au deuxième.
-  3. Option : si la confiance reste basse et qu'une clé MISTRAL_API_KEY est définie,
+  3. Option : si la confiance reste basse et qu'une clé GEMINI_API_KEY est définie,
      le texte (numéros masqués) est envoyé à un modèle de langage pour un second avis.
      Sans clé, rien ne sort de l'ordinateur.
 
@@ -32,6 +32,7 @@ import re
 import shutil
 import sys
 import unicodedata
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -297,7 +298,7 @@ def lire_date(texte: str) -> str | None:
 
 
 # ---------------------------------------------------------------------------
-# 4. Option : second avis d'un modèle de langage (Mistral), seulement avec une clé
+# 4. Option : second avis d'un modèle de langage (Gemini), seulement avec une clé
 # ---------------------------------------------------------------------------
 def masquer(texte: str) -> str:
     """Retire ce qui identifie la personne avant tout envoi : longs numéros, e-mails, téléphones."""
@@ -307,31 +308,41 @@ def masquer(texte: str) -> str:
     return re.sub(r"\d{6,}", "[numéro]", t)
 
 
-ERREUR_MISTRAL = ""  # dernière erreur d'appel, pour l'évaluation
+ERREUR_IA = ""  # dernière erreur d'appel, pour l'évaluation
+MODELE_GEMINI = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
 
 
-def avis_mistral(texte: str) -> tuple[str, float] | None:
-    cle = os.environ.get("MISTRAL_API_KEY")
+def avis_gemini(texte: str) -> tuple[str, float] | None:
+    """Second avis de Gemini (Google). Le texte est masqué avant l'envoi. Renvoie (type, confiance) ou None."""
+    global ERREUR_IA
+    cle = os.environ.get("GEMINI_API_KEY")
     if not cle or not texte.strip():
         return None
-    codes = ", ".join(INDICES) + ", photos, inconnu"
-    consigne = ("Tu aides un expert en assurance après un incendie. Classe le document dans un seul de ces types : "
-                f"{codes}. Réponds uniquement en JSON : {{\"type\": \"...\", \"confiance\": 0.0}}. "
-                "Si le texte ne permet pas de décider, réponds \"inconnu\".")
-    corps = json.dumps({"model": "mistral-small-latest", "response_format": {"type": "json_object"}, "temperature": 0,
-                        "messages": [{"role": "system", "content": consigne},
-                                     {"role": "user", "content": masquer(texte)[:4000]}]}).encode()
-    requete = urllib.request.Request("https://api.mistral.ai/v1/chat/completions", data=corps, method="POST",
-                                     headers={"Authorization": f"Bearer {cle}", "Content-Type": "application/json"})
+    types = "; ".join(f"{c} ({NOMS[c]})" for c in list(INDICES) + ["photos", "inconnu"])
+    consigne = ("Tu aides un expert en assurance à trier les pièces d'un dossier après un incendie. "
+                f"Classe le document dans un seul de ces types, en donnant le code : {types}. "
+                'Réponds uniquement en JSON : {"type": "code", "confiance": nombre entre 0 et 1}. '
+                "Le texte vient d'une reconnaissance de caractères et peut contenir des fautes. "
+                "Certains numéros sont remplacés par [IBAN], [numéro], [e-mail] ou [téléphone]. "
+                'Si le texte ne permet pas de décider, réponds "inconnu".')
+    corps = json.dumps({"systemInstruction": {"parts": [{"text": consigne}]},
+                        "contents": [{"role": "user", "parts": [{"text": masquer(texte)[:4000]}]}],
+                        "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}).encode()
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODELE_GEMINI}:generateContent"
+    requete = urllib.request.Request(url, data=corps, method="POST",
+                                     headers={"x-goog-api-key": cle, "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(requete, timeout=20) as r:
-            rep = json.loads(json.loads(r.read())["choices"][0]["message"]["content"])
+        with urllib.request.urlopen(requete, timeout=30) as r:
+            reponse = json.loads(r.read())
+        rep = json.loads(reponse["candidates"][0]["content"]["parts"][0]["text"])
         code = rep.get("type")
         if code in NOMS:
             return code, float(rep.get("confiance", 0.5))
+        ERREUR_IA = f"type inconnu dans la réponse : {code}"
+    except urllib.error.HTTPError as e:
+        ERREUR_IA = f"HTTP {e.code} : {e.read()[:300].decode(errors='replace')}"
     except Exception as e:
-        global ERREUR_MISTRAL
-        ERREUR_MISTRAL = f"{type(e).__name__} : {e}"
+        ERREUR_IA = f"{type(e).__name__} : {e}"
     return None
 
 
@@ -344,9 +355,9 @@ def analyser(chemin, attendu: str | None = None, second_avis: bool = True) -> di
     code, confiance, _ = classer(texte, source)
     par = "regles"
     if second_avis and confiance < SEUIL_CONFIANCE:
-        avis = avis_mistral(texte)
+        avis = avis_gemini(texte)
         if avis and avis[1] > confiance:
-            code, confiance, par = avis[0], round(avis[1], 2), "mistral"
+            code, confiance, par = avis[0], round(avis[1], 2), "gemini"
     resultat = {
         "type": code, "type_nom": NOMS.get(code, code), "confiance": confiance, "par": par, "source": source,
         "montant": lire_montant(texte) if code in ("justificatifs", "devis") else None,

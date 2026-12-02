@@ -2,11 +2,11 @@
 Mesure la brique d'IA sur le jeu de test (10 documents fictifs).
 
   python evaluer.py                # règles + OCR seulement
-  python evaluer.py --mistral      # avec le second avis de Mistral quand les règles hésitent
-  python evaluer.py --mistral-seul # Mistral classe seul chaque document, comparé aux règles
+  python evaluer.py --gemini       # avec le second avis de Gemini quand les règles hésitent
+  python evaluer.py --gemini-seul # Gemini classe seul chaque document, comparé aux règles
 
-Les deux options Mistral demandent la clé MISTRAL_API_KEY.
-Écrit le détail dans jeu_de_test/resultats.md (ou resultats_mistral.md avec --mistral-seul).
+Les deux options Gemini demandent la clé GEMINI_API_KEY (gratuite sur aistudio.google.com).
+Écrit le détail dans jeu_de_test/resultats.md (ou resultats_gemini.md avec --gemini-seul).
 """
 from __future__ import annotations
 
@@ -21,55 +21,55 @@ ICI = Path(__file__).parent
 JEU = ICI / "jeu_de_test"
 
 
-def comparer_mistral(attendus) -> None:
-    """Mistral classe seul le texte lu de chaque document. Les règles sont mesurées sur les mêmes documents."""
+def comparer_gemini(attendus) -> None:
+    """Gemini classe seul le texte lu de chaque document. Les règles sont mesurées sur les mêmes documents."""
     import os
-    if not os.environ.get("MISTRAL_API_KEY"):
-        sys.exit("Définissez d'abord la clé : $env:MISTRAL_API_KEY = \"votre_cle\"")
+    if not os.environ.get("GEMINI_API_KEY"):
+        sys.exit("Définissez d'abord la clé : $env:GEMINI_API_KEY = \"votre_cle\"")
     lignes, debut = [], time.time()
     for a in attendus:
         chemin = JEU / "documents" / a["fichier"]
         texte, _ = ia.lire_texte(chemin)
         regles = ia.analyser(chemin, second_avis=False)
-        ia.ERREUR_MISTRAL = ""
+        ia.ERREUR_IA = ""
         if len(texte.split()) < 5:  # rien à lire : même règle que la brique, c'est une photo
-            code, conf, ia.ERREUR_MISTRAL = "photos", 1.0, ""
+            code, conf, ia.ERREUR_IA = "photos", 1.0, ""
         else:
-            avis = ia.avis_mistral(texte)
+            avis = ia.avis_gemini(texte)
             code, conf = avis if avis else ("pas de réponse", 0.0)
-        lignes.append({**a, "mistral": code, "conf": conf, "erreur": ia.ERREUR_MISTRAL, "regles": regles["type"]})
-        print(f"{a['fichier']} : attendu {a['type']}, Mistral {code}, règles {regles['type']}")
-        time.sleep(1.2)  # l'offre gratuite limite à environ 1 requête par seconde
+        lignes.append({**a, "ia": code, "conf": conf, "erreur": ia.ERREUR_IA, "regles": regles["type"]})
+        print(f"{a['fichier']} : attendu {a['type']}, Gemini {code}, règles {regles['type']}")
+        time.sleep(7)  # l'offre gratuite limite le nombre de requêtes par minute
     duree = time.time() - debut
-    if not any(l["erreur"] == "" and l["mistral"] not in ("pas de réponse", "photos") for l in lignes):
+    if not any(l["erreur"] == "" and l["ia"] not in ("pas de réponse", "photos") for l in lignes):
         erreurs = [l["erreur"] for l in lignes if l["erreur"]]
-        sys.exit(f"Mistral n'a répondu à aucun document. Erreur : {erreurs[0] if erreurs else 'inconnue'}")
+        sys.exit(f"Gemini n'a répondu à aucun document. Erreur : {erreurs[0] if erreurs else 'inconnue'}")
 
-    m_ok = sum(l["mistral"] == l["type"] for l in lignes)
+    m_ok = sum(l["ia"] == l["type"] for l in lignes)
     r_ok = sum(l["regles"] == l["type"] for l in lignes)
     n = len(lignes)
-    sortie = ["# Mistral seul comparé aux règles", "",
+    sortie = ["# Gemini seul comparé aux règles", "",
               "Méthode : texte lu par OCR (ou directement dans le PDF), masqué (e-mail, téléphone, IBAN, numéros), "
-              "puis envoyé à mistral-small-latest avec la consigne de `ia_documents.avis_mistral`. "
+              f"puis envoyé à {ia.MODELE_GEMINI} avec la consigne de `ia_documents.avis_gemini`. "
               "Un document sans texte lisible (moins de 5 mots) est classé photo sans appel, comme dans la brique.",
-              f"Durée : {duree:.1f} s pour {n} documents, attente de 1,2 s comprise entre deux appels", "",
+              f"Durée : {duree:.1f} s pour {n} documents, attente de 7 s comprise entre deux appels", "",
               "| Méthode | Type de pièce reconnu |", "|---|---|",
-              f"| Règles + OCR | {r_ok}/{n} |", f"| Mistral seul | {m_ok}/{n} |", "",
-              "## Détail", "", "| Document | Attendu | Mistral | Confiance Mistral | Règles |", "|---|---|---|---|---|"]
+              f"| Règles + OCR | {r_ok}/{n} |", f"| Gemini seul | {m_ok}/{n} |", "",
+              "## Détail", "", "| Document | Attendu | Gemini | Confiance Gemini | Règles |", "|---|---|---|---|---|"]
     for l in lignes:
-        sortie.append(f"| {l['fichier']} | {l['type']} | {'✓' if l['mistral'] == l['type'] else '✗'} {l['mistral']} | "
+        sortie.append(f"| {l['fichier']} | {l['type']} | {'✓' if l['ia'] == l['type'] else '✗'} {l['ia']} | "
                       f"{l['conf']:.2f} | {'✓' if l['regles'] == l['type'] else '✗'} {l['regles']} |")
-    erreurs = [l for l in lignes if l["mistral"] != l["type"]]
-    sortie += ["", "## Erreurs de Mistral, une par une", ""]
-    sortie += [f"- **{l['fichier']}** ({l['remarque']}) : {l['mistral']} au lieu de {l['type']}"
+    erreurs = [l for l in lignes if l["ia"] != l["type"]]
+    sortie += ["", "## Erreurs de Gemini, une par une", ""]
+    sortie += [f"- **{l['fichier']}** ({l['remarque']}) : {l['ia']} au lieu de {l['type']}"
                + (f" ({l['erreur']})" if l["erreur"] else "") for l in erreurs] or ["Aucune erreur."]
     texte = "\n".join(sortie) + "\n"
-    (JEU / "resultats_mistral.md").write_text(texte, encoding="utf-8")
+    (JEU / "resultats_gemini.md").write_text(texte, encoding="utf-8")
     print("\n" + texte)
 
 
 def main() -> None:
-    avec_mistral = "--mistral" in sys.argv
+    avec_gemini = "--gemini" in sys.argv
     if not ia.ocr_disponible():
         sys.exit("Tesseract n'est pas installé ou introuvable : impossible de lire les photos et les PDF scannés.\n"
                  "Indiquez son chemin avec la variable TESSERACT_CMD.")
@@ -79,12 +79,12 @@ def main() -> None:
         print("Attention : la langue française de Tesseract n'est pas installée, la lecture sera moins bonne.\n")
     with open(JEU / "attendus.csv", encoding="utf-8") as f:
         attendus = list(csv.DictReader(f, delimiter=";"))
-    if "--mistral-seul" in sys.argv:
-        return comparer_mistral(attendus)
+    if "--gemini-seul" in sys.argv:
+        return comparer_gemini(attendus)
 
     lignes, debut = [], time.time()
     for a in attendus:
-        r = ia.analyser(JEU / "documents" / a["fichier"], second_avis=avec_mistral)
+        r = ia.analyser(JEU / "documents" / a["fichier"], second_avis=avec_gemini)
         montant_ok = None
         if a["montant"]:
             montant_ok = r["montant"] is not None and abs(r["montant"] - float(a["montant"])) < 0.01
@@ -104,7 +104,7 @@ def main() -> None:
     types = sorted({l["type"] for l in lignes} | {l["predit"] for l in lignes})
 
     sortie = [f"# Résultats de la brique d'IA sur le jeu de test",
-              "", f"Méthode : {'règles + OCR + second avis Mistral' if avec_mistral else 'règles + OCR Tesseract, sans appel externe'} (langues : {ia.langues()})",
+              "", f"Méthode : {'règles + OCR + second avis Gemini' if avec_gemini else 'règles + OCR Tesseract, sans appel externe'} (langues : {ia.langues()})",
               f"Durée : {duree:.1f} s pour {len(lignes)} documents ({duree / len(lignes):.1f} s par document)", "",
               "| Mesure | Score |", "|---|---|",
               f"| Type de pièce reconnu | **{t_ok}/{t_n}** ({100 * t_ok / t_n:.0f} %) |",

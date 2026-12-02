@@ -77,7 +77,7 @@ Les données sont sur le Bureau, hors de ce dossier :
 
 - Le tri des factures, la lecture des montants et les rapprochements avec l'inventaire suivent des règles écrites dans le code. Ce sont des propositions : le sinistré confirme et vérifie les montants.
 - Les photos et les PDF scannés sont lus par reconnaissance de caractères (OCR, Tesseract), dans `ia_documents.py`. Quand le sinistré envoie une pièce, l'espace expert affiche le type de document reconnu et un niveau de confiance, et signale un document qui ne correspond pas à la pièce demandée. Mesure sur 10 documents de test et choix techniques : [CARNET_DE_BORD.md](CARNET_DE_BORD.md).
-- Un second avis de Mistral est prévu pour les documents incertains, seulement si la variable `MISTRAL_API_KEY` est définie. Sinon, rien ne sort de l'ordinateur.
+- Un second avis de Gemini (Google) est prévu pour les documents incertains, seulement si la variable `GEMINI_API_KEY` est définie. La clé est gratuite sur aistudio.google.com. Sans clé, rien ne sort de l'ordinateur.
 - La notification du sinistré, présente sur le schéma, **n'existe pas encore** : l'expert envoie le lien lui-même.
 
 ## Limites actuelles
