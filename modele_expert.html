@@ -324,7 +324,7 @@ function confirmer(titre, texte, bouton, action) { fenetre(titre, `<p>${texte}</
 function avisIA(a) {
   if (!a) return "";
   const pct = Math.round(a.confiance * 100), plus = [a.montant != null ? `${Number(a.montant).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` : "", a.date ? a.date.split("-").reverse().join("/") : ""].filter(Boolean).join(" · ");
-  const titre = `Lu par ${a.par === "mistral" ? "Mistral" : "Fényx (OCR et règles)"} · confiance ${pct} %${plus ? " · " + plus : ""}`;
+  const titre = `Lu par ${a.par === "gemini" ? "Gemini" : "Fényx (OCR et règles)"} · confiance ${pct} %${plus ? " · " + plus : ""}`;
   if (a.correspond === false) return `<span class="ia non" title="${esc(titre)}">Ressemble à : ${esc(a.type_nom)} (${pct} %)</span>`;
   if (a.correspond === null || a.a_verifier) return `<span class="ia doute" title="${esc(titre)}">À vérifier (${pct} %)</span>`;
   return `<span class="ia ok" title="${esc(titre)}">✓ ${esc(a.type_nom)} (${pct} %)${plus ? " · " + esc(plus) : ""}</span>`;
