@@ -38,8 +38,8 @@ SCENES = {"2": "l'expert crée le dossier", "3": "le sinistré se connecte", "4"
           "5": "le sinistré envoie son dossier", "6": "l'expert vérifie et répond"}
 
 
-# --- rien ne sort de la démonstration : ni Gmail, ni Mistral, ni e-mail, ni Corbeille
-os.environ.pop("MISTRAL_API_KEY", None)
+# --- rien ne sort de la démonstration : ni Gmail, ni Gemini, ni e-mail, ni Corbeille
+os.environ.pop("GEMINI_API_KEY", None)
 
 
 def supprimer(p: Path) -> bool:
