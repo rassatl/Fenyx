@@ -85,6 +85,18 @@ main{max-width:1000px;margin:0 auto;padding:44px 40px 80px}
 .barre-tel,.onglets-tel{display:none}
 .intro{font-size:18px;color:var(--doux);margin-top:10px;max-width:720px}
 .carte{background:var(--surface);border:1px solid var(--bord);border-radius:var(--rayon);padding:26px}
+/* le titre d'une carte est un bandeau : il ne se confond pas avec les zones à remplir */
+.carte>h2:first-child,.carte>.tete-carte:first-child{margin:-26px -26px 20px;padding:14px 26px;background:var(--accent-pale);color:var(--accent-fonce);border-bottom:1px solid var(--bord);border-radius:calc(var(--rayon) - 1px) calc(var(--rayon) - 1px) 0 0}
+.carte>.tete-carte:first-child{align-items:center;padding-block:9px;min-height:58px}
+.carte.expert{border:2px solid var(--accent)}.carte.expert>h2:first-child{background:var(--accent);color:#fff;border-color:var(--accent);border-radius:calc(var(--rayon) - 2px) calc(var(--rayon) - 2px) 0 0}
+.lot{border:1.5px solid var(--teinte);border-radius:12px;margin-top:18px;--teinte:var(--bord-fort);--clair:var(--surface-2);--fonce:var(--texte)}
+.lot.bleu{--teinte:#8db4e6;--clair:var(--accent-pale);--fonce:var(--accent-fonce)}.lot.orange{--teinte:#ecc27a;--clair:var(--or-pale);--fonce:var(--note)}
+.lot.vert{--teinte:#97ccb2;--clair:var(--succes-pale);--fonce:var(--succes)}.lot.gris{--teinte:var(--bord)}
+.lot>h3{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--clair);color:var(--fonce);border-radius:10px 10px 0 0}
+.lot>h3 .nb{display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:99px;background:var(--fonce);color:#fff;font-size:15px}
+.lot ul{list-style:none;margin:0;padding:0}
+.lot li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--bord);padding:14px 16px}.lot li>div{flex:1;min-width:220px}
+.lot li:last-child{border-radius:0 0 10px 10px}
 .pile{display:grid;gap:20px}
 
 /* ---------- accueil ---------- */
@@ -92,7 +104,7 @@ main{max-width:1000px;margin:0 auto;padding:44px 40px 80px}
 .entete-accueil .logo{width:148px;height:148px}
 .vague{grid-column:1/-1;display:block;width:100%;height:30px;color:var(--accent);margin-top:10px}
 #dlg-bienvenue .logo{width:104px;height:104px;margin:26px auto 0}
-#dlg-bienvenue .fen-tete{text-align:center;padding-top:14px}
+#dlg-bienvenue .fen-tete{text-align:center;padding-top:14px;background:none;border:0}
 .etapes{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:16px}
 .etape{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;background:var(--surface);border:1px solid var(--bord);border-radius:var(--rayon);padding:24px 26px}
 .etape.active{border:2px solid var(--accent);padding:23px 25px}
@@ -180,7 +192,9 @@ main{max-width:1000px;margin:0 auto;padding:44px 40px 80px}
 .sauvegarde.ok{color:var(--succes)}
 .tete-carte{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .elements{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:14px}
-.element{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:18px;align-items:start;border:1px solid var(--bord);border-radius:10px;padding:16px}
+.element{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:16px 18px;align-items:start;border:1.5px solid #a9bdd6;border-radius:12px;padding:0 16px 16px}
+.element-tete{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 -16px;padding:10px 16px;background:var(--surface-2);border-bottom:1px solid var(--bord);border-radius:10px 10px 0 0;color:var(--doux);font-size:16px}
+.element-tete b{color:var(--texte);font-size:17px}
 .element .vignette{width:72px;height:92px}
 .element-champs{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px 16px}
 .element-champs .meta{grid-column:1/-1;margin:0}
@@ -195,7 +209,23 @@ main{max-width:1000px;margin:0 auto;padding:44px 40px 80px}
 .types-ajout{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:flex-start}
 .types-ajout span{background:var(--surface-2);border-radius:99px;padding:4px 12px;font-size:15px;color:var(--doux)}
 .tel-seulement{display:none!important}
-.progres-ajout{margin-top:16px;display:grid;gap:8px}
+/* ce qui vient d'être ajouté attire l'œil quelques secondes */
+.nouveau{outline:4px solid var(--succes);outline-offset:3px;background:var(--succes-pale)!important;border-radius:10px;animation:pouls 1.1s ease-out 3}
+.nouveau .element-tete{background:#c5e8d6}
+.etiquette-neuf{display:inline-flex;align-items:center;gap:6px;background:var(--succes);color:#fff;font-weight:600;font-size:15px;border-radius:99px;padding:3px 13px 3px 9px;margin-left:auto}
+.lot .etiquette-neuf,.bien .etiquette-neuf{margin:6px 0 0}
+@keyframes pouls{0%{box-shadow:0 0 0 0 rgba(29,106,72,.6)}100%{box-shadow:0 0 0 30px rgba(29,106,72,0)}}
+.pastille.pouls{animation:saut .5s ease-out 3}
+@keyframes saut{40%{transform:scale(1.5)}}
+#dlg-ajout{width:min(900px,calc(100vw - 24px))}
+#ajout-corps{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+.ajout-apercu>div{position:relative;height:400px;border:1px solid var(--bord);border-radius:12px;overflow:hidden;background:var(--surface-2)}
+.ajout-apercu img{width:100%;height:100%;object-fit:contain}.ajout-apercu iframe{width:100%;height:100%;border:0;background:#fff}
+.ajout-apercu p{margin-top:8px;font-size:15px;color:var(--doux);overflow-wrap:anywhere;text-align:center}
+.sans-apercu{display:grid;place-items:center;height:100%;color:var(--pale)}
+.ajout-champs{display:grid;gap:16px}.ajout-champs .requis{font-weight:400;color:var(--pale);font-size:15px}
+.ajout-compte{background:var(--accent);color:#fff;border-radius:99px;padding:3px 13px;font-size:15px;font-weight:600;white-space:nowrap;align-self:center}
+.champ [aria-invalid=true]{border-color:var(--alerte);box-shadow:0 0 0 3px var(--alerte-pale)}
 .total{display:flex;justify-content:flex-end;gap:14px;align-items:baseline;margin-top:18px;font-size:20px}
 .total b{font-size:26px}
 .historique{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--succes-pale);color:var(--succes);display:grid;gap:4px}
@@ -214,8 +244,8 @@ main{max-width:1000px;margin:0 auto;padding:44px 40px 80px}
 /* ---------- fiche d'une facture ---------- */
 .voile{position:fixed;inset:0;background:rgba(12,32,70,.5);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
 body.fiche-ouverte .voile{opacity:1;pointer-events:auto}
-.fiche{position:fixed;top:0;right:0;bottom:0;width:min(760px,100vw);background:var(--surface);z-index:61;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .25s ease;box-shadow:-10px 0 40px rgba(0,0,0,.15)}
-body.fiche-ouverte .fiche{transform:none}
+.fiche{position:fixed;top:0;right:0;bottom:0;width:min(760px,100vw);background:var(--surface);z-index:61;display:flex;flex-direction:column;transform:translateX(102%);visibility:hidden;transition:transform .25s ease,visibility .25s;box-shadow:-10px 0 40px rgba(0,0,0,.15)}
+body.fiche-ouverte .fiche{transform:none;visibility:visible}
 .fiche-tete{display:flex;gap:12px;align-items:center;padding:16px 18px 16px 24px;border-bottom:1px solid var(--bord)}
 .fiche-tete .titres{flex:1;min-width:0}
 .fiche-tete h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -233,9 +263,9 @@ body.fiche-ouverte .fiche{transform:none}
 dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--surface);color:var(--texte);box-shadow:0 30px 80px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(12,32,70,.55)}
 .fen{display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
-.fen-tete{display:flex;gap:16px;align-items:flex-start;padding:26px 26px 6px}
-.fen-tete h2{flex:1;font-size:24px}
-.fen-corps{padding:14px 26px;overflow:auto;display:grid;gap:18px}
+.fen-tete{display:flex;gap:16px;align-items:center;padding:14px 26px;background:var(--accent-pale);color:var(--accent-fonce);border-bottom:1px solid var(--bord)}
+.fen-tete h2{flex:1;font-size:23px}
+.fen-corps{padding:20px 26px;overflow:auto;display:grid;gap:18px}
 .fen-corps>p{color:var(--doux)}
 .fen-pied{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;padding:18px 26px 24px;border-top:1px solid var(--bord)}
 .choix-periode{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -297,8 +327,13 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
 /* ---------- notifications ---------- */
 .toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:grid;gap:8px;z-index:90;width:min(520px,calc(100vw - 24px))}
 .toast{display:flex;gap:12px;align-items:center;background:var(--texte);color:#fff;padding:14px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:16px;animation:entre .2s ease-out}
+/* un message ne bloque jamais le bouton qu'il recouvre */
+.toasts{pointer-events:none}.toasts a{pointer-events:auto}
 .toast svg{color:#8fd19e}
 .toast.err svg{color:var(--or)}
+.toast.ajoute{background:var(--succes);padding:18px 20px;gap:16px;font-size:17px;border:2px solid #fff}
+.toast.ajoute svg{color:#fff}.toast.ajoute b{display:block;font-size:19px}.toast.ajoute>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.toast.ajoute a{color:#fff;font-weight:600;white-space:nowrap;padding:8px 4px}
 @keyframes entre{from{opacity:0;transform:translateY(8px)}}
 #impression{display:none}
 
@@ -318,6 +353,7 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
   main{padding:22px 16px 110px}
   .intro{font-size:17px}
   .carte{padding:20px 18px}
+  .carte>h2:first-child,.carte>.tete-carte:first-child{margin:-20px -18px 16px;padding-inline:18px}
   .entete-accueil{grid-template-columns:1fr;gap:14px}
   .entete-accueil .logo{display:none}
   .vague{height:20px;margin-top:2px}
@@ -359,8 +395,11 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
   .fiche-pied .actions .btn{flex:1 1 100%}
   dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:94dvh}
   .fen{max-height:94dvh}
-  .fen-tete{padding:20px 18px 4px}
-  .fen-corps{padding:12px 18px}
+  .fen-tete{padding:12px 18px}
+  .fen-corps{padding:16px 18px}
+  #ajout-corps{grid-template-columns:1fr;gap:16px}.ajout-apercu>div{height:190px}
+  #dlg-ajout .fen-pied{flex-direction:column-reverse}#dlg-ajout .fen-pied .btn{flex:none;width:100%}
+  .lot li .btn{width:100%}
   .fen-pied{padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
   .fen-pied .btn{flex:1}
   .choix-periode{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -630,6 +669,16 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
   </form>
 </dialog>
 
+<!-- Ajouter un fichier -->
+<dialog id="dlg-ajout" aria-labelledby="ajout-titre">
+  <form class="fen" id="form-ajout" novalidate>
+    <div class="fen-tete"><h2 id="ajout-titre"></h2><span class="ajout-compte" id="ajout-compte" hidden></span>
+      <button class="btn-carre" type="button" data-action="fermer-dlg" aria-label="Fermer" data-ico="x"></button></div>
+    <div class="fen-corps" id="ajout-corps"></div>
+    <div class="fen-pied"><button class="btn" type="button" id="ajout-passer" data-action="passer-ajout"></button><button class="btn btn-principal" id="ajout-valider"></button></div>
+  </form>
+</dialog>
+
 <!-- Téléphone -->
 <dialog id="dlg-telephone" aria-labelledby="telephone-titre">
   <div class="fen">
@@ -748,7 +797,7 @@ const dossierVide = () => ({ nom: "", numero: "", date_sinistre: "", email_assur
 let dossier = dossierVide();
 let fichiers = [], parChemin = new Map(), rubriques = [], visibles = [];
 const PROPOSEES = "*proposees";  // filtre « Proposées d'après mon inventaire »
-const etat = { vue: "accueil", rubrique: "", recherche: "", fiche: null, filtreBiens: "", gardes: new Set(), bienCible: null, pieceCible: null };
+const etat = { vue: "accueil", rubrique: "", recherche: "", fiche: null, filtreBiens: "", gardes: new Set(), nouveaux: new Set(), bienCible: null, pieceCible: null };
 let codeConnu = false, changerCompte = false;
 
 function indexer() {
@@ -832,8 +881,9 @@ function basculerDossier(c) {
   else {
     // un seul bien de l'inventaire attend cette facture : on les relie directement
     const possibles = biensPossibles(c).filter(b => etatBien(b.id) !== "justifie");
-    if (possibles.length === 1) { lierBien(possibles[0].id, c, false); toast(`Ajouté à votre dossier pour « ${possibles[0].libelle} »`); }
-    else { ajouterElement(c); toast(`« ${nomDe(f)} » est dans votre dossier`); }
+    if (possibles.length === 1) { lierBien(possibles[0].id, c, false); annoncerAjout("Ajouté à votre dossier", `« ${nomDe(f)} », pour ${bienEtPiece(possibles[0])}`, true); }
+    else { ajouterElement(c); annoncerAjout("Ajouté à votre dossier", `« ${nomDe(f)} »`, true); }
+    etat.nouveaux.add("c:" + c);
   }
   apresDossier(c);
 }
@@ -883,7 +933,7 @@ function lierBien(bien, c, annoncer = true) {
   else if (!norm(el.objet).includes(norm(nom))) el.objet = `${el.objet}, ${nom}`;
   dossier.refus = (dossier.refus || []).filter(r => r !== cleRefus(bien, c));
   etat.gardes.add(bien);
-  if (annoncer) { toast(`Ajouté à votre dossier pour « ${nomBien(b)} »`); apresDossier(c); }
+  if (annoncer) { etat.nouveaux.add("c:" + c); annoncerAjout("Ajouté à votre dossier", `Pour ${bienEtPiece(b)}`, true); apresDossier(c); }
 }
 function delierBien(bien, c) {
   const el = elementDe(c); if (!el) return;
@@ -921,7 +971,7 @@ function rendreBien(b) {
   const nouvelles = libres.filter(p => !biensLies(p.chemin).length).length;
   const mot = norm(nomBien(b).split(/[,(:]/)[0]).trim().replace(/[sx]$/, "");
   const lignes = [...liees, ...libres];
-  return `<li class="bien ${statut}"><div class="bien-tete"><div><h3>${esc(b.libelle)}</h3><div class="meta">Valeur déclarée : ${fmtEurosRond.format(b.valeur)}</div></div>
+  return `<li class="bien ${statut}${neuf("b:" + b.id)}"><div class="bien-tete"><div><h3>${esc(b.libelle)}</h3><div class="meta">Valeur déclarée : ${fmtEurosRond.format(b.valeur)}</div>${etiquetteNeuf("b:" + b.id)}</div>
       <span class="bien-etat ${statut}">${statut === "justifie" ? `${ico("check", 20)}Justifié` : statut === "propose" ? pluriel(nouvelles, "facture possible", "factures possibles") : libres.length ? "Facture déjà utilisée ailleurs" : "Pas de facture trouvée"}</span></div>
     ${lignes.length ? `<ul class="propositions">${lignes.map(p => ligneProposition(p, b)).join("")}</ul>` : ""}
     ${statut === "sans" ? `<div class="actions"><button type="button" class="btn btn-petit" data-action="photo-bien" data-bien="${esc(b.id)}">${ico("plus", 18)}Ajouter une photo ou un document</button>
@@ -1009,6 +1059,7 @@ function appliquerRoute() {
     const cible = document.getElementById(ancre);
     if (cible) { if (cible.tagName === "DETAILS") cible.open = true; setTimeout(() => cible.scrollIntoView({ block: "start" }), 50); }
   } else window.scrollTo(0, 0);
+  montrerNouveaux(ancre === "nouveau");
 }
 function rendreVue() {
   ({ accueil: rendreAccueil, inventaire: rendreInventaire, factures: rendreFactures, dossier: rendreDossier, aide: rendreAide })[etat.vue]();
@@ -1313,23 +1364,25 @@ function carteExpert() {
   if (!expert.relie) return `<section class="carte"><h2>Le dossier de votre expert</h2>
       ${expert.relie === null || expert.attente || expert.erreur ? "" : `<div class="info attention" style="margin-top:14px">${ico("alert")}<span><b>${sansDossier().titre}.</b> ${sansDossier().texte}</span></div>`}
       <p style="color:var(--doux);margin-top:14px">Dès que votre dossier est ouvert, les pièces que votre expert demande s'affichent ici.</p>${rechercheWifi("Mon expert utilise un autre ordinateur")}</section>`;
-  const e = expert.etat, ordre = { refusee: 0, manquante: 1, recue: 3, validee: 4 }, rang = p => ordre[p.statut] + (p.statut === "manquante" && !p.obligatoire ? 1 : 0);
+  const e = expert.etat;
   const ligne = p => {
     const ouverte = ["manquante", "refusee"].includes(p.statut), couleur = { validee: "var(--succes)", recue: "var(--accent)", refusee: "var(--alerte)" }[p.statut] || "var(--pale)";
     const bouton = e.clos || p.statut === "validee" ? "" : p.code === "justificatifs"
       ? (elementsValides().length ? `<button type="button" class="btn btn-petit${ouverte ? " btn-principal" : ""}" data-action="dossier-expert">${ico("send", 18)}${ouverte ? "Envoyer mes justificatifs" : "Envoyer la dernière version"}</button>` : `<a class="btn btn-petit" href="#factures">Choisir mes factures</a>`)
       : `<button type="button" class="btn btn-petit" data-action="piece-expert" data-code="${esc(p.code)}">${ico("plus", 18)}${p.nb ? "Ajouter un autre fichier" : "Ajouter et envoyer"}</button>`;
-    return `<li class="actions" style="justify-content:space-between;border-top:1px solid var(--bord);padding:14px 0"><div style="flex:1;min-width:220px"><b>${esc(p.nom)}</b>${p.obligatoire ? "" : ` <span style="color:var(--pale)">(facultatif)</span>`}
-      <div style="color:${couleur};font-weight:600;font-size:16px">${ETATS_PIECE[p.statut] || ""}${p.motif ? ` : ${esc(p.motif)}` : ""}</div>
-      ${ouverte && (p.aide || AUPRES[p.de]) ? `<div style="color:var(--doux);font-size:15px">${esc([AUPRES[p.de] && AUPRES[p.de].replace(/^à/, "À") + ".", p.aide].filter(Boolean).join(" "))}</div>` : ""}</div>${bouton}</li>`;
+    return `<li class="${neuf("p:" + p.code)}"><div><b>${esc(p.nom)}</b>
+      ${p.statut === "manquante" ? "" : `<div style="color:${couleur};font-weight:600;font-size:16px">${ETATS_PIECE[p.statut] || ""}${p.motif ? ` : ${esc(p.motif)}` : ""}</div>`}
+      ${ouverte && (p.aide || AUPRES[p.de]) ? `<div style="color:var(--doux);font-size:15px">${esc([AUPRES[p.de] && AUPRES[p.de].replace(/^à/, "À") + ".", p.aide].filter(Boolean).join(" "))}</div>` : ""}${etiquetteNeuf("p:" + p.code)}</div>${bouton}</li>`;
   };
+  const lots = [["À envoyer", "orange", p => p.statut === "refusee" || (p.statut === "manquante" && p.obligatoire)], ["Facultatif", "gris", p => p.statut === "manquante" && !p.obligatoire],
+    ["Envoyées", "bleu", p => p.statut === "recue"], ["Validées", "vert", p => p.statut === "validee"]];
   const n = piecesAttendues().length;
-  return `<section class="carte" style="border:2px solid var(--accent)"><h2>Demandé par votre expert</h2>
-    <p style="color:var(--doux);margin-top:6px">Dossier ${e.numero ? `n° ${esc(e.numero)} ` : ""}au nom de ${esc(e.nom)} : ${e.clos ? `votre expert l'a clôturé.</p><div class="info attention" style="margin-top:14px">${ico("alert")}<span>${dossierClos()}</span></div><p>` : n ? `il manque ${pluriel(n, "pièce", "pièces")}. Vous pouvez les envoyer en plusieurs fois.` : "vous avez envoyé tout ce qui est obligatoire."}</p>
+  return `<section class="carte expert"><h2>Demandé par votre expert</h2>
+    <p style="color:var(--doux)">Dossier ${e.numero ? `n° ${esc(e.numero)} ` : ""}au nom de ${esc(e.nom)} : ${e.clos ? `votre expert l'a clôturé.</p><div class="info attention" style="margin-top:14px">${ico("alert")}<span>${dossierClos()}</span></div><p>` : n ? `il manque ${pluriel(n, "pièce", "pièces")}. Vous pouvez les envoyer en plusieurs fois.` : "vous avez envoyé tout ce qui est obligatoire."}</p>
     ${expert.erreur ? `<div class="info attention" style="margin-top:14px">${ico("alert")}<span>${esc(expert.erreur)} Liste vue le ${esc(jourDe(expert.vu_le))}.</span></div>` : ""}
     ${expert.erreur && expert.wifi ? rechercheWifi("Chercher à nouveau mon expert sur le Wi-Fi") : `<div class="alerte" id="x-erreur" role="alert" style="margin-top:14px" hidden></div>`}
     ${expert.autre_inventaire && !e.clos ? `<div class="info" style="margin-top:14px">${ico("liste")}<span>Votre expert a ${data.inventaire ? "un autre inventaire que le vôtre" : "un inventaire de vos biens"}. <button type="button" class="btn-lien" style="min-height:0;padding:0" data-action="inventaire-expert">Utiliser le sien</button></span></div>` : ""}
-    <ul style="list-style:none;margin:16px 0 0;padding:0">${e.pieces.slice().sort((a, b) => rang(a) - rang(b)).map(ligne).join("")}</ul></section>`;
+    ${lots.map(([nom, couleur, f]) => { const l = e.pieces.filter(f).sort((a, b) => (b.statut === "refusee") - (a.statut === "refusee")); return l.length ? `<section class="lot ${couleur}"><h3>${nom}<span class="nb">${l.length}</span></h3><ul>${l.map(ligne).join("")}</ul></section>` : ""; }).join("")}</section>`;
 }
 const erreurExpert = m => { const z = $("#x-erreur"); if (z) { z.textContent = m; z.hidden = false; z.scrollIntoView({ block: "center" }); } else toast(m, true); };
 async function chercherExpert(bouton, annuler) {
@@ -1346,18 +1399,11 @@ async function inventaireExpert() {
   try { const neuf = await api("/api/expert/inventaire", {}); document.activeElement?.blur(); etat.filtreBiens = ""; await recevoirExpert(neuf); await rafraichir(); rendreVue(); toast("L'inventaire de votre expert est dans « Mon inventaire »."); }
   catch (e) { erreurExpert(e.message); }
 }
-async function pieceExpert(liste, code) {
-  for (const f of liste) {
-    toast(`Envoi de « ${f.name || "photo"} »…`);
-    try { expert = await envoyerFichier(f, `/api/expert/piece?code=${encodeURIComponent(code)}`); document.activeElement?.blur(); montrerExpert(); toast("Envoyé à votre expert."); }
-    catch (e) { erreurExpert(e.message); }
-  }
-}
 async function dossierExpert(bouton) {
   const sans = elementsValides().filter(e => !e.objet).length;
   if (!confirm(`Envoyer ${pluriel(elementsValides().length, "justificatif", "justificatifs")} à votre expert, pour ${fmtEuros.format(totalDossier())} ?${sans ? `\n\n${pluriel(sans, "document n'a", "documents n'ont")} pas de nom d'objet.` : ""}`)) return;
   bouton.disabled = true;
-  try { await sauverMaintenant(); expert = await api("/api/expert/dossier", {}); dossier = expert.dossier; bouton.blur(); rendreDossier(); toast("Vos justificatifs sont chez votre expert."); }
+  try { await sauverMaintenant(); expert = await api("/api/expert/dossier", {}); dossier = expert.dossier; bouton.blur(); etat.nouveaux.add("p:justificatifs"); rendreDossier(); montrerNouveaux(true); annoncerAjout("Envoyé à votre expert", "Vos justificatifs sont dans son dossier."); }
   catch (e) { bouton.disabled = false; erreurExpert(e.message); }
 }
 
@@ -1374,7 +1420,7 @@ function rendreDossier() {
     <div class="pile" style="margin-top:20px">
       <section class="carte" aria-labelledby="t-sinistre">
         <div class="tete-carte"><h2 id="t-sinistre">Votre sinistre</h2><span data-sauvegarde class="sauvegarde"></span></div>
-        <p style="color:var(--doux);margin-top:6px">Ces informations apparaîtront en tête de la liste envoyée à l'assurance. Elles sont facultatives.</p>
+        <p style="color:var(--doux)">Ces informations apparaîtront en tête de la liste envoyée à l'assurance. Elles sont facultatives.</p>
         <div class="grille-champs">
           ${champ("d-nom", "Nom et prénom de l'assuré(e)", "text", dossier.nom, "", 'autocomplete="name"')}
           ${champ("d-numero", "Numéro de sinistre", "text", dossier.numero, "Il figure sur les courriers de votre assureur.")}
@@ -1384,7 +1430,7 @@ function rendreDossier() {
       </section>
       <section class="carte" aria-labelledby="t-ajout">
         <h2 id="t-ajout">Ajouter vos photos et documents</h2>
-        <p style="color:var(--doux);margin-top:6px">Depuis cet ordinateur ou depuis votre téléphone : photos des objets abîmés, factures papier, tickets de caisse, relevés bancaires…</p>
+        <p style="color:var(--doux)">Depuis cet ordinateur ou depuis votre téléphone : photos des objets abîmés, factures papier, tickets de caisse, relevés bancaires…</p>
         <div class="zone-ajout" id="zone-ajout">
           <div class="actions">
             <button type="button" class="btn btn-principal tel-seulement" data-action="prendre-photo">${ico("phone")}Prendre une photo</button>
@@ -1392,7 +1438,6 @@ function rendreDossier() {
           </div>
           <p class="ordi-seulement">Ou faites glisser vos fichiers ici. Photos (JPEG, PNG) et documents PDF acceptés.</p>
           <p class="tel-seulement" style="display:block">Photos et documents PDF acceptés.</p>
-          <div class="progres-ajout" id="progres-ajout" hidden></div>
         </div>
         ${SUR_ORDI ? `<p style="color:var(--pale);font-size:15px;margin-top:12px">Pour photographier vos objets avec votre téléphone : <button type="button" class="btn-lien" data-action="telephone" style="min-height:0">ouvrez l'outil sur votre téléphone</button>, puis « Prendre une photo ».</p>` : ""}
       </section>
@@ -1401,11 +1446,11 @@ function rendreDossier() {
         <div id="envoi-expert">${envoiExpert()}</div>
         ${els.length ? `<ol class="elements">${els.map((el, n) => {
           const f = parChemin.get(el.chemin), detecte = f.montant, type = typeDe(f, el);
-          return `<li class="element">
+          return `<li class="element${neuf("c:" + el.chemin)}">
+            <div class="element-tete"><span>${f.ajoute ? `<b>${esc(TYPES[type])}</b> · ajouté le ${esc(jourDe(f.date))}`
+                : `<b>${esc(nomDe(f))}</b> · acheté le ${esc(jourDe(f.date))}`}</span>${etiquetteNeuf("c:" + el.chemin)}</div>
             ${vignette(f)}
             <div class="element-champs">
-              <div class="meta">${f.ajoute ? `<b style="color:var(--texte)">${esc(TYPES[type])}</b> · ajouté le ${esc(jourDe(f.date))}`
-                : `<b style="color:var(--texte)">${esc(nomDe(f))}</b> · acheté le ${esc(jourDe(f.date))}`}</div>
               <div class="champ"><label for="o-${n}">Quel objet ?</label><input id="o-${n}" type="text" value="${esc(el.objet)}" data-objet="${esc(el.chemin)}" placeholder="Par exemple : lave-linge, canapé…"></div>
               <div class="champ"><label for="m-${n}">${f.ajoute ? "Montant ou valeur" : "Montant"}</label><input id="m-${n}" type="text" inputmode="decimal" value="${esc(ecrireMontant(montantDe(el.chemin)))}" data-montant="${esc(el.chemin)}" placeholder="0,00">
                 <div class="aide">${f.ajoute ? "Facultatif : prix payé ou valeur estimée" : el.montant != null ? "Montant corrigé par vous" : detecte != null ? "Lu sur la facture : à vérifier" : "Non trouvé : à remplir"}</div></div>
@@ -1428,7 +1473,7 @@ function rendreDossier() {
       </section>
       ${els.length ? `<section class="carte actions-dossier" aria-labelledby="t-envoi">
         <h2 id="t-envoi">Envoyer par e-mail à votre assurance</h2>
-        <p style="color:var(--doux);margin-top:6px">L'assurance reçoit un seul fichier PDF : la liste des objets avec leurs montants, puis toutes les factures, photos et documents.</p>
+        <p style="color:var(--doux)">L'assurance reçoit un seul fichier PDF : la liste des objets avec leurs montants, puis toutes les factures, photos et documents.</p>
         <div class="actions" style="margin-top:18px">
           <button type="button" class="btn btn-principal" data-action="envoyer">${ico("send")}Envoyer à mon assurance</button>
           ${SERVEUR ? `<button type="button" class="btn" data-action="telecharger-pdf">${ico("download")}Télécharger le dossier (PDF)</button>` : ""}
@@ -1495,10 +1540,8 @@ async function porteMarque(fichier) {
 }
 async function envoyerFichier(fichier, route = "/api/ajouter") {
   let nom = fichier.name || "photo.jpg", corps = fichier;
-  const estPdf = fichier.type === "application/pdf" || /\.pdf$/i.test(nom);
-  if (!estPdf) {
-    if (!(fichier.type || "").startsWith("image/") && !/\.(jpe?g|png|heic|heif|webp|gif|bmp)$/i.test(nom))
-      throw new Error(`« ${nom} » n'est ni une photo ni un document PDF.`);
+  const pdf = estPdf(fichier);
+  if (!pdf) {
     if (!await porteMarque(fichier)) {
       corps = await reduirePhoto(fichier);
       nom = nom.replace(/\.[^.]+$/, "") + ".jpg";
@@ -1506,45 +1549,105 @@ async function envoyerFichier(fichier, route = "/api/ajouter") {
   }
   if (corps.size > 25 * 1048576) throw new Error(`« ${nom} » est trop lourd (25 Mo maximum).`);
   const r = await fetch(route, { method: "POST", body: corps,
-    headers: { "X-Jeton": JETON, "X-Nom-Fichier": encodeURIComponent(nom), "Content-Type": estPdf ? "application/pdf" : corps.type || "image/jpeg" } });
+    headers: { "X-Jeton": JETON, "X-Nom-Fichier": encodeURIComponent(nom), "Content-Type": pdf ? "application/pdf" : corps.type || "image/jpeg" } });
   let j = {}; try { j = await r.json(); } catch {}
   if (!r.ok) throw new Error(j.erreur ? `« ${nom} » : ${j.erreur}` : `« ${nom} » n'a pas pu être ajouté.`);
   return j;
 }
-let ajoutEnCours = false;
-async function ajouterFichiers(liste, bien = null) {
-  const fichiers = [...(liste || [])];
-  if (!fichiers.length) return;
+/* Ajouter un fichier : une fenêtre le montre et demande ce que c'est. Rien ne part avant la validation.
+   bien : pour un bien de l'inventaire ; piece : demandé par l'expert, envoyé directement */
+let ajout = null;
+const estPdf = f => f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
+const estPhoto = f => (f.type || "").startsWith("image/") || /\.(jpe?g|png|heic|heif|webp|gif|bmp)$/i.test(f.name || "");
+function ouvrirAjout(liste, { bien = null, piece = null } = {}) {
+  const tous = [...(liste || [])], bons = tous.filter(f => estPdf(f) || estPhoto(f));
+  if (!tous.length) return;
   if (!SERVEUR) { $("#dlg-icone").showModal(); return; }
-  if (ajoutEnCours) { toast("Patientez : un ajout est déjà en cours.", true); return; }
-  ajoutEnCours = true;
-  if (bien) toast("Ajout en cours…");
-  else if (etat.vue !== "dossier") location.hash = "dossier";
-  await sauverMaintenant();
-  const progres = () => $("#progres-ajout");
-  let ajoutes = 0;
-  const erreurs = [];
-  for (const [i, f] of fichiers.entries()) {
-    const zone = progres();
-    if (zone) { zone.hidden = false; zone.innerHTML = `<p style="margin:0;color:var(--texte)">Ajout ${i + 1} sur ${fichiers.length} : ${esc(f.name || "photo")}…</p><div class="progression"><div style="width:${Math.round((i + 0.5) / fichiers.length * 100)}%"></div></div>`; }
-    try {
-      const r = await envoyerFichier(f); if (r.dossier) dossier = r.dossier; ajoutes++;
-      const el = bien && elementDe(r.chemin);
-      if (el) { el.biens = [bien]; el.objet = nomBien(biensParId.get(bien)); etat.gardes.add(bien); await sauverMaintenant(); }
+  if (ajout) { ajout.fichiers.push(...bons); if (!ajout.envoi) compterAjout(); return; }  // déposés pendant que la fenêtre est ouverte
+  tous.filter(f => !bons.includes(f)).forEach(f => toast(`« ${f.name} » n'est ni une photo ni un document PDF.`, true));
+  if (!bons.length) return;
+  ajout = { fichiers: bons, i: 0, bien, piece: piece && expert.etat?.pieces.find(p => p.code === piece), faits: [], envoi: false, url: "" };
+  rendreAjout(); $("#dlg-ajout").showModal(); $("#a-objet")?.focus();
+}
+function compterAjout() { const n = ajout.fichiers.length, z = $("#ajout-compte"); z.hidden = n < 2; z.textContent = `Fichier ${ajout.i + 1} sur ${n}`; }
+function rendreAjout() {
+  const f = ajout.fichiers[ajout.i], { piece } = ajout, b = ajout.bien && biensParId.get(ajout.bien), pdf = estPdf(f);
+  URL.revokeObjectURL(ajout.url); ajout.url = URL.createObjectURL(pdf && !f.type ? new Blob([f], { type: "application/pdf" }) : f);
+  const sansApercu = `<div class="sans-apercu">${ico(pdf ? "doc" : "phone", 44)}</div>`;
+  $("#ajout-titre").textContent = piece ? piece.nom : "Ajouter à mon dossier"; compterAjout();
+  $("#ajout-corps").innerHTML = `<div class="ajout-apercu"><div>${!pdf ? `<img src="${ajout.url}" alt="Aperçu de votre photo">` : ecranTel.matches ? sansApercu : `<iframe src="${ajout.url}#toolbar=0&navpanes=0&view=FitH" title="Aperçu de votre document"></iframe>`}</div>
+      <p>${esc(f.name || "Photo")}</p></div>
+    <div class="ajout-champs">${piece ? `<p><b>Est-ce le bon document ?</b></p><p>Il sera envoyé à votre expert dès que vous validez.${piece.nb ? " Il s'ajoute à ce que vous avez déjà envoyé." : ""}</p>${piece.motif ? `<div class="info attention">${ico("alert")}<span>Votre expert a demandé de le refaire : ${esc(piece.motif)}</span></div>` : ""}`
+      : `${b ? `<div class="info">${ico("liste")}<span>Pour votre inventaire : ${esc(bienEtPiece(b))}</span></div>` : ""}
+      <div class="champ"><label for="a-objet">Quel objet ? <span class="requis">(obligatoire)</span></label><input id="a-objet" type="text" required maxlength="200" autocomplete="off" value="${b ? esc(nomBien(b)) : ""}" placeholder="Par exemple : lave-linge, canapé…"></div>
+      <div class="champ"><label for="a-type">Type de document</label><select id="a-type">${["photo", "papier", "ticket", "releve", "autre"].map(t => `<option value="${t}"${t === (pdf ? "papier" : "photo") ? " selected" : ""}>${TYPES[t]}</option>`).join("")}</select></div>
+      <div class="champ"><label for="a-montant">Montant ou valeur, en euros</label><input id="a-montant" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><div class="aide">Facultatif : prix payé ou valeur estimée</div></div>
+      <div class="champ"><label for="a-date">Date d'achat</label><input id="a-date" type="date"><div class="aide">Facultatif</div></div>`}
+      <div class="alerte" id="a-erreur" role="alert" hidden></div></div>`;
+  $("#ajout-corps").scrollTop = 0;
+  const img = $("#ajout-corps img"); if (img) img.onerror = () => { img.parentElement.innerHTML = sansApercu; };  // les photos HEIC ne s'affichent pas partout
+  $("#ajout-passer").textContent = ajout.fichiers.length > 1 ? "Ne pas ajouter celui-ci" : "Annuler";
+  $("#ajout-valider").innerHTML = piece ? `${ico("send")}Envoyer à mon expert` : `${ico("check")}Ajouter à mon dossier`;
+}
+async function validerAjout() {
+  const a = ajout; if (!a || a.envoi) return;
+  const erreur = (m, champ) => { const z = $("#a-erreur"); z.textContent = m; z.hidden = !m; if (champ) { champ.setAttribute("aria-invalid", "true"); champ.focus(); } else if (m) z.scrollIntoView({ block: "nearest" }); };
+  $$("#ajout-corps [aria-invalid]").forEach(x => x.removeAttribute("aria-invalid")); erreur("");
+  const infos = a.piece ? null : { objet: $("#a-objet").value.trim(), type: $("#a-type").value, montant: lireMontant($("#a-montant").value), date_achat: $("#a-date").value };
+  if (infos && !infos.objet) return erreur("Indiquez de quel objet il s'agit.", $("#a-objet"));
+  if (infos && Number.isNaN(infos.montant)) return erreur("Le montant n'est pas lisible. Écrivez par exemple 249,90.", $("#a-montant"));
+  const bouton = $("#ajout-valider"), geler = oui => { a.envoi = oui; $$("#dlg-ajout button, #dlg-ajout input, #dlg-ajout select").forEach(x => { x.disabled = oui; }); };
+  geler(true); bouton.textContent = a.piece ? "Envoi en cours…" : "Ajout en cours…";
+  try {
+    if (a.piece) { expert = await envoyerFichier(a.fichiers[a.i], `/api/expert/piece?code=${encodeURIComponent(a.piece.code)}`); a.faits.push(a.piece.nom); }
+    else {
+      await sauverMaintenant();
+      const r = await envoyerFichier(a.fichiers[a.i]); if (r.dossier) dossier = r.dossier;
+      const el = elementDe(r.chemin);
+      if (el) { Object.assign(el, infos, a.bien ? { biens: [a.bien] } : {}); await sauverMaintenant(); }
+      a.donnees = api("/api/donnees").catch(() => null);  // la liste est prête quand la fenêtre se ferme
+      if (a.i + 1 >= a.fichiers.length) await a.donnees;
+      a.faits.push(infos.objet); etat.nouveaux.add("c:" + r.chemin);
     }
-    catch (e) { erreurs.push(e.message); }
+  } catch (e) {
+    geler(false); bouton.innerHTML = a.piece ? `${ico("send")}Réessayer` : `${ico("check")}Réessayer`;
+    if ($("#dlg-ajout").open) erreur(e.message); else { toast(e.message, true); terminerAjout(); }
+    return;
   }
-  ajoutEnCours = false;
-  try { data = await api("/api/donnees"); indexer(); } catch {}
-  if (etat.vue === "dossier") rendreDossier(); else rendreVue();
-  rendreNav();
-  if (ajoutes && bien) toast(`${pluriel(ajoutes, "document ajouté", "documents ajoutés")} pour « ${nomBien(biensParId.get(bien))} »`);
-  else if (ajoutes) {
-    toast(`${pluriel(ajoutes, "document ajouté", "documents ajoutés")} à votre dossier. Indiquez de quel objet il s'agit.`);
-    const champs = $$("#vue-dossier [data-objet]");
-    champs[champs.length - ajoutes]?.scrollIntoView({ block: "center", behavior: "smooth" });
+  geler(false); ajoutSuivant();
+}
+function ajoutSuivant() {
+  const d = $("#dlg-ajout");
+  if (d.open && ++ajout.i < ajout.fichiers.length) { rendreAjout(); $("#a-objet")?.focus(); }
+  else if (d.open) d.close(); else terminerAjout();
+}
+/* la fenêtre est fermée : montrer ce qui vient d'arriver, là où c'est arrivé */
+async function terminerAjout() {
+  const a = ajout; if (!a || a.envoi) return;
+  ajout = null; URL.revokeObjectURL(a.url); $("#ajout-corps").innerHTML = "";
+  if (!a.faits.length) return;
+  const noms = [...new Set(a.faits)].map(n => `« ${n} »`).join(", "), n = a.faits.length;
+  document.activeElement?.blur();
+  if (a.piece) {
+    etat.nouveaux.add("p:" + a.piece.code); montrerExpert(); montrerNouveaux(true);
+    return annoncerAjout(n > 1 ? `${n} fichiers envoyés à votre expert` : "Envoyé à votre expert", `${noms} : votre expert va vérifier.`);
   }
-  erreurs.forEach(m => toast(m, true));
+  const recues = await a.donnees; if (recues) { data = recues; indexer(); }
+  if (a.bien) { etat.gardes.add(a.bien); etat.nouveaux.add("b:" + a.bien); }
+  if (etat.vue === "dossier" || (a.bien && etat.vue === "inventaire")) { rendreVue(); rendreNav(); }
+  else await new Promise(ok => { addEventListener("hashchange", ok, { once: true }); location.hash = "dossier"; });
+  montrerNouveaux(true);
+  annoncerAjout(n > 1 ? `${n} pièces ajoutées à votre dossier` : "Pièce ajoutée à votre dossier", a.bien && n === 1 ? `Pour ${noms}, dans votre inventaire.` : `${noms} : c'est dans la liste.`);
+}
+/* ce qui vient d'être ajouté reste encadré quelques secondes */
+let minuterieNouveaux = null;
+const neuf = cle => etat.nouveaux.has(cle) ? " nouveau" : "";
+const etiquetteNeuf = cle => etat.nouveaux.has(cle) ? `<span class="etiquette-neuf">${ico("check", 16)}${cle[0] === "p" ? "Envoyé à l'instant" : "Ajouté à l'instant"}</span>` : "";
+function montrerNouveaux(defiler) {
+  const l = $$(".vue:not([hidden]) .nouveau"); if (!l.length) return;
+  if (defiler) l[0].scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+  clearTimeout(minuterieNouveaux);
+  minuterieNouveaux = setTimeout(() => { etat.nouveaux.clear(); $$(".nouveau").forEach(x => x.classList.remove("nouveau")); $$(".etiquette-neuf").forEach(x => x.remove()); }, 9000);
 }
 async function supprimerDocument(c) {
   const f = parChemin.get(c); if (!f) return;
@@ -1586,7 +1689,7 @@ async function api(route, corps) {
 }
 let dernierRafraichissement = Date.now();
 async function rafraichir() {
-  if (!SERVEUR) return;
+  if (!SERVEUR || ajout) return;
   dernierRafraichissement = Date.now();
   try { [data] = await Promise.all([api("/api/donnees"), chargerDossier()]); indexer(); if (etat.vue !== "dossier" || !document.activeElement?.closest("#vue-dossier")) rendreVue(); rendreNav(); if (etat.fiche) rendreFiche(); } catch {}
 }
@@ -1764,6 +1867,14 @@ function toast(msg, erreur = false) {
   $("#toasts").appendChild(t);
   setTimeout(() => { t.style.transition = "opacity .3s"; t.style.opacity = "0"; setTimeout(() => t.remove(), 300); }, erreur ? 7000 : 3500);
 }
+/* un ajout réussi se voit : grand message vert, et le nombre du menu qui bouge */
+function annoncerAjout(titre, texte, lien) {
+  $$("#toasts .ajoute").forEach(x => x.remove());
+  const t = document.createElement("div"); t.className = "toast ajoute"; t.setAttribute("role", "status");
+  t.innerHTML = `${ico("check", 36)}<div><b>${esc(titre)}</b>${esc(texte)}</div>${lien && etat.vue !== "dossier" ? `<a href="#dossier/nouveau">Voir</a>` : ""}`;
+  $("#toasts").appendChild(t); setTimeout(() => t.remove(), 7000);
+  $$('[data-nb="dossier"]').forEach(x => { x.classList.remove("pouls"); void x.offsetWidth; x.classList.add("pouls"); });
+}
 
 /* ===================== événements ===================== */
 document.addEventListener("click", async ev => {
@@ -1829,6 +1940,7 @@ document.addEventListener("click", async ev => {
       document.body.innerHTML = `<main style="max-width:560px;margin:15vh auto;padding:24px;text-align:center"><h1>L'outil est fermé</h1><p class="intro" style="margin:12px auto">Vous pouvez fermer cet onglet. Pour revenir, double-cliquez sur l'icône « Mes factures » du Bureau.</p></main>`;
       break;
     case "commencer": stock.ecrire("bienvenue", true); el.closest("dialog").close(); break;
+    case "passer-ajout": ajoutSuivant(); break;
     case "fermer-dlg": el.closest("dialog")?.close(); break;
   }
 });
@@ -1853,7 +1965,10 @@ document.addEventListener("input", ev => {
   if (t.dataset.type !== undefined) { el.type = t.value; sauverDossier(); }
   else { el.date_achat = t.value; sauverDossier(); }
 });
-["#choisir-fichiers", "#prendre-photo"].forEach(s => $(s).addEventListener("change", e => { const l = [...e.target.files], bien = etat.bienCible; const piece = etat.pieceCible; e.target.value = ""; etat.bienCible = etat.pieceCible = null; piece ? pieceExpert(l, piece) : ajouterFichiers(l, bien); }));
+["#choisir-fichiers", "#prendre-photo"].forEach(s => $(s).addEventListener("change", e => { const l = [...e.target.files], bien = etat.bienCible; const piece = etat.pieceCible; e.target.value = ""; etat.bienCible = etat.pieceCible = null; ouvrirAjout(l, { bien, piece }); }));
+$("#form-ajout").addEventListener("submit", e => { e.preventDefault(); validerAjout(); });
+$("#dlg-ajout").addEventListener("cancel", e => { if (ajout?.envoi) e.preventDefault(); });
+$("#dlg-ajout").addEventListener("close", terminerAjout);
 $("#choisir-inventaire").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; importerInventaire(f); });
 // glisser-déposer des fichiers depuis l'ordinateur (n'importe où dans la page)
 let profondeurGlisser = 0;
@@ -1865,7 +1980,7 @@ document.addEventListener("drop", e => {
   if (!contientFichiers(e)) return;
   e.preventDefault(); profondeurGlisser = 0; $("#zone-ajout")?.classList.remove("survol");
   if (etat.vue === "inventaire" && !(data.inventaire && !data.inventaire.erreur)) importerInventaire(e.dataTransfer.files[0]);
-  else ajouterFichiers(e.dataTransfer.files);
+  else ouvrirAjout(e.dataTransfer.files);
 });
 document.addEventListener("keydown", ev => {
   if (ev.key === "Escape" && etat.fiche && !document.querySelector("dialog[open]")) { fermerFiche(); return; }

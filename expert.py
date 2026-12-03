@@ -252,8 +252,92 @@ def lire_fiche(pdf: bytes) -> dict | None:
         return None
 
 
-def separer_envoi(pdf: bytes) -> tuple[bytes, bytes] | None:
-    """(factures, photos) : l'envoi de « Mes factures » est un seul PDF, alors que l'expert attend deux pièces.
+def _lots(lecteur) -> list[list[int]]:
+    """Pages regroupées par document d'origine : dans un PDF assemblé, seules les pages d'un même document partagent
+    des éléments (polices, images…). Un document peut être coupé en plusieurs lots, jamais deux documents réunis."""
+    from pypdf.generic import IndirectObject
+
+    def elements(page) -> set[int]:
+        vus, pile = set(), [page.raw_get(k) for k in ("/Resources", "/Contents") if k in page]
+        while pile:
+            o = pile.pop()
+            if isinstance(o, IndirectObject):
+                if o.idnum in vus:
+                    continue
+                vus.add(o.idnum)
+                o = o.get_object()
+            if isinstance(o, dict):
+                pile += [o.raw_get(k) for k in o if k not in ("/Parent", "/P")]
+            elif isinstance(o, list):
+                pile += list(o)
+        return vus
+
+    lots: list[tuple[list[int], set[int]]] = []
+    for n, page in enumerate(lecteur.pages):
+        pages, vus = [n], elements(page)
+        while any(vus & v for _, v in lots):  # une page intercalée peut ne rien partager : le lot reste d'un seul tenant
+            p, v = lots.pop()
+            pages, vus = p + pages, vus | v
+        lots.append((pages, vus))
+    return [p for p, _ in lots]
+
+
+def pages_par_ligne(pdf: bytes, connues: list[dict] = ()) -> dict[str, list[int]]:
+    """Pages de chaque justificatif dans un envoi de « Mes factures », par identifiant. Dans le doute, la ligne est omise.
+    connues : justificatifs du dossier, pour un PDF déjà séparé, qui n'a plus de fiche de suivi."""
+    try:
+        lecteur = PdfReader(BytesIO(pdf), strict=False)
+        nb = len(lecteur.pages)
+        if FICHIER_SUIVI in lecteur.attachments:
+            lignes = json.loads(lecteur.attachments[FICHIER_SUIVI][0].decode("utf-8"))["justificatifs"]
+            if all("pages" in l for l in lignes):
+                return {l["id"]: list(range(*l["pages"])) for l in lignes
+                        if l["pages"] and 0 <= l["pages"][0] < l["pages"][1] <= nb}
+            idents = [l["id"] for l in lignes]
+        else:
+            idents = None
+        premiere, garde = lecteur.pages[0].extract_text() or "", []
+        lots = _lots(lecteur)
+        if premiere.startswith("Justificatifs d'achat"):
+            garde = lots.pop(0)
+        if idents is None:
+            plat = lambda v: re.sub(r"\s+", " ", v)  # noqa: E731
+            if garde:  # lignes du tableau de la page de garde ; les photos sont dans l'autre PDF
+                textes, n = [], 1
+                for ligne in "\n".join(lecteur.pages[p].extract_text() or "" for p in garde).splitlines():
+                    if ligne.startswith(f"{n} "):
+                        textes.append(plat(ligne))
+                        n += 1
+                if len(textes) != len(lots):
+                    textes = [t for t in textes if " Photo de " not in t]
+            elif re.match(r"\s*N° \d+ — Photo", premiere):
+                lots = [[n] for n in range(nb)]  # une photo par page, avec sa légende
+                textes = [plat(p.extract_text() or "") for p in lecteur.pages]
+            else:
+                return {}
+
+            def qui(texte: str) -> str:
+                trouves = {j["id"] for j in connues if plat(j["objet"] or "—")[:18] in texte and j["nature"][:12] in texte
+                           and (not garde or j["montant"] is None or f"{j['montant']:,.2f}".replace(",", " ").replace(".", ",") in texte)}
+                return trouves.pop() if len(trouves) == 1 else ""
+            idents = [qui(t) for t in textes]
+        return {i: l for i, l in zip(idents, lots) if i} if len(idents) == len(lots) else {}
+    except Exception:  # PDF abîmé, ou modifié depuis
+        return {}
+
+
+def extraire_pages(fichier: Path, pages: list[int]) -> bytes | None:
+    try:
+        sortie, tampon = PdfWriter(), BytesIO()
+        sortie.append(PdfReader(str(fichier), strict=False), pages=list(pages))
+        sortie.write(tampon)
+        return tampon.getvalue()
+    except Exception:
+        return None
+
+
+def separer_envoi(pdf: bytes) -> tuple[bytes, bytes, list[int], list[int]] | None:
+    """(factures, photos, pages des factures, pages des photos) : l'envoi de « Mes factures » est un seul PDF, alors que l'expert attend deux pièces.
     None s'il n'y a pas les deux, ou si les pages des photos ne sont pas retrouvées."""
     try:
         lecteur = PdfReader(BytesIO(pdf), strict=False)
@@ -273,12 +357,13 @@ def separer_envoi(pdf: bytes) -> tuple[bytes, bytes] | None:
         if not photos or all(str(l["nature"]).startswith("Photo") for l in lignes):
             return None
         sorties = []
-        for choix in ([n for n in range(nb) if n not in photos], sorted(photos)):  # la page de garde reste avec les factures
+        parts = [n for n in range(nb) if n not in photos], sorted(photos)  # la page de garde reste avec les factures
+        for choix in parts:
             sortie, tampon = PdfWriter(), BytesIO()
             sortie.append(lecteur, pages=choix)
             sortie.write(tampon)
             sorties.append(tampon.getvalue())
-        return sorties[0], sorties[1]
+        return (*sorties, *parts)
     except Exception:
         return None
 
@@ -817,6 +902,7 @@ class EspaceExpert:
         photos = [j for j in nouveaux if j["nature"].startswith("Photo")]
         piece_photos = any(p["code"] == "photos" for p in d["pieces"])
         deux = separer_envoi(donnees) if piece_photos else None
+        pages = pages_par_ligne(donnees)
         recus, ranges = [], []
         if len(nouveaux) > len(photos) or photos and not piece_photos:
             recus.append(("justificatifs", *((deux[0], "Factures.pdf") if deux else (donnees, nom))))
@@ -828,11 +914,48 @@ class EspaceExpert:
                     p["fichiers"] = [f for f in p["fichiers"] if (f.get("origine") or {}).get("niveau") != "lignes"]
             ranges.append(self._ranger(chemin, octets, titre))
             self._recevoir(d, code, ranges[-1])
+            choix = deux[2 if octets is deux[0] else 3] if deux else None  # place des pages dans le PDF séparé
+            self._situer(d, {i: l if choix is None else [choix.index(n) for n in l] for i, l in pages.items()
+                             if choix is None or set(l) <= set(choix)}, ranges[-1])
+        manquent = {j["id"] for j in d["justificatifs"] if not j.get("pages")} & set(pages)
+        if manquent:  # justificatif déjà connu, mais dont les pages n'avaient pas été retrouvées
+            self._situer(d, {i: pages[i] for i in manquent}, self._ranger(chemin, donnees, nom))
         quoi = (f"{len(nouveaux)} nouveau{'x' if len(nouveaux) > 1 else ''} justificatif{'s' if len(nouveaux) > 1 else ''}"
                 if nouveaux else "liste mise à jour" if details else "rien de nouveau")
         self._noter(d, "reception", f"Envoi de l'assuré : {quoi}", details, ranges)
         self._ecrire(chemin, d)
         return {"id": ident, "nom": d["nom"], "nouveaux": len(nouveaux)}
+
+    @staticmethod
+    def _situer(d: dict, pages: dict[str, list[int]], fichier: str) -> bool:
+        """Retient où se trouve chaque justificatif, pour n'en montrer que les pages."""
+        lignes = [j for j in d["justificatifs"] if pages.get(j["id"])]
+        for j in lignes:
+            j.update(fichier=fichier, pages=pages[j["id"]])
+        return bool(lignes)
+
+    def pdf_justificatif(self, ident: str, ligne: str) -> bytes | None:
+        with contextlib.suppress(Refus):
+            _, d = self._trouver(ident)
+            j = next((j for j in d["justificatifs"] if j["id"] == ligne and j.get("pages")), None)
+            f = self.fichier(ident, j["fichier"]) if j else None
+            return extraire_pages(f, j["pages"]) if f else None
+        return None
+
+    def situer_anciens(self) -> None:
+        """Envois reçus avant l'affichage ligne par ligne : les pages sont retrouvées une fois, en arrière-plan."""
+        for _, d in self._tous():
+            with self._verrou, contextlib.suppress(Refus, OSError):
+                chemin, d = self._trouver(d["id"])
+                change = False
+                for f in sorted((chemin / "pieces").glob("*.pdf"), key=lambda f: f.stat().st_mtime, reverse=True):
+                    manquent = [j for j in d["justificatifs"] if not j.get("pages")]
+                    if not manquent:
+                        break
+                    trouvees = pages_par_ligne(f.read_bytes(), d["justificatifs"])
+                    change |= self._situer(d, {j["id"]: trouvees.get(j["id"]) for j in manquent}, f.name)
+                if change:
+                    self._ecrire(chemin, d)
 
     def fichier(self, ident: str, nom: str) -> Path | None:
         try:
@@ -875,6 +998,7 @@ class EspaceExpert:
     def examiner_anciennes(self) -> None:
         """Pièces reçues avant l'ajout de l'indication sur l'origine : elles sont examinées une fois, en arrière-plan."""
         self.separer_anciens()
+        self.situer_anciens()
         for chemin, d in self._tous():
             trouves = {}
             for f in {f["nom"] for p in d["pieces"] if p["code"] != "inventaire" for f in p["fichiers"] if "origine" not in f}:
@@ -1003,6 +1127,10 @@ class _GestionnaireExpert(_Gestionnaire):
             if f is None:
                 return self.send_error(404)
             return self._envoyer_octets(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "application/octet-stream")
+        if url.path == "/justificatif":
+            q = parse_qs(url.query)
+            pdf = self.tdb.pdf_justificatif(q.get("id", [""])[0], q.get("ligne", [""])[0])
+            return self.send_error(404) if pdf is None else self._envoyer_octets(200, pdf, "application/pdf")
         if url.path == "/rapport":
             pdf = self.tdb.pdf_rapport(parse_qs(url.query).get("id", [""])[0])
             return self.send_error(404) if pdf is None else self._envoyer_octets(200, pdf, "application/pdf")

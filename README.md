@@ -63,7 +63,7 @@ Ouvrir les outils avec les icônes **Mes factures** et **Espace expert**. Ils s'
 4. Il lance la recherche dans ses e-mails. L'outil garde les factures et écarte les devis, contrats, billets, etc.
 5. Il confirme les factures proposées pour chaque bien et ajoute ses photos.
 6. Il envoie ses justificatifs et les autres pièces à l'expert, qui reçoit les factures et les photos dans deux PDF séparés.
-7. **L'expert** valide chaque pièce ou demande à la refaire, avec la raison. Le sinistré voit la réponse. L'historique du dossier garde l'heure, l'auteur et le détail de chaque changement (ancienne et nouvelle valeur, raison d'un refus, fichier reçu).
+7. **L'expert** ouvre chaque pièce avec l'œil, sans quitter le dossier, puis la valide ou demande à la refaire, avec la raison. Dans le tableau des justificatifs, l'œil de chaque ligne montre seulement les pages de cet achat. Le sinistré voit la réponse. L'historique du dossier garde l'heure, l'auteur et le détail de chaque changement (ancienne et nouvelle valeur, raison d'un refus, fichier reçu).
 
 Sans expert, le sinistré peut aussi envoyer son dossier par e-mail ou le télécharger en un seul PDF.
 
