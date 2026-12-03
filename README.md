@@ -42,7 +42,9 @@ Chaque outil s'ouvre dans le navigateur. Utiliser un terminal par outil.
 
 ## Se connecter à « Mes factures »
 
-1. À la première ouverture, le sinistré indique son adresse Gmail. Elle est retenue sur l'ordinateur.
+1. À la première ouverture, le sinistré indique son adresse Gmail. **Son expert doit déjà avoir créé son dossier avec cette adresse** : sinon, l'entrée est refusée et la page explique quoi faire. L'adresse est ensuite retenue sur l'ordinateur.
+   - Si l'expert utilise un autre ordinateur, la première connexion se fait sur le même Wi-Fi que lui : « Mon expert utilise un autre ordinateur », puis l'expert accepte la demande.
+   - Une fois relié, le sinistré garde son accès même si l'espace expert est fermé.
 2. À la première recherche, l'outil demande le **code d'accès Google** (16 lettres). Le bouton « Obtenir mon code sur Google » ouvre la bonne page avec le bon compte. La validation en deux étapes doit être activée : sinon, Google affiche un robot cassé. La page Aide contient un guide en images.
 
 Le code n'est jamais enregistré : il faut le redonner après chaque fermeture. « Changer de compte », dans le menu, permet à une autre personne de se connecter. Chaque compte a son propre dossier de factures.
@@ -55,7 +57,7 @@ Ouvrir les outils avec les icônes **Mes factures** et **Espace expert**. Ils s'
 
 1. **L'expert** dépose l'inventaire des biens (modèle MAIF rempli, en PDF). Le nom et la liste des biens sont lus dans le document.
 2. Il indique l'adresse e-mail du sinistré, puis crée le dossier. Il n'y a aucun lien à envoyer.
-3. **Le sinistré** se connecte à « Mes factures » avec cette même adresse. Les pièces demandées et son inventaire s'affichent.
+3. **Le sinistré** se connecte à « Mes factures » avec cette même adresse. Les pièces demandées et son inventaire s'affichent. Sans dossier à cette adresse, il ne peut pas entrer.
 4. Il lance la recherche dans ses e-mails. L'outil garde les factures et écarte les devis, contrats, billets, etc.
 5. Il confirme les factures proposées pour chaque bien et ajoute ses photos.
 6. Il envoie ses justificatifs et les autres pièces à l'expert, qui reçoit les factures et les photos dans deux PDF séparés.

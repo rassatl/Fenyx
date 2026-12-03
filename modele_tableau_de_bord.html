@@ -109,6 +109,9 @@ main{max-width:1000px;margin:0 auto;padding:44px 40px 80px}
 .encart{display:flex;gap:18px;align-items:center;margin-top:28px;background:var(--surface);border:1px dashed var(--bord-fort);border-radius:var(--rayon);padding:20px 24px}
 .encart .texte{flex:1}
 .encart p{color:var(--doux)}
+.encart.attention{border:2px solid var(--or);align-items:flex-start}
+.encart.attention p{margin-top:6px}
+.encart.attention .actions{margin-top:14px}
 
 /* ---------- factures ---------- */
 .recherche{margin-top:28px}
@@ -1242,7 +1245,7 @@ function naviguer(sens) {
 }
 
 /* ===================== dossier de l'expert ===================== */
-let expert = { relie: false };
+let expert = { relie: null };  // null : pas encore demandé, false : aucun dossier trouvé
 const ETATS_PIECE = { manquante: "À envoyer", refusee: "À renvoyer", recue: "Envoyée, votre expert la vérifie", validee: "Validée par votre expert" };
 const AUPRES = { Banque: "à demander à votre banque", Notaire: "à demander à votre notaire", Artisan: "à demander à un artisan", Mairie: "à demander à votre mairie", Pompiers: "à demander aux pompiers", "Police ou gendarmerie": "à demander à la police ou à la gendarmerie" };
 const piecesAttendues = () => expert.relie && !expert.etat.clos ? expert.etat.pieces.filter(p => p.obligatoire && ["manquante", "refusee"].includes(p.statut)) : [];
@@ -1253,7 +1256,7 @@ async function chargerExpert() {
 }
 let minuterieAccord;
 async function recevoirExpert(neuf) {
-  const cle = e => JSON.stringify([e.relie, e.etat, e.erreur, e.attente, e.autre_inventaire]), avant = cle(expert);
+  const cle = e => JSON.stringify([e.relie, e.absent, e.etat, e.erreur, e.attente, e.autre_inventaire]), avant = cle(expert);
   const accepte = expert.attente && neuf.relie && !expert.relie;
   expert = neuf;
   if (cle(expert) !== avant) montrerExpert();
@@ -1270,16 +1273,29 @@ function montrerExpert() {
 const dossierClos = () => `Votre expert a clôturé le dossier au nom de <b>${esc(expert.etat.nom)}</b> : il n'accepte plus de documents. Demandez-lui de le rouvrir, ou d'ouvrir un dossier avec votre adresse <b>${esc(data.adresse)}</b>.`;
 /* à côté des objets : le bouton d'envoi, ou la raison pour laquelle il n'y est pas */
 function envoiExpert() {
-  if (!SERVEUR || !elementsValides().length) return "";
+  if (!SERVEUR || expert.relie === null || !elementsValides().length) return "";
   const info = t => `<div class="info attention" style="margin-top:16px">${ico("alert")}<span>${t}</span></div>`;
-  if (!expert.relie) return info(`Vous ne pouvez pas encore les envoyer à votre expert : aucun dossier n'est ouvert avec votre adresse <b>${esc(data.adresse)}</b>. Demandez-lui d'indiquer cette adresse dans votre dossier.`);
+  if (!expert.relie) return info(`Vous ne pouvez pas encore les envoyer à votre expert : aucun dossier n'a été trouvé avec votre adresse <b>${esc(data.adresse)}</b>. Demandez-lui de créer votre dossier avec cette adresse.`);
   if (expert.etat.clos) return info(dossierClos());
   const p = expert.etat.pieces.find(x => x.code === "justificatifs");
   if (p?.statut === "validee") return `<p style="color:var(--succes);font-weight:600;margin-top:12px">Votre expert a validé vos justificatifs.</p>`;
   const deja = elementsValides().every(e => e.envoye_le);
   return `<div class="actions" style="margin-top:16px"><button type="button" class="btn${deja ? "" : " btn-principal"}" data-action="dossier-expert">${ico("send")}${deja ? "Envoyer à nouveau à mon expert" : "Envoyer à mon expert"}</button></div>`;
 }
+/* connecté, mais aucun dossier chez l'expert : dire pourquoi et quoi faire */
+function sansDossier() {
+  const a = `<b>${esc(data.adresse)}</b>`;
+  if (expert.erreur) return { titre: "Votre dossier n'est pas encore ouvert chez votre expert", texte: esc(expert.erreur) };
+  if (expert.absent) return { titre: "Votre dossier n'est pas encore ouvert chez votre expert", texte: `Aucun dossier n'existe avec l'adresse ${a}. Demandez à votre expert de le créer, ou de vérifier l'adresse e-mail qu'il a indiquée. Il s'ouvrira ensuite ici tout seul.` };
+  return { titre: "Aucun dossier trouvé chez votre expert", texte: `Demandez à votre expert s'il a bien créé votre dossier avec l'adresse ${a}. S'il utilise un autre ordinateur que celui-ci, il faut le rechercher sur le Wi-Fi.` };
+}
 function accueilExpert() {
+  if (!SERVEUR || expert.relie === null) return "";
+  if (!expert.relie) {
+    const s = expert.attente ? { titre: "Votre expert doit accepter votre demande", texte: `Donnez-lui ce code : <b>${expert.attente}</b>. Votre dossier s'ouvrira ensuite tout seul.` } : sansDossier();
+    return `<div class="encart pour-tous attention" role="status">${ico("alert", 28)}<div class="texte"><h3>${s.titre}</h3><p>${s.texte}</p><p>En attendant, vous pouvez déjà chercher vos factures et préparer votre dossier.</p>
+      <div class="actions">${SUR_ORDI && !expert.attente ? `<a class="btn" href="#dossier">Mon expert utilise un autre ordinateur</a>` : ""}${changerCompte && !expert.attente ? `<button type="button" class="btn" data-action="changer-compte">Utiliser une autre adresse</button>` : ""}</div></div></div>`;
+  }
   if (expert.relie && expert.etat.clos) return `<div class="encart pour-tous"><div class="texte"><h3>Votre dossier est clôturé</h3><p>${dossierClos()}</p></div><a class="btn" href="#dossier">Voir mon dossier</a></div>`;
   const n = piecesAttendues().length;
   return expert.relie ? `<div class="encart pour-tous"><div class="texte"><h3>${n ? `Votre expert attend ${pluriel(n, "pièce", "pièces")}` : "Vous avez envoyé tout ce que votre expert a demandé"}</h3><p>${n ? esc(piecesAttendues().slice(0, 3).map(p => p.nom).join(", ")) + (n > 3 ? "…" : "") : "Il vous préviendra s'il a besoin d'autre chose."}</p></div><a class="btn${n ? " btn-principal" : ""}" href="#dossier">${n ? "Envoyer les pièces" : "Voir mon dossier"}</a></div>` : "";
@@ -1295,7 +1311,8 @@ function rechercheWifi(libelle) {
 function carteExpert() {
   if (!SERVEUR) return "";
   if (!expert.relie) return `<section class="carte"><h2>Le dossier de votre expert</h2>
-      <p style="color:var(--doux);margin-top:6px">Quand votre expert crée votre dossier avec l'adresse <b>${esc(data.adresse)}</b>, les pièces qu'il demande s'affichent ici${expert.attente ? "." : " toutes seules."}</p>${rechercheWifi("Mon expert utilise un autre ordinateur")}</section>`;
+      ${expert.relie === null || expert.attente || expert.erreur ? "" : `<div class="info attention" style="margin-top:14px">${ico("alert")}<span><b>${sansDossier().titre}.</b> ${sansDossier().texte}</span></div>`}
+      <p style="color:var(--doux);margin-top:14px">Dès que votre dossier est ouvert, les pièces que votre expert demande s'affichent ici.</p>${rechercheWifi("Mon expert utilise un autre ordinateur")}</section>`;
   const e = expert.etat, ordre = { refusee: 0, manquante: 1, recue: 3, validee: 4 }, rang = p => ordre[p.statut] + (p.statut === "manquante" && !p.obligatoire ? 1 : 0);
   const ligne = p => {
     const ouverte = ["manquante", "refusee"].includes(p.statut), couleur = { validee: "var(--succes)", recue: "var(--accent)", refusee: "var(--alerte)" }[p.statut] || "var(--pale)";
@@ -1803,7 +1820,7 @@ document.addEventListener("click", async ev => {
       break;
     case "desactiver-telephone": try { await api("/api/telephone", { activer: false }); } catch {} rendreTelephone({ actif: false }); toast("L'accès depuis le téléphone est arrêté."); break;
     case "changer-compte":
-      if (!confirm(`Changer de compte ?\n\nLes factures et le dossier de ${data.adresse} restent sur cet ordinateur. Vous les retrouverez en vous reconnectant avec cette adresse.`)) break;
+      if (!confirm(`Changer de compte ?\n\nLes factures et le dossier de ${data.adresse} restent sur cet ordinateur. ${expert.relie ? "Vous les retrouverez en vous reconnectant avec cette adresse." : "Attention : vous ne pourrez vous reconnecter avec cette adresse que lorsque votre expert aura créé votre dossier."}`)) break;
       try { await sauverMaintenant(); await api("/api/deconnexion", {}); location.replace("/"); } catch (e) { toast(e.message, true); }
       break;
     case "quitter":
@@ -1873,7 +1890,7 @@ setInterval(() => { if (!document.hidden) chargerExpert(); }, 20000);
   appliquerRoute();
   if (SERVEUR) {
     chargerExpert();
-    api("/api/etat").then(e => { codeConnu = !!e.mot_de_passe_connu; changerCompte = !!e.changer_compte; rendreNav(); rendreAide(); }).catch(() => {});
+    api("/api/etat").then(e => { codeConnu = !!e.mot_de_passe_connu; changerCompte = !!e.changer_compte; rendreNav(); rendreAide(); montrerExpert(); }).catch(() => {});
     api("/api/synchro").then(e => { recherche.etat = e; if (e.en_cours) { recherche.enCoursVu = true; suivreRecherche(); } }).catch(() => {});
   }
   if (!stock.lire("bienvenue", false)) $("#dlg-bienvenue").showModal();

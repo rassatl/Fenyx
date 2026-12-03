@@ -888,6 +888,8 @@ class _Gestionnaire(SimpleHTTPRequestHandler):
             return self.send_error(403)
         if route == "/api/ping" and not self.distant:
             return self._json(200, {"app": APP_ID})
+        if route == "/api/connexion" and not self.distant:
+            return self._json(200, self.tdb.etat_connexion()) if self._jeton_ok() else self._json(403, {"erreur": "Accès refusé."})
         if not self.tdb.adresse:  # personne n'est connecté : rien d'autre que l'écran de connexion
             if route in ("/", "/index.html") and not self.distant:
                 page = construire_page_connexion(self.tdb.compte.proposition() if self.tdb.compte else "", self.tdb.jeton)
@@ -1040,12 +1042,51 @@ class TableauDeBord:
 
     # -- compte -------------------------------------------------------------------
     def connecter(self, corps: dict) -> tuple[int, dict]:
+        """N'ouvre l'outil que si l'expert a créé un dossier avec cette adresse (sur cet ordinateur, ou par le Wi-Fi)."""
         from compte import nettoyer_adresse
         if self.compte is None:
             return 409, {"erreur": "Le compte ne peut pas être changé ici."}
+        if not self.adresse:
+            self._demande, self._demande_erreur = None, ""
+            if corps.get("annuler"):
+                return 200, self.etat_connexion()
         adresse = nettoyer_adresse(corps.get("adresse"))
         if not adresse:
             return 400, {"erreur": "Cette adresse ne semble pas correcte. Exemple : prenom.nom@gmail.com"}
+        if not self.adresse:
+            lien = self._lien_expert(self.compte.dossier(adresse), adresse)
+            if corps.get("wifi"):
+                refus = self._demander_wifi(adresse, lien)
+                return refus if refus and refus[0] != 200 else (200, self.etat_connexion())
+            if manque := self._dossier_manquant(adresse, lien):
+                return 404, {"erreur": "Aucun dossier n'a été trouvé chez votre expert avec cette adresse.", "manque": manque}
+        return self._ouvrir_compte(adresse)
+
+    def etat_connexion(self) -> dict:
+        with self._verrou_expert:  # demande tout juste acceptée : attend que le dossier soit relié
+            return {"connecte": bool(self.adresse), "attente": code_demande(d["demande"]) if (d := self._demande) else "",
+                    "erreur": self._demande_erreur}
+
+    def _dossier_manquant(self, adresse: str, lien: dict | None) -> str:
+        """Vide si l'expert a un dossier à cette adresse, « absent » s'il n'en a pas, « introuvable » si aucun espace expert ne répond."""
+        if lien:
+            try:
+                appeler_expert(lien["lien"], "etat", attente=5)
+                return ""
+            except ErreurExpert as e:
+                if e.code != 404:
+                    return ""  # déjà relié, mais l'expert est éteint : le sinistré garde son accès
+        manque = "introuvable"
+        for port in self.ports_expert:
+            try:
+                if demander_cle(f"127.0.0.1:{port}", {"adresse": adresse}, 1.5):
+                    return ""
+            except ErreurExpert as e:
+                if e.code == 404:
+                    manque = "absent"
+        return manque
+
+    def _ouvrir_compte(self, adresse: str) -> tuple[int, dict]:
         with self._verrou_modif:
             if self.adresse and self.adresse != adresse:
                 return 409, {"erreur": "Un autre compte est déjà connecté. Rechargez la page (touche F5)."}
@@ -1061,7 +1102,7 @@ class TableauDeBord:
         """Oublie l'adresse et le code. Les factures et le dossier restent sur l'ordinateur."""
         if self.compte is None:
             return 409, {"erreur": "Le compte ne peut pas être changé ici."}
-        self._demande = None
+        self._demande, self._demande_erreur = None, ""
         with self._verrou_expert, self._verrou_modif:
             with self._verrou_synchro:
                 if self._synchro.get("en_cours"):
@@ -1208,11 +1249,13 @@ class TableauDeBord:
     # -- dossier de l'expert --------------------------------------------------------
     _verrou_lien = threading.Lock()  # une lecture pendant l'écriture ferait croire que le dossier n'est plus relié
 
-    def _lien_expert(self) -> dict | None:
+    def _lien_expert(self, racine: Path | None = None, adresse: str = "") -> dict | None:
+        adresse = adresse or self.adresse
         try:
             with self._verrou_lien:
-                l = json.loads((self.racine / FICHIER_LIEN).read_text(encoding="utf-8"))
-            return l if RE_LIEN.fullmatch(l["lien"]) else None
+                l = json.loads(((racine or self.racine) / FICHIER_LIEN).read_text(encoding="utf-8"))
+            # avec --dossier, plusieurs comptes partagent ce fichier : le lien d'un autre ne compte pas
+            return l if RE_LIEN.fullmatch(l["lien"]) and l.get("adresse", adresse) == adresse else None
         except (OSError, ValueError, KeyError, TypeError):
             return None
 
@@ -1225,7 +1268,7 @@ class TableauDeBord:
                 "attente": code_demande(self._demande["demande"]) if self._demande else ""}
 
     def _garder_lien(self, lien: str, etat: dict) -> dict:
-        l = {"lien": lien, "etat": etat, "vu_le": dt.datetime.now().isoformat(timespec="seconds")}
+        l = {"lien": lien, "adresse": self.adresse, "etat": etat, "vu_le": dt.datetime.now().isoformat(timespec="seconds")}
         with self._verrou_lien:
             ecrire_fichier_cache(self.racine / FICHIER_LIEN, json.dumps(l, ensure_ascii=False))
         return self._reponse_expert(l)
@@ -1244,6 +1287,7 @@ class TableauDeBord:
                         reponse = self._reponse_expert(l, str(e))  # dernier état connu
                 if reponse and not reponse["etat"]["clos"] and (reponse["wifi"] or not reponse["erreur"]):
                     return reponse
+            absent = False  # un espace expert a répondu, mais sans dossier à cette adresse
             for port in self.ports_expert if self.adresse else ():
                 hote = f"127.0.0.1:{port}"
                 try:
@@ -1251,9 +1295,9 @@ class TableauDeBord:
                     lien = f"http://{hote}/lien/{cle}"
                     if cle and not (reponse and l["lien"] == lien):
                         return self._relier(lien)
-                except ErreurExpert:
-                    continue
-            return reponse or {"relie": False, "attente": code_demande(self._demande["demande"]) if self._demande else "",
+                except ErreurExpert as e:
+                    absent = absent or e.code == 404
+            return reponse or {"relie": False, "absent": absent, "attente": code_demande(self._demande["demande"]) if self._demande else "",
                                "erreur": self._demande_erreur}
 
     _demande_erreur = ""
@@ -1290,6 +1334,10 @@ class TableauDeBord:
         self._demande, self._demande_erreur = None, ""
         if corps.get("annuler"):
             return 200, self.etat_expert()
+        return self._demander_wifi(self.adresse, self._lien_expert()) or (200, self.etat_expert())
+
+    def _demander_wifi(self, adresse: str, l: dict | None) -> tuple[int, dict] | None:
+        """None : la demande est partie, l'expert doit l'accepter."""
         ip = self.ip_telephone or ip_reseau_local()
         if not ip:
             return 409, {"erreur": "Cet ordinateur n'est connecté à aucun réseau Wi-Fi."}
@@ -1299,15 +1347,15 @@ class TableauDeBord:
             hotes = []
         if not hotes:
             return 404, {"erreur": "Aucun espace expert n'a été trouvé sur ce Wi-Fi. Vérifiez que votre expert l'a ouvert et qu'il a autorisé les ordinateurs du même Wi-Fi."}
-        l = self._lien_expert()
-        demande = {"adresse": self.adresse, "demande": secrets.token_urlsafe(24)}
+        demande = {"adresse": adresse, "demande": secrets.token_urlsafe(24)}
         if l:  # déjà accepté : l'ordinateur de l'expert a peut-être seulement changé d'adresse
             demande["cle"] = l["lien"].rpartition("/")[2]
         self._demande = demande
         fini = self._suivre_demande(demande, hotes)
-        if not fini:
-            threading.Thread(target=self._attendre_accord, args=(demande, hotes), daemon=True).start()
-        return 200, fini or self.etat_expert()
+        if fini:
+            return 200, fini
+        threading.Thread(target=self._attendre_accord, args=(demande, hotes), daemon=True).start()
+        return None
 
     def _suivre_demande(self, demande: dict, hotes: list[str]) -> dict | None:
         for hote in list(hotes):
@@ -1324,6 +1372,11 @@ class TableauDeBord:
                     if self._demande is not demande:  # annulée, ou compte changé entre-temps
                         return None
                     self._demande, self._demande_erreur = None, ""
+                    if not self.adresse:  # demande faite depuis l'écran de connexion
+                        code, reponse = self._ouvrir_compte(demande["adresse"])
+                        if code != 200:
+                            self._demande_erreur = reponse["erreur"]
+                            return None
                     try:
                         return self._relier(f"http://{hote}/lien/{cle}")
                     except ErreurExpert as e:
@@ -1332,7 +1385,7 @@ class TableauDeBord:
 
     def _attendre_accord(self, demande: dict, hotes: list[str]) -> None:
         fin = time.monotonic() + 15 * 60
-        while hotes and time.monotonic() < fin and self._demande is demande and not self._arret.wait(3):
+        while hotes and time.monotonic() < fin and not self._arret.wait(3) and self._demande is demande:
             if self._suivre_demande(demande, hotes):
                 return
         if self._demande is demande:
