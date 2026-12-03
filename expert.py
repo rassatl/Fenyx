@@ -40,7 +40,6 @@ import subprocess
 import sys
 import threading
 import time
-import urllib.request
 import webbrowser
 from io import BytesIO
 from pathlib import Path
@@ -48,8 +47,8 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import inventaire as moteur_inventaire
 from compte import FICHIER_COMPTE, nettoyer_adresse
-from tableau_de_bord import (APPEL_WIFI, FICHIER_SUIVI, PORT_WIFI, SIGNATURES, PdfReader, PdfWriter, _Gestionnaire, _Serveur, _texte,
-                             code_demande, ip_reseau_local,
+from tableau_de_bord import (APPEL_WIFI, FICHIER_SUIVI, PAGE_MISE_A_JOUR, PORT_WIFI, SIGNATURES, VERSION, PdfReader, PdfWriter,
+                             _Gestionnaire, _Serveur, _texte, a_jour, code_demande, deja_ouvert, ip_reseau_local,
                              nom_de_fichier_sur, normaliser, vers_corbeille)
 
 APP_ID = "fenyx-expert"
@@ -929,7 +928,9 @@ class _GestionnaireExpert(_Gestionnaire):
         if not self._hote_ok():
             return self.send_error(403)
         if url.path == "/api/ping":
-            return self._json(200, {"app": APP_ID})
+            return self._json(200, {"app": APP_ID, "version": VERSION})
+        if url.path == "/" and not a_jour():
+            return self._envoyer_octets(200, PAGE_MISE_A_JOUR.encode(), "text/html; charset=utf-8")
         if url.path == "/":
             return self._envoyer_octets(200, construire_page(self.tdb.donnees(), self.tdb.jeton).encode("utf-8"),
                                         "text/html; charset=utf-8", {"X-Frame-Options": "DENY"})
@@ -1030,14 +1031,6 @@ class _GestionnaireExpert(_Gestionnaire):
             return self._json(500, {"erreur": f"Le fichier n'a pas pu être enregistré ({e.strerror})."})
 
 
-def deja_ouvert() -> bool:
-    try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{PORTS[0]}/api/ping", timeout=1.5) as r:
-            return json.loads(r.read()).get("app") == APP_ID
-    except Exception:
-        return False
-
-
 def creer_raccourci(bureau: Path) -> Path:
     pythonw = Path(sys.executable).with_name("pythonw.exe")
     lien = bureau / "Espace expert.lnk"
@@ -1059,7 +1052,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.raccourci:
         print(f"Raccourci créé : {creer_raccourci(dossier_bureau())}")
-    elif deja_ouvert():
+    elif deja_ouvert(PORTS[0], APP_ID):
         webbrowser.open(f"http://127.0.0.1:{PORTS[0]}/")
     else:
         try:

@@ -685,6 +685,76 @@ le code avec ce téléphone.</p></main></body></html>"""
 
 
 # ---------------------------------------------------------------------------
+# Mise à jour : un outil resté ouvert en arrière-plan ne doit pas afficher les pages d'une autre version
+# ---------------------------------------------------------------------------
+PAGE_MISE_A_JOUR = PAGE_LIEN_EXPIRE.partition("<h1>")[0].replace("<title>Mes factures</title>", "<title>Mise à jour de Fényx</title>") + """<h1>Fényx a été mis à jour</h1>
+<p>Fermez cette page, puis rouvrez l'outil avec son icône du Bureau. Vos dossiers sont conservés.</p></main></body></html>"""
+
+
+def version_code() -> str:
+    return hashlib.sha256(b"".join(f.read_bytes() for f in sorted(Path(__file__).parent.glob("*.py")))).hexdigest()[:16]
+
+
+VERSION = version_code()  # celle qui tourne, même si les fichiers changent ensuite
+
+
+def a_jour() -> bool:
+    try:
+        return version_code() == VERSION
+    except OSError:
+        return True
+
+
+def _ping(port: int) -> dict:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/ping", timeout=1.5) as r:
+            infos = json.loads(r.read())
+        return infos if isinstance(infos, dict) else {}
+    except Exception:
+        return {}
+
+
+def deja_ouvert(port: int, app: str) -> bool:
+    """Vrai si l'outil est déjà ouvert dans cette version. Une autre version est fermée, pour laisser sa place."""
+    infos = _ping(port)
+    if infos.get("app") != app:
+        return False
+    if infos.get("version") == VERSION:
+        return True
+    base = f"http://127.0.0.1:{port}"
+    try:
+        with urllib.request.urlopen(f"{base}/", timeout=30) as r:
+            jeton = re.search(r'JETON = "([\w-]+)"', r.read().decode("utf-8"))
+        entetes = {"X-Jeton": jeton[1] if jeton else "", "Content-Type": "application/json"}
+        if app == APP_ID:
+            try:
+                with urllib.request.urlopen(urllib.request.Request(f"{base}/api/synchro", headers=entetes), timeout=5) as r:
+                    if json.loads(r.read()).get("en_cours"):
+                        return True  # une recherche d'e-mails est en cours : ne pas la couper
+            except urllib.error.HTTPError:
+                pass  # personne n'est connecté
+        urllib.request.urlopen(urllib.request.Request(f"{base}/api/quitter", b"{}", entetes), timeout=5).close()
+        for _ in range(20):
+            if not _ping(port):
+                return False
+            time.sleep(0.25)
+    except Exception:
+        pass
+    # les anciennes versions ne se ferment pas depuis l'écran de connexion
+    try:
+        sortie = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True, errors="replace",
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+        trouve = re.search(rf"^\s*TCP\s+127\.0\.0\.1:{port}\s+0\.0\.0\.0:0\s+\S+\s+(\d+)\s*$", sortie, re.M)
+        if trouve and int(trouve[1]) != os.getpid():
+            subprocess.run(["taskkill", "/F", "/PID", trouve[1]], capture_output=True,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            time.sleep(0.5)
+    except OSError:
+        pass
+    return False
+
+
+# ---------------------------------------------------------------------------
 # Lien avec l'espace expert (expert.py) : le dossier est retrouvé avec l'adresse e-mail connectée
 # ---------------------------------------------------------------------------
 PORTS_EXPERT = (8785, 8786, 8787)   # espace expert ouvert sur le même ordinateur
@@ -887,7 +957,9 @@ class _Gestionnaire(SimpleHTTPRequestHandler):
                 return self._envoyer_octets(403, PAGE_LIEN_EXPIRE.encode(), "text/html; charset=utf-8")
             return self.send_error(403)
         if route == "/api/ping" and not self.distant:
-            return self._json(200, {"app": APP_ID})
+            return self._json(200, {"app": APP_ID, "version": VERSION})
+        if route in ("/", "/index.html") and not self.distant and not a_jour():
+            return self._envoyer_octets(200, PAGE_MISE_A_JOUR.encode(), "text/html; charset=utf-8")
         if route == "/api/connexion" and not self.distant:
             return self._json(200, self.tdb.etat_connexion()) if self._jeton_ok() else self._json(403, {"erreur": "Accès refusé."})
         if not self.tdb.adresse:  # personne n'est connecté : rien d'autre que l'écran de connexion
@@ -937,7 +1009,7 @@ class _Gestionnaire(SimpleHTTPRequestHandler):
                 or (origine and urlparse(origine).netloc not in self._origines())):
             self._ignorer_corps()
             return self._json(403, {"erreur": "Accès refusé."})
-        if not self.tdb.adresse and urlparse(self.path).path != "/api/connexion":
+        if not self.tdb.adresse and urlparse(self.path).path not in ("/api/connexion", "/api/quitter"):
             self._ignorer_corps()
             return self._json(401, {"erreur": NON_CONNECTE})
         if urlparse(self.path).path in ("/api/ajouter", "/api/inventaire", "/api/expert/piece"):  # le corps est le fichier lui-même, pas du JSON
@@ -1610,14 +1682,6 @@ class TableauDeBord:
                 return
 
     # -- lancement ---------------------------------------------------------------
-    @staticmethod
-    def deja_ouvert(port: int = 8765) -> bool:
-        try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/ping", timeout=1.5) as r:
-                return json.loads(r.read()).get("app") == APP_ID
-        except Exception:
-            return False
-
     def demarrer(self) -> _Serveur:
         gestionnaire = type("Gestionnaire", (_Gestionnaire,), {"tdb": self})
         serveur = None
@@ -1632,7 +1696,7 @@ class TableauDeBord:
         return serveur
 
     def lancer(self, ouvrir_navigateur: bool = True) -> None:
-        if self.deja_ouvert():
+        if deja_ouvert(8765, APP_ID):
             print("Mes factures est déjà ouvert : http://127.0.0.1:8765/")
             if ouvrir_navigateur:
                 webbrowser.open("http://127.0.0.1:8765/")

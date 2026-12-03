@@ -20,6 +20,8 @@ Il faut Windows et [Python](https://www.python.org/downloads/), version 3.10 ou 
 1. Récupérer le projet : `git clone https://github.com/rassatl/Fenyx.git`, ou bouton vert **Code** puis **Download ZIP** sur GitHub (extraire le ZIP en entier).
 2. Dans le dossier, double-cliquer sur **`Installer Fényx.cmd`**. Il installe les bibliothèques et met les icônes **Mes factures** et **Espace expert** sur le Bureau. Si Windows affiche un avertissement, cliquer sur **Informations complémentaires**, puis **Exécuter quand même**.
 
+**Après une mise à jour** (`git pull`), rouvrir les outils avec leurs icônes. Un outil reste ouvert en arrière-plan même quand son onglet est fermé : l'icône ferme l'ancienne version et ouvre la nouvelle.
+
 Les icônes pointent vers ce dossier : s'il est déplacé, relancer `Installer Fényx.cmd`.
 
 Pour lire les photos et les PDF scannés, installer aussi [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) en cochant la langue française. Sans lui, l'appli fonctionne, mais ne lit que les PDF qui contiennent du texte.
