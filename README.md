@@ -5,7 +5,7 @@ Après un incendie, il faut prouver tout ce qu'on a perdu. Le sinistré cherche 
 | Outil | Pour qui | À quoi il sert |
 |---|---|---|
 | **Mes factures** | Le sinistré | Retrouver ses factures dans Gmail, les relier à l'inventaire de ses biens, ajouter des photos, envoyer son dossier |
-| **Espace expert** | L'expert | Créer un dossier à partir d'un inventaire, suivre les pièces reçues, voir qui relancer, valider ou demander à refaire |
+| **Espace expert** | L'expert | Créer un dossier à partir d'un inventaire, suivre les pièces reçues, voir qui relancer, valider ou demander à refaire, générer le rapport |
 
 ![Qui utilise quoi](Schéma/Schema-Fenyx.png)
 
@@ -62,7 +62,7 @@ Sans expert, le sinistré peut aussi envoyer son dossier par e-mail ou le télé
 
 Double-cliquer sur `Démo vidéo\Lancer la démo.cmd`. Les deux outils s'ouvrent avec des personnes et des factures inventées, et une fausse boîte Gmail. Les vrais dossiers ne sont pas touchés, et les vrais outils peuvent rester ouverts.
 
-Dans la fenêtre noire, taper un numéro de 2 à 6 pour revenir au début d'une scène. Le détail est dans [Scénario.md](D%C3%A9mo%20vid%C3%A9o/Sc%C3%A9nario.md).
+Dans la fenêtre noire, taper un numéro de 2 à 7 pour revenir au début d'une scène. Le détail est dans [Scénario.md](D%C3%A9mo%20vid%C3%A9o/Sc%C3%A9nario.md).
 
 ## Où sont les données
 
@@ -85,6 +85,9 @@ Les données sont sur le Bureau, hors de ce dossier :
 - Le tri des factures, la lecture des montants et les rapprochements avec l'inventaire suivent des règles écrites dans le code. Ce sont des propositions : le sinistré confirme et vérifie les montants.
 - Les photos et les PDF scannés sont lus par reconnaissance de caractères (OCR, Tesseract), dans `ia_documents.py`. Quand le sinistré envoie une pièce, l'espace expert affiche le type de document reconnu et un niveau de confiance, et signale un document qui ne correspond pas à la pièce demandée. Mesure sur 10 documents de test et choix techniques : [CARNET_DE_BORD.md](CARNET_DE_BORD.md).
 - Un second avis de Gemini (Google) est prévu pour les documents incertains, seulement si la variable `GEMINI_API_KEY` est définie. La clé est gratuite sur aistudio.google.com. Sans clé, rien ne sort de l'ordinateur.
+- Quand toutes les pièces obligatoires sont validées, l'expert peut **générer un rapport**. Gemini rédige les textes, l'expert les relit et les corrige, puis l'outil crée le PDF. Les tableaux, les totaux et les contrôles sont calculés par le code, pas par l'IA. Un montant écrit par Gemini qui n'existe pas dans le dossier est signalé.
+- Le rapport est le seul moment où la description, la liste des biens, les justificatifs et le texte des documents utiles partent chez Google, après un clic de l'expert. Le nom, l'adresse, l'e-mail, le téléphone et les longs numéros sont masqués. La pièce d'identité, le RIB, les relevés et les photos ne sont pas envoyés. Un autre nom cité dans un document peut rester visible.
+- La clé Gemini se colle dans la fenêtre « Générer le rapport » la première fois. Elle est gardée, non chiffrée, dans `%LOCALAPPDATA%\Fenyx\gemini.txt`. La variable `GEMINI_API_KEY` marche aussi.
 - La notification du sinistré, présente sur le schéma, **n'existe pas encore** : l'expert prévient lui-même le sinistré qu'il peut se connecter.
 
 ## Limites actuelles
@@ -110,6 +113,7 @@ Les données sont sur le Bureau, hors de ce dossier :
 | `inventaire.py` | Lit l'inventaire des biens et propose les factures correspondantes |
 | `categories.py` | Catégories de factures et mots qui servent à les reconnaître |
 | `ia_documents.py` | Brique d'IA : lecture des photos et PDF scannés (OCR), type de pièce, confiance, montant et date |
+| `rapport.py` | Rapport d'expertise : calculs, textes rédigés par Gemini, PDF |
 | `evaluer.py` | Mesure la brique d'IA sur le jeu de test |
 | `jeu_de_test\` | 10 documents fictifs, bonnes réponses et résultats |
 | `CARNET_DE_BORD.md` | Choix techniques, résultats et erreurs de la brique d'IA |

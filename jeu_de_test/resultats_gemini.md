@@ -1,7 +1,7 @@
 # Gemini seul comparé aux règles
 
 Méthode : texte lu par OCR (ou directement dans le PDF), masqué (e-mail, téléphone, IBAN, numéros), puis envoyé à gemini-flash-lite-latest avec la consigne de `ia_documents.avis_gemini`. Un document sans texte lisible (moins de 5 mots) est classé photo sans appel, comme dans la brique.
-Durée : 97.6 s pour 10 documents, attente de 7 s comprise entre deux appels
+Durée : 96.2 s pour 10 documents, attente de 7 s comprise entre deux appels
 
 | Méthode | Type de pièce reconnu |
 |---|---|

@@ -18,10 +18,14 @@ Chaque dossier porte l'adresse e-mail de l'assuré. Quand il se connecte à « M
 trouve le dossier tout seul (/assure), y lit les pièces demandées et y dépose les siennes (/lien/<clé>, une clé que
 personne n'a à copier). Par défaut, cela marche sur cet ordinateur ; l'expert peut l'ouvrir au réseau Wi-Fi, et
 accepte alors chaque nouvel ordinateur.
+
+Quand toutes les pièces obligatoires sont validées, l'expert peut générer un rapport (rapport.py) : Gemini rédige un
+projet, l'expert le relit et le corrige, puis crée le PDF.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
 import datetime as dt
 import hashlib
@@ -43,7 +47,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import inventaire as moteur_inventaire
-from compte import nettoyer_adresse
+from compte import FICHIER_COMPTE, nettoyer_adresse
 from tableau_de_bord import (APPEL_WIFI, FICHIER_SUIVI, PORT_WIFI, SIGNATURES, PdfReader, _Gestionnaire, _Serveur, _texte,
                              code_demande, ip_reseau_local,
                              nom_de_fichier_sur, normaliser, vers_corbeille)
@@ -62,6 +66,9 @@ ETAPES = ("a_contacter", "en_attente", "en_cours", "a_verifier", "complet", "clo
 CHAMPS = {"nom": 120, "telephone": 40, "email": 200, "adresse": 300, "assureur": 120, "numero": 80, "notes": 5000}
 RE_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 RE_ID = re.compile(r"[0-9a-f]{12}")
+FICHIER_CLE = FICHIER_COMPTE.with_name("gemini.txt")  # clé Gemini saisie par l'expert, hors du projet et des dossiers
+RE_CLE_GEMINI = re.compile(r"[A-Za-z0-9_.-]{20,200}")
+NOM_RAPPORT = "Rapport d'expertise.pdf"
 
 
 def analyser_piece(fichier: Path, code: str) -> dict | None:
@@ -212,7 +219,10 @@ def _cle_nom(v: str) -> tuple[str, ...]:
 
 
 class EspaceExpert:
-    def __init__(self, racine: Path):
+    def __init__(self, racine: Path, cle_gemini: str = "", fichier_cle: Path | None = None):
+        self.cle_gemini = cle_gemini    # sert seulement au rapport, jamais au second avis sur les pièces
+        self.fichier_cle = fichier_cle  # None : la clé saisie n'est pas gardée (démonstration, tests)
+        self._rapports: set[str] = set()  # dossiers dont le rapport est en cours de rédaction
         racine.mkdir(parents=True, exist_ok=True)
         self.racine = racine.resolve()
         self.jeton = secrets.token_urlsafe(32)
@@ -268,7 +278,7 @@ class EspaceExpert:
                                  if v["id"] == d["id"] and v["accord"] is None]
             return {"dossiers": [{**{k: v for k, v in d.items() if k != "cle"}, "resume": resumer(d), "demandes": attente(d)}
                                  for _, d in self._tous()],
-                    "delai_relance": DELAI_RELANCE, "reseau": self.reseau}
+                    "delai_relance": DELAI_RELANCE, "reseau": self.reseau, "gemini": bool(self.cle_gemini)}
 
     # -- accès de l'assuré ---------------------------------------------------------
     def acces(self, corps: dict) -> dict:
@@ -505,6 +515,71 @@ class EspaceExpert:
         self._noter(d, "note", "Dossier clôturé" if d["clos_le"] else "Dossier rouvert")
         self._ecrire(chemin, d)
         return {}
+
+    # -- rapport -------------------------------------------------------------------
+    def generer_rapport(self, corps: dict) -> dict:
+        """Projet de rapport rédigé par Gemini. Appelé sans le verrou : la réponse peut prendre une minute."""
+        import rapport
+        nouvelle = _texte(corps.get("cle"), 200).strip()
+        if nouvelle and not RE_CLE_GEMINI.fullmatch(nouvelle):
+            raise Refus(400, "Cette clé Gemini n'est pas valable. Copiez-la en entier, sans espace.")
+        cle = nouvelle or self.cle_gemini
+        if not cle:
+            raise Refus(400, "Indiquez votre clé Gemini.")
+        with self._verrou:
+            chemin, d = self._trouver(corps.get("id"))
+            r = resumer(d)
+            if r["manquantes"] or r["a_verifier"]:
+                raise Refus(409, "Le rapport se génère quand toutes les pièces obligatoires sont validées.")
+            if d["id"] in self._rapports:
+                raise Refus(409, "Le rapport de ce dossier est déjà en cours de rédaction.")
+            self._rapports.add(d["id"])
+        debut = maintenant()
+        try:
+            projet = rapport.rediger(rapport.rassembler(d, chemin), cle)
+        except rapport.ErreurRapport as e:
+            raise Refus(502, str(e)) from None
+        finally:
+            with self._verrou:
+                self._rapports.discard(d["id"])
+        with self._verrou:
+            if nouvelle:  # gardée seulement si elle a fonctionné
+                self.cle_gemini = nouvelle
+                if self.fichier_cle:
+                    self.fichier_cle.parent.mkdir(parents=True, exist_ok=True)
+                    self.fichier_cle.write_text(nouvelle, encoding="utf-8")
+            chemin, d = self._trouver(corps.get("id"))  # le dossier a pu changer entre-temps
+            d["rapport"] = {**projet, "genere_le": debut, "pdf_le": "",
+                            "modele": rapport.ia_documents.MODELE_GEMINI}
+            self._noter(d, "rapport", "Projet de rapport rédigé avec Gemini")
+            self._ecrire(chemin, d)
+        return {"id": d["id"]}
+
+    def enregistrer_rapport(self, corps: dict) -> dict:
+        """Textes relus par l'expert : le PDF est créé (ou remplacé) dans le dossier de l'assuré."""
+        import rapport
+        chemin, d = self._trouver(corps.get("id"))
+        if not d.get("rapport"):
+            raise Refus(409, "Générez d'abord le rapport.")
+        parties = rapport.nettoyer_parties(corps.get("parties"))
+        try:
+            pdf = rapport.construire_pdf(d, parties, _texte(corps.get("expert"), 200).strip(), d["rapport"]["modele"])
+        except rapport.ErreurRapport as e:
+            raise Refus(500, str(e)) from None
+        try:
+            (chemin / NOM_RAPPORT).write_bytes(pdf)
+        except PermissionError:
+            raise Refus(409, "Le rapport est ouvert dans un autre logiciel. Fermez-le, puis réessayez.") from None
+        d["rapport"].update(parties=parties, a_controler=[], pdf_le=maintenant())
+        self._noter(d, "rapport", "Rapport relu et enregistré en PDF")
+        self._ecrire(chemin, d)
+        return {}
+
+    def pdf_rapport(self, ident: str) -> bytes | None:
+        try:
+            return (self._trouver(ident)[0] / NOM_RAPPORT).read_bytes()
+        except (Refus, OSError):
+            return None
 
     def supprimer(self, corps: dict) -> dict:
         chemin, _ = self._trouver(corps.get("id"))
@@ -774,6 +849,9 @@ class _GestionnaireExpert(_Gestionnaire):
             if f is None:
                 return self.send_error(404)
             return self._envoyer_octets(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "application/octet-stream")
+        if url.path == "/rapport":
+            pdf = self.tdb.pdf_rapport(parse_qs(url.query).get("id", [""])[0])
+            return self.send_error(404) if pdf is None else self._envoyer_octets(200, pdf, "application/pdf")
         if url.path == "/api/donnees" and self._jeton_ok():
             return self._json(200, self.tdb.donnees())
         return self.send_error(404)
@@ -829,7 +907,8 @@ class _GestionnaireExpert(_Gestionnaire):
             return self._json(413, {"erreur": f"Ce fichier est trop lourd (maximum {LIMITE_FICHIER // 1048576} Mo)."})
         corps = self.rfile.read(longueur) if longueur > 0 else b""
         try:
-            with self.tdb._verrou:
+            # le rapport prend le verrou lui-même : l'outil reste utilisable pendant que Gemini rédige
+            with contextlib.nullcontext() if url.path == "/api/rapport/generer" else self.tdb._verrou:
                 if envoi:
                     if not corps:
                         raise Refus(400, "Le fichier est vide.")
@@ -844,6 +923,7 @@ class _GestionnaireExpert(_Gestionnaire):
                                "/api/piece/ajouter": self.tdb.ajouter_piece, "/api/contact": self.tdb.contact,
                                "/api/clore": self.tdb.clore, "/api/acces": self.tdb.acces, "/api/supprimer": self.tdb.supprimer,
                                "/api/explorer": self.tdb.explorer, "/api/exemples": self.tdb.exemples,
+                               "/api/rapport/generer": self.tdb.generer_rapport, "/api/rapport": self.tdb.enregistrer_rapport,
                                "/api/quitter": self.tdb.quitter}
                     if url.path not in actions:
                         raise Refus(404, "Route inconnue.")
@@ -892,7 +972,11 @@ def main() -> None:
     elif deja_ouvert():
         webbrowser.open(f"http://127.0.0.1:{PORTS[0]}/")
     else:
-        EspaceExpert(args.dossier or dossier_bureau() / NOM_RACINE).lancer()
+        try:
+            cle = FICHIER_CLE.read_text(encoding="utf-8").strip()
+        except (OSError, ValueError):
+            cle = ""
+        EspaceExpert(args.dossier or dossier_bureau() / NOM_RACINE, cle or os.environ.get("GEMINI_API_KEY", "").strip(), FICHIER_CLE).lancer()
 
 
 if __name__ == "__main__":
