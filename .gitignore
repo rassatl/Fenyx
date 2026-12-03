@@ -1,0 +1,6 @@
+# Fichiers créés par Python
+__pycache__/
+*.pyc
+
+# Recréé à chaque lancement de la démo
+Démo vidéo/données/

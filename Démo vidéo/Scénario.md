@@ -6,6 +6,8 @@ Durée visée : environ 2 min 30.
 
 Les fichiers à utiliser sont dans le dossier `À déposer`.
 
+Pour la scène 6, Tesseract doit être installé avec le français (voir le README) : c'est lui qui lit la photo et le scan. S'il manque, la fenêtre noire le signale.
+
 ---
 
 ## Scène 1 : introduction (15 s)
@@ -14,31 +16,25 @@ Les fichiers à utiliser sont dans le dossier `À déposer`.
 
 **À dire** : « Après un incendie, il faut prouver tout ce qu'on a perdu. Le sinistré cherche ses factures, l'expert court après les pièces. Fényx relie les deux, avec un outil pour chacun. »
 
-## Scène 2 : l'expert dépose l'inventaire (25 s) – bandeau vert « Côté expert »
+## Scène 2 : l'expert crée le dossier (30 s) – bandeau vert « Côté expert »
 
 **À faire**
 1. Montre la liste des dossiers une ou deux secondes.
 2. Clique sur **Déposer un inventaire** et choisis `Inventaire Inès M.pdf`.
-3. Remplis la date de l'incendie et le numéro de sinistre `DEMO-2026-01`, puis **Enregistrer**.
+3. Remplis l'adresse e-mail `ines.m@example.com`, le numéro de sinistre `DEMO-2026-01` et la date de l'incendie, puis **Créer le dossier**.
 
-**À dire** : « L'expert voit tous ses dossiers, les plus urgents en haut. Pour en créer un, il dépose l'inventaire des biens. L'outil lit le document : le nom et les 33 biens sont déjà remplis. »
+**À dire** : « L'expert voit tous ses dossiers, les plus urgents en haut. Pour en créer un, il dépose l'inventaire des biens : le nom et les 33 biens sont déjà remplis. Il ajoute l'adresse e-mail d'Inès, et c'est tout. Il n'a aucun lien à envoyer. »
 
-## Scène 3 : l'expert copie le lien (10 s) – bandeau vert
-
-**À faire** : dans la fenêtre « Lien pour l'assuré », clique sur **Copier le lien**. Elle s'ouvre toute seule à la fin de la scène 2. Si tu repars de la scène 3, ouvre le dossier d'Inès M., puis clique sur **Lien pour l'assuré**.
-
-**À dire** : « Il envoie ensuite à Inès un lien personnel vers son dossier. »
-
-## Scène 4 : le sinistré ouvre le lien (20 s) – bandeau bleu « Côté sinistré »
+## Scène 3 : le sinistré se connecte (20 s) – bandeau bleu « Côté sinistré »
 
 **À faire**
-1. Clique sur **Ouvrir mon dossier**.
-2. Accepte la question « Relier cet outil au dossier de Inès M. ? ».
+1. Tape `ines.m@example.com`, puis **Continuer**.
+2. Ouvre le menu **Mon dossier**.
 3. Descends doucement dans la liste « Demandé par votre expert ».
 
-**À dire** : « Inès ouvre le lien. Elle voit tout de suite les pièces que son expert attend, et son inventaire est déjà là. »
+**À dire** : « Inès se connecte avec son adresse e-mail. Son dossier est déjà là, avec les pièces que son expert attend et son inventaire. »
 
-## Scène 5 : les factures et la photo (45 s) – bandeau bleu
+## Scène 4 : les factures et la photo (45 s) – bandeau bleu
 
 **À faire**
 1. Menu **Mes factures**, puis le bouton pour chercher dans les e-mails.
@@ -49,20 +45,32 @@ Les fichiers à utiliser sont dans le dossier `À déposer`.
 
 **À dire** : « L'outil parcourt sa boîte mail et ne garde que les factures : 11 trouvées, et les devis ou les billets de train sont laissés de côté. Il propose ensuite une facture pour chaque bien de l'inventaire. Inès n'a qu'à confirmer. Pour le reste, elle ajoute une photo. »
 
-## Scène 6 : le sinistré envoie son dossier (10 s) – bandeau bleu
+## Scène 5 : le sinistré envoie son dossier (10 s) – bandeau bleu
 
 **À faire** : en haut de **Mon dossier**, clique sur **Envoyer mes justificatifs**, puis accepte.
 
 **À dire** : « En un clic, tout part chez son expert. »
 
-## Scène 7 : l'expert vérifie et répond (30 s) – bandeau vert, puis bleu
+## Scène 6 : l'IA lit les pièces, l'expert répond (35 s) – bandeau vert, puis bleu
 
 **À faire**
-1. Sur la déclaration de sinistre, clique sur **Valider**.
-2. Sur le RIB, clique sur **À refaire**, écris « Document illisible », puis **Enregistrer**.
-3. Ouvre `http://127.0.0.1:8770/#dossier` : le RIB affiche « À renvoyer : Document illisible ».
+1. Montre la pièce d'identité : c'est une photo, et l'étiquette verte indique « Pièce d'identité (100 %) ». Clique sur **Valider**.
+2. Montre le RIB : l'étiquette rouge indique « Ressemble à : Relevé bancaire (100 %) ». Inès s'est trompée de document.
+3. Clique sur **À refaire**, écris « C'est un relevé de compte, pas un RIB », puis **Enregistrer**.
+4. Ouvre `http://127.0.0.1:8770/#dossier` : le RIB affiche « À renvoyer : C'est un relevé de compte, pas un RIB ».
 
-**À dire** : « L'expert reçoit les pièces, déjà rangées. Il valide, ou demande à refaire en expliquant pourquoi. Inès le voit aussitôt de son côté. Fényx : moins de papiers, moins de relances, un dossier complet plus vite. »
+**À dire** : « L'expert reçoit les pièces, déjà rangées. Fényx a lu chaque document, même une photo ou un scan. Ici, la carte d'identité est reconnue. Mais à la place du RIB, Inès a envoyé un relevé de compte : l'expert est prévenu. C'est lui qui décide : il demande à refaire, et Inès le voit aussitôt. Fényx : moins de papiers, moins de relances, un dossier complet plus vite. »
+
+## Scène 7 (facultative) : l'expert génère le rapport (30 s) – bandeau vert
+
+Il faut Internet et une clé Gemini. Fais un essai avant de passer devant le jury.
+
+**À faire**
+1. Le dossier d'Inès est complet. Clique sur **Générer le rapport**, colle ta clé la première fois (hors caméra), puis **Générer le rapport**.
+2. Montre le texte proposé, corrige une phrase, puis clique sur **Créer le PDF**.
+3. Clique sur **Ouvrir le rapport**.
+
+**À dire** : « Le dossier est complet : Gemini rédige un projet de rapport. Les chiffres viennent de l'outil, pas de l'IA, et les données personnelles sont masquées avant l'envoi. L'expert relit, corrige, et le rapport est prêt. »
 
 ---
 
@@ -70,5 +78,7 @@ Les fichiers à utiliser sont dans le dossier `À déposer`.
 
 - La mention « Démonstration : données fictives » reste affichée en bas à droite de chaque page : garde-la dans l'image.
 - La boîte Gmail est simulée. Le tri des factures, lui, est fait par le vrai programme.
-- La notification automatique du schéma n'existe pas encore : dis « l'expert envoie le lien ».
+- La notification automatique du schéma n'existe pas encore : Inès doit savoir qu'elle peut se connecter (par exemple, l'expert l'appelle).
+- `Vidéo démo Fényx (1 minute).mp4` est la version courte, sans son, à commenter en direct. Elle montre les factures, l'inventaire, la vérification par l'expert et le rapport, mais pas la création du dossier, la connexion ni l'envoi des pièces. Le texte du rapport est une vraie réponse de Gemini, enregistrée lors d'un essai et rejouée pendant le tournage.
+- Le pourcentage n'est pas une probabilité : c'est un indice de confiance, expliqué dans `CARNET_DE_BORD.md`.
 - La photo fournie est un dessin. Pour mieux faire, remplace `Photo du bureau brûlé.jpg` par une vraie photo portant le même nom.

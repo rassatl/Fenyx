@@ -11,6 +11,7 @@ from __future__ import annotations
 import contextlib
 import datetime as dt
 import io
+import os
 import shutil
 import sys
 import threading
@@ -20,8 +21,10 @@ from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
 sys.path[:0] = [str(ICI), str(ICI.parent)]
+import compte  # noqa: E402
 import donnees_fictives as fictif  # noqa: E402
 import expert  # noqa: E402
+import ia_documents  # noqa: E402
 import tableau_de_bord as tdb  # noqa: E402
 import telecharger_factures as gmail  # noqa: E402
 
@@ -31,11 +34,15 @@ INVENTAIRE, PHOTO = A_DEPOSER / "Inventaire Inès M.pdf", A_DEPOSER / "Photo du 
 BADGE = ('<div style="position:fixed;right:24px;bottom:12px;z-index:9999;pointer-events:none;background:#10264d;color:#fff;'
          'font:600 13px/1 Segoe UI,sans-serif;padding:8px 12px;border-radius:8px;opacity:.85">Démonstration : données fictives</div>'
          '<script>try{localStorage.setItem("mesfactures.bienvenue","true")}catch{}</script></body>')
-SCENES = {"2": "l'expert dépose l'inventaire", "3": "l'expert copie le lien", "4": "le sinistré ouvre le lien",
-          "5": "les factures et la photo", "6": "le sinistré envoie son dossier", "7": "l'expert vérifie et répond"}
+SCENES = {"2": "l'expert crée le dossier", "3": "le sinistré se connecte", "4": "les factures et la photo",
+          "5": "le sinistré envoie son dossier", "6": "l'expert vérifie et répond", "7": "l'expert génère le rapport"}
 
 
 # --- rien ne sort de la démonstration : ni Gmail, ni e-mail, ni Corbeille
+# Seule exception : le rapport de la scène 7, rédigé par Gemini quand on clique (données fictives)
+CLE_GEMINI = os.environ.pop("GEMINI_API_KEY", "").strip()
+
+
 def supprimer(p: Path) -> bool:
     shutil.rmtree(p) if p.is_dir() else p.unlink()
     return True
@@ -49,7 +56,6 @@ _envoyer = tdb._Gestionnaire._envoyer_octets
 
 def envoyer_avec_badge(self, code, corps, type_contenu, entetes=None):
     if type_contenu.startswith("text/html"):
-        corps = corps.replace(b"http://127.0.0.1:8765/#relier", f"http://127.0.0.1:{PORT_SINISTRE}/#relier".encode())
         debut, balise, suite = corps.rpartition(b"</body>")
         corps = debut + BADGE.encode() + suite if balise else corps + BADGE.encode()
     return _envoyer(self, code, corps, type_contenu, entetes)
@@ -60,12 +66,14 @@ tdb._Gestionnaire._envoyer_octets = envoyer_avec_badge
 
 class Demo:
     def __init__(self):
-        self.s = tdb.TableauDeBord(DONNEES / "factures", fictif.ADRESSE, ICI / "demo.py", mot_de_passe="demonstration", synchroniser=gmail.synchroniser)
+        self.s = tdb.TableauDeBord(DONNEES / "factures", "", ICI / "demo.py", synchroniser=gmail.synchroniser,
+                                   compte=compte.Compte(DONNEES / "factures", DONNEES / "compte.json", dossier_impose=True))
+        self.s.ports_expert = (PORT_EXPERT,)  # jamais le vrai espace expert
         self.s.port = PORT_SINISTRE
         self.s._serveur = tdb._Serveur(("127.0.0.1", PORT_SINISTRE), type("G", (tdb._Gestionnaire,), {"tdb": self.s}))  # échoue si déjà ouvert
         self.vider()
         fictif.pieces_a_deposer(A_DEPOSER)
-        self.e = expert.EspaceExpert(DONNEES / "expert")
+        self.e = expert.EspaceExpert(DONNEES / "expert", CLE_GEMINI)
         threading.Thread(target=self.s._serveur.serve_forever, daemon=True).start()
         threading.Thread(target=lambda: self.e.lancer(False, (PORT_EXPERT,)), daemon=True).start()
         self.url_s, self.url_e = f"http://127.0.0.1:{PORT_SINISTRE}/", f"http://127.0.0.1:{PORT_EXPERT}/"
@@ -94,29 +102,46 @@ class Demo:
         """Remet les deux outils dans l'état du début de la scène ; renvoie la page à filmer."""
         n = int(scene)
         with self.e._verrou, self.s._verrou:
+            self.s.compte.oublier()
+            self.s.adresse, self.s.mot_de_passe = "", "demonstration"
             self.vider()
             self.s._synchro = {"en_cours": False}
             self.s._journal.clear()
             self.e.exemples({"ajouter": True})
             if n >= 3:
-                ident = self.e.importer(INVENTAIRE.read_bytes(), INVENTAIRE.name, "")["id"]
-                self.e.enregistrer({"id": ident, "numero": "DEMO-2026-01", "assureur": "Assurance Exemple",
-                                    "date_sinistre": (dt.date.today() - dt.timedelta(days=6)).isoformat()})
-        if n < 4:
+                ident = self.e.importer(INVENTAIRE.read_bytes(), INVENTAIRE.name, "nouveau", infos={
+                    "email": fictif.ADRESSE, "numero": "DEMO-2026-01", "assureur": "Assurance Exemple",
+                    "date_sinistre": fictif.INCENDIE.isoformat()})["id"]
+        if n == 2:
             return self.url_e
-        lien = f"{self.url_e}lien/{self.e._trouver(ident)[1]['cle']}"
-        if n == 4:
-            return lien
-        self.verifier(self.s.relier_expert({"lien": lien}))
-        if n >= 6:
+        if n == 3:
+            return self.url_s
+        self.verifier(self.s.connecter({"adresse": fictif.ADRESSE}))
+        if not self.s.etat_expert()["relie"]:
+            raise RuntimeError("Le dossier de l'expert n'a pas été trouvé. Retapez le numéro de la scène.")
+        if n >= 5:
             self.remplir()
-        if n < 7:
-            return self.url_s + ("#dossier" if n == 6 else "")
+        if n < 6:
+            return self.url_s + ("#dossier" if n == 5 else "")
         self.verifier(self.s.vers_expert("dossier"))
+        if n == 7:
+            self.completer(ident)
         return f"{self.url_e}#/{ident}"
 
+    def completer(self, ident: str) -> None:
+        """Fin du dossier : le bon RIB est arrivé, les dernières pièces aussi, et l'expert a tout validé."""
+        with self.e._verrou:
+            chemin, d = self.e._trouver(ident)
+            next(p for p in d["pieces"] if p["code"] == "rib")["fichiers"].clear()
+            self.e._ecrire(chemin, d)
+            for code, nom, pdf in [("rib", "RIB.pdf", (A_DEPOSER / "RIB.pdf").read_bytes()), *fictif.pieces_finales()]:
+                self.e.joindre(pdf, nom, ident, code)
+            for p in self.e._trouver(ident)[1]["pieces"]:
+                if p["statut"] == "recue":
+                    self.e.piece({"id": ident, "code": p["code"], "statut": "validee"})
+
     def remplir(self) -> None:
-        """Fin de la scène 5 : factures récupérées et reliées, photo et pièces ajoutées."""
+        """Fin de la scène 4 : factures récupérées et reliées, photo et pièces ajoutées."""
         pause, fictif.FausseBoite.pause = fictif.FausseBoite.pause, 0
         try:
             gmail.synchroniser(self.s.adresse, "x", self.s.racine, dt.date.today() - dt.timedelta(days=730), journal=lambda *_: None)
@@ -136,7 +161,7 @@ class Demo:
         dossier = self.s.lire_dossier()
         dossier["elements"][-1]["objet"] = "Bureau et ordinateur brûlés"
         self.s.enregistrer_dossier({"dossier": dossier})
-        for code, nom in (("declaration", "Déclaration de sinistre.pdf"), ("identite", "Pièce d'identité.pdf"), ("rib", "RIB.pdf")):
+        for code, nom in (("declaration", "Déclaration de sinistre.pdf"), ("identite", "Photo carte d'identité.jpg"), ("rib", "Scan banque.pdf")):
             self.verifier(self.s.vers_expert("piece", (A_DEPOSER / nom).read_bytes(), nom, code))
 
     @staticmethod
@@ -150,6 +175,8 @@ def main() -> None:
         demo = Demo()
     except OSError:
         sys.exit("La démonstration est déjà ouverte : utilisez l'autre fenêtre, ou fermez-la avant de relancer.")
+    if not ia_documents.ocr_disponible():
+        print("\n  Attention : Tesseract n'est pas installé (voir le README). La photo et le scan de la scène 6 ne seront pas reconnus.")
     scene = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in SCENES else "2"
     ouvrir = "--sans-navigateur" not in sys.argv
     while scene != "q":

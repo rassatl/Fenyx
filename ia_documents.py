@@ -119,6 +119,7 @@ INDICES: dict[str, list[tuple[str, float]]] = {
                     (r"numero de (contrat|sinistre)", 1.5)],
     "contrat": [(r"conditions particulieres", 6), (r"contrat (multirisque|d.?assurance)", 3), (r"garanties souscrites", 3),
                 (r"franchise", 1.5), (r"cotisation (annuelle|ttc)", 2)],
+    "mission": [(r"ordre de mission|lettre de mission", 7), (r"\bmission\b", 1.5), (r"missionn|mandat", 2), (r"evaluer les dommages", 2)],
     "inventaire": [(r"inventaire des (biens|dommages|objets)", 7), (r"biens mobiliers", 3), (r"etat de pertes|liste des biens", 4),
                    (r"valeur (a neuf|d.?achat)", 2), (r"date d.?achat", 1.5)],
 }
@@ -126,7 +127,7 @@ NOMS = {
     "identite": "Pièce d'identité", "rib": "RIB", "justificatifs": "Facture ou preuve d'achat", "devis": "Devis",
     "propriete": "Attestation de propriété", "pret": "Attestation de prêt ou mainlevée", "releves": "Relevé bancaire",
     "pompiers": "Attestation des pompiers", "bail": "Contrat de location", "etat_des_lieux": "État des lieux",
-    "entretien": "Ramonage ou entretien", "declaration": "Déclaration de sinistre", "contrat": "Contrat d'assurance",
+    "entretien": "Ramonage ou entretien", "declaration": "Déclaration de sinistre", "contrat": "Contrat d'assurance", "mission": "Ordre de mission",
     "inventaire": "Inventaire des biens", "photos": "Photo (peu ou pas de texte)", "inconnu": "Type non reconnu",
 }
 # Pièces qui peuvent légitimement recevoir un autre type de document
@@ -313,6 +314,27 @@ ERREUR_IA = ""  # dernière erreur d'appel, pour l'évaluation
 MODELE_GEMINI = os.environ.get("GEMINI_MODEL", "gemini-flash-lite-latest")
 
 
+def appeler_gemini(consigne: str, texte: str, cle: str, schema: dict | None = None, delai: int = 30) -> dict:
+    """Envoie un texte déjà masqué à Gemini et renvoie sa réponse JSON. Lève l'erreur d'origine en cas d'échec."""
+    reglages = {"temperature": 0, "responseMimeType": "application/json", **({"responseSchema": schema} if schema else {})}
+    corps = json.dumps({"systemInstruction": {"parts": [{"text": consigne}]},
+                        "contents": [{"role": "user", "parts": [{"text": texte}]}],
+                        "generationConfig": reglages}).encode()
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODELE_GEMINI}:generateContent"
+    requete = urllib.request.Request(url, data=corps, method="POST",
+                                     headers={"x-goog-api-key": cle, "Content-Type": "application/json"})
+    for essai in range(3):  # le service répond parfois 503 (surcharge) ou 429 (trop de requêtes)
+        try:
+            with urllib.request.urlopen(requete, timeout=delai) as r:
+                reponse = json.loads(r.read())
+            break
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 503) or essai == 2:
+                raise
+            time.sleep(5 * (essai + 1))
+    return json.loads(reponse["candidates"][0]["content"]["parts"][0]["text"])
+
+
 def avis_gemini(texte: str) -> tuple[str, float] | None:
     """Second avis de Gemini (Google). Le texte est masqué avant l'envoi. Renvoie (type, confiance) ou None."""
     global ERREUR_IA
@@ -326,23 +348,8 @@ def avis_gemini(texte: str) -> tuple[str, float] | None:
                 "Le texte vient d'une reconnaissance de caractères et peut contenir des fautes. "
                 "Certains numéros sont remplacés par [IBAN], [numéro], [e-mail] ou [téléphone]. "
                 'Si le texte ne permet pas de décider, réponds "inconnu".')
-    corps = json.dumps({"systemInstruction": {"parts": [{"text": consigne}]},
-                        "contents": [{"role": "user", "parts": [{"text": masquer(texte)[:4000]}]}],
-                        "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}).encode()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODELE_GEMINI}:generateContent"
-    requete = urllib.request.Request(url, data=corps, method="POST",
-                                     headers={"x-goog-api-key": cle, "Content-Type": "application/json"})
     try:
-        for essai in range(3):  # le service répond parfois 503 (surcharge) ou 429 (trop de requêtes)
-            try:
-                with urllib.request.urlopen(requete, timeout=30) as r:
-                    reponse = json.loads(r.read())
-                break
-            except urllib.error.HTTPError as e:
-                if e.code not in (429, 503) or essai == 2:
-                    raise
-                time.sleep(5 * (essai + 1))
-        rep = json.loads(reponse["candidates"][0]["content"]["parts"][0]["text"])
+        rep = appeler_gemini(consigne, masquer(texte)[:4000], cle)
         code = rep.get("type")
         if code in NOMS:
             return code, float(rep.get("confiance", 0.5))

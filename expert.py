@@ -12,13 +12,20 @@ pieces_a_fournir.csv (avec Excel).
 Le PDF envoyé par l'assuré depuis « Mes factures » contient une fiche de suivi (fenyx.json) : quand l'expert
 dépose ce PDF, le bon dossier est retrouvé et mis à jour.
 
-L'expert peut aussi déposer un inventaire des biens (modèle MAIF rempli) : un dossier est créé. Chaque dossier a
-un lien secret (/lien/<clé>) à donner à l'assuré : « Mes factures » y lit les pièces demandées et y dépose les
-siennes. Par défaut le lien ne marche que sur cet ordinateur ; l'expert peut l'ouvrir au réseau Wi-Fi.
+L'expert peut aussi déposer un inventaire des biens (modèle MAIF rempli) : un dossier est créé.
+
+Chaque dossier porte l'adresse e-mail de l'assuré. Quand il se connecte à « Mes factures » avec cette adresse, l'outil
+trouve le dossier tout seul (/assure), y lit les pièces demandées et y dépose les siennes (/lien/<clé>, une clé que
+personne n'a à copier). Par défaut, cela marche sur cet ordinateur ; l'expert peut l'ouvrir au réseau Wi-Fi, et
+accepte alors chaque nouvel ordinateur.
+
+Quand toutes les pièces obligatoires sont validées, l'expert peut générer un rapport (rapport.py) : Gemini rédige un
+projet, l'expert le relit et le corrige, puis crée le PDF.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
 import datetime as dt
 import hashlib
@@ -28,6 +35,7 @@ import mimetypes
 import os
 import re
 import secrets
+import socket
 import subprocess
 import sys
 import threading
@@ -39,12 +47,14 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import inventaire as moteur_inventaire
-from tableau_de_bord import (FICHIER_SUIVI, SIGNATURES, PdfReader, _Gestionnaire, _Serveur, _texte, ip_reseau_local,
+from compte import FICHIER_COMPTE, nettoyer_adresse
+from tableau_de_bord import (APPEL_WIFI, FICHIER_SUIVI, PORT_WIFI, SIGNATURES, PdfReader, _Gestionnaire, _Serveur, _texte,
+                             code_demande, ip_reseau_local,
                              nom_de_fichier_sur, normaliser, vers_corbeille)
 
 APP_ID = "fenyx-expert"
 PORTS = (8785, 8786, 8787, 0)
-PORT_RESEAU = 8795               # fixe, pour que les liens déjà donnés restent valables
+ATTENTE_DEMANDE = 60             # secondes sans nouvelle avant d'oublier une demande d'accès
 RE_CLE = re.compile(r"[A-Za-z0-9_-]{32}")
 ICI = Path(__file__).resolve().parent
 NOM_RACINE = "Dossiers sinistrés"
@@ -56,6 +66,9 @@ ETAPES = ("a_contacter", "en_attente", "en_cours", "a_verifier", "complet", "clo
 CHAMPS = {"nom": 120, "telephone": 40, "email": 200, "adresse": 300, "assureur": 120, "numero": 80, "notes": 5000}
 RE_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 RE_ID = re.compile(r"[0-9a-f]{12}")
+FICHIER_CLE = FICHIER_COMPTE.with_name("gemini.txt")  # clé Gemini saisie par l'expert, hors du projet et des dossiers
+RE_CLE_GEMINI = re.compile(r"[A-Za-z0-9_.-]{20,200}")
+NOM_RAPPORT = "Rapport d'expertise.pdf"
 
 
 def analyser_piece(fichier: Path, code: str) -> dict | None:
@@ -206,7 +219,10 @@ def _cle_nom(v: str) -> tuple[str, ...]:
 
 
 class EspaceExpert:
-    def __init__(self, racine: Path):
+    def __init__(self, racine: Path, cle_gemini: str = "", fichier_cle: Path | None = None):
+        self.cle_gemini = cle_gemini    # sert seulement au rapport, jamais au second avis sur les pièces
+        self.fichier_cle = fichier_cle  # None : la clé saisie n'est pas gardée (démonstration, tests)
+        self._rapports: set[str] = set()  # dossiers dont le rapport est en cours de rédaction
         racine.mkdir(parents=True, exist_ok=True)
         self.racine = racine.resolve()
         self.jeton = secrets.token_urlsafe(32)
@@ -214,8 +230,10 @@ class EspaceExpert:
         self._serveur: _Serveur | None = None
         self._serveur_reseau: _Serveur | None = None
         self.ip: str | None = None  # forcée pour les tests ; sinon détectée
-        self.port_reseau = PORT_RESEAU
-        self.reseau: str | None = None  # « adresse:port » quand les liens sont ouverts au Wi-Fi
+        self.port_reseau = PORT_WIFI
+        self.reseau: str | None = None  # « adresse:port » quand l'accès est ouvert au Wi-Fi
+        self._annonce: socket.socket | None = None  # répond aux « Mes factures » qui cherchent l'expert sur le Wi-Fi
+        self._demandes: dict[str, dict] = {}        # ordinateurs du Wi-Fi qui attendent l'accord de l'expert
         self._verrou = threading.RLock()
         self._derniere = time.monotonic()
 
@@ -244,28 +262,79 @@ class EspaceExpert:
         (chemin / "pieces").mkdir(parents=True, exist_ok=True)
         temporaire = chemin / (NOM_SUIVI + ".tmp")
         temporaire.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-        os.replace(temporaire, chemin / NOM_SUIVI)  # jamais de suivi à moitié écrit
+        for essai in range(6):
+            try:
+                os.replace(temporaire, chemin / NOM_SUIVI)  # jamais de suivi à moitié écrit
+                break
+            except PermissionError:  # fichier tenu un instant par Windows (antivirus, indexation)
+                if essai == 5:
+                    raise
+                time.sleep(0.1)
 
     def donnees(self) -> dict:
         with self._verrou:
-            return {"dossiers": [{**d, "resume": resumer(d)} for _, d in self._tous()],
-                    "delai_relance": DELAI_RELANCE, "reseau": self.reseau}
+            self._oublier_demandes()
+            attente = lambda d: [{"demande": k, "code": code_demande(k)} for k, v in self._demandes.items()
+                                 if v["id"] == d["id"] and v["accord"] is None]
+            return {"dossiers": [{**{k: v for k, v in d.items() if k != "cle"}, "resume": resumer(d), "demandes": attente(d)}
+                                 for _, d in self._tous()],
+                    "delai_relance": DELAI_RELANCE, "reseau": self.reseau, "gemini": bool(self.cle_gemini)}
 
-    # -- lien donné à l'assuré -----------------------------------------------------
-    def lien(self, corps: dict) -> dict:
+    # -- accès de l'assuré ---------------------------------------------------------
+    def acces(self, corps: dict) -> dict:
+        """Réglage du Wi-Fi, ou réponse de l'expert à un ordinateur qui demande l'accès."""
         if "reseau" in corps:
             self.ouvrir_reseau() if corps["reseau"] else self.fermer_reseau()
             (self.racine / "reglages.json").write_text(json.dumps({"reseau": bool(self.reseau)}), encoding="utf-8")
-        chemin, d = self._trouver(corps.get("id"))
-        if corps.get("couper"):
-            if d.get("cle"):
-                d.update(cle="", relie_le="")
-                self._noter(d, "note", "Lien de l'assuré coupé")
-                self._ecrire(chemin, d)
-        elif not d.get("cle"):
+        elif corps.get("demande"):
+            v = self._demandes.get(corps["demande"])
+            if not v:
+                raise Refus(409, "Cette demande a expiré. L'assuré doit relancer la recherche dans « Mes factures ».")
+            v["accord"] = corps.get("accepter") is True
+        return {}
+
+    def _oublier_demandes(self) -> None:
+        limite = time.monotonic() - ATTENTE_DEMANDE
+        self._demandes = {k: v for k, v in self._demandes.items() if v["vu"] > limite}
+
+    def _par_adresse(self, adresse: str) -> tuple[Path, dict] | None:
+        """Le dossier ouvert avec cette adresse, sinon le dernier clôturé."""
+        siens = [(c, d) for c, d in self._tous() if nettoyer_adresse(d["email"]) == adresse]
+        return max(siens, key=lambda x: (not x[1]["clos_le"], x[1]["cree_le"]), default=None)
+
+    def connexion_assure(self, corps: dict, distant: bool) -> dict:
+        """« Mes factures » demande le dossier de l'adresse connectée. Par le Wi-Fi, l'expert doit accepter l'ordinateur :
+        n'importe qui peut taper une adresse. La réponse y est la même quand aucun dossier n'existe."""
+        adresse = nettoyer_adresse(corps.get("adresse"))
+        if not adresse:
+            raise Refus(400, "Adresse e-mail non valable.")
+        trouve = self._par_adresse(adresse)
+        if distant:
+            demande = corps.get("demande")
+            if not isinstance(demande, str) or not RE_CLE.fullmatch(demande):
+                raise Refus(400, "Demande non valable.")
+            self._oublier_demandes()
+            if not trouve:
+                return {"attente": True}
+            d, connue = trouve[1], corps.get("cle")
+            if not (isinstance(connue, str) and RE_CLE.fullmatch(connue) and d.get("cle") and secrets.compare_digest(connue, d["cle"])):
+                v = self._demandes.get(demande)
+                if v is None:
+                    if sum(x["id"] == d["id"] for x in self._demandes.values()) >= 3:
+                        return {"attente": True}
+                    v = self._demandes[demande] = {"id": d["id"], "accord": None}
+                v["vu"] = time.monotonic()
+                if v["accord"] is False:
+                    raise Refus(403, "Votre expert a refusé cette demande. Contactez-le pour vérifier votre adresse e-mail.")
+                if not v["accord"] or v["id"] != d["id"]:
+                    return {"attente": True}
+        elif not trouve:
+            raise Refus(404, "Aucun dossier n'est ouvert avec cette adresse.")
+        chemin, d = trouve
+        if not d.get("cle"):
             d["cle"] = secrets.token_urlsafe(24)
             self._ecrire(chemin, d)
-        return {}
+        return {"cle": d["cle"]}
 
     def ouvrir_reseau(self) -> None:
         if self._serveur_reseau:
@@ -273,15 +342,39 @@ class EspaceExpert:
         ip = self.ip or ip_reseau_local()
         if not ip:
             raise Refus(409, "Cet ordinateur n'est connecté à aucun réseau Wi-Fi.")
-        gestionnaire = type("GestionnaireLien", (_GestionnaireExpert,), {"tdb": self, "distant": True})
+        gestionnaire = type("GestionnaireWifi", (_GestionnaireExpert,), {"tdb": self, "distant": True})
         try:
             self._serveur_reseau = _Serveur((ip, self.port_reseau), gestionnaire)
         except OSError:
             raise Refus(409, "L'accès par le Wi-Fi n'a pas pu être ouvert. Redémarrez l'espace expert, puis réessayez.") from None
         self.reseau = f"{ip}:{self._serveur_reseau.server_address[1]}"
         threading.Thread(target=self._serveur_reseau.serve_forever, daemon=True).start()
+        self._annonce = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            self._annonce.bind((ip, self.port_reseau))
+        except OSError:
+            self.fermer_reseau()
+            raise Refus(409, "L'accès par le Wi-Fi n'a pas pu être ouvert. Redémarrez l'espace expert, puis réessayez.") from None
+        threading.Thread(target=self._repondre, args=(self._annonce, self._serveur_reseau.server_address[1]), daemon=True).start()
+
+    @staticmethod
+    def _repondre(prise: socket.socket, port: int) -> None:
+        """Indique seulement qu'un espace expert est ouvert ici ; rien sur les dossiers."""
+        while True:
+            try:
+                message, de = prise.recvfrom(64)
+                if message == APPEL_WIFI:
+                    prise.sendto(b"%s %d" % (APPEL_WIFI, port), de)
+            except ConnectionResetError:  # Windows : le précédent destinataire est déjà parti
+                continue
+            except OSError:
+                return  # accès refermé
 
     def fermer_reseau(self) -> None:
+        annonce, self._annonce = self._annonce, None
+        if annonce:
+            annonce.close()
+        self._demandes.clear()
         serveur, self._serveur_reseau, self.reseau = self._serveur_reseau, None, None
         if serveur:
             serveur.shutdown()
@@ -292,13 +385,13 @@ class EspaceExpert:
             for chemin, d in self._tous():
                 if d.get("cle") and secrets.compare_digest(d["cle"], cle):
                     return chemin, d
-        raise Refus(404, "Ce lien n'est plus valable. Demandez un nouveau lien à votre expert.")
+        raise Refus(404, "Ce dossier n'est plus relié à votre adresse. Contactez votre expert.")
 
     @staticmethod
     def vue_assure(d: dict) -> dict:
         """Seules informations visibles par l'assuré : ni notes, ni historique, ni pièces de l'assureur."""
         return {"nom": d["nom"], "numero": d["numero"], "date_sinistre": d["date_sinistre"],
-                "clos": bool(d["clos_le"]), "inventaire": bool(d.get("inventaire_pdf")),
+                "clos": bool(d["clos_le"]), "inventaire": d.get("inventaire_id", "") if d.get("inventaire_pdf") else "",
                 "pieces": [{**{k: p[k] for k in ("code", "nom", "de", "obligatoire", "aide", "statut", "motif")}, "nb": len(p["fichiers"])}
                            for p in d["pieces"] if p["de"] != "Assureur" and p["statut"] != "sans_objet"]}
 
@@ -306,7 +399,7 @@ class EspaceExpert:
         chemin, d = self.par_cle(cle)
         if not d.get("relie_le"):
             d["relie_le"] = maintenant()
-            self._noter(d, "lien", "L'assuré a relié « Mes factures » à ce dossier")
+            self._noter(d, "lien", "L'assuré s'est connecté à « Mes factures »")
             self._ecrire(chemin, d)
         return self.vue_assure(d)
 
@@ -354,6 +447,18 @@ class EspaceExpert:
             d["pret"] = corps["pret"] is True
         if not d["nom"]:
             raise Refus(400, "Indiquez le nom de l'assuré.")
+        if not ident or "email" in corps:
+            avant = self._trouver(ident)[1]["email"] if ident else ""
+            d["email"] = nettoyer_adresse(d["email"])
+            if not d["email"]:
+                raise Refus(400, "Indiquez l'adresse e-mail de l'assuré : c'est avec elle qu'il accède à son dossier.")
+            autre = next((x for _, x in self._tous() if x["id"] != ident and not x["clos_le"] and nettoyer_adresse(x["email"]) == d["email"]), None)
+            if autre and not d["clos_le"]:
+                raise Refus(409, f"Cette adresse est déjà celle du dossier en cours de {autre['nom']}.")
+            if avant and nettoyer_adresse(avant) != d["email"]:  # l'ancienne adresse perd l'accès
+                d.update(cle="", relie_le="")
+                self._noter(d, "note", "Adresse e-mail de l'assuré changée")
+        d["cle"] = d.get("cle") or secrets.token_urlsafe(24)
         ajuster_pieces(d, lire_referentiel())
         if chemin is None:
             chemin = self.racine / f"{nom_de_fichier_sur(d['nom'])} ({d['id'][:4]})"
@@ -411,6 +516,71 @@ class EspaceExpert:
         self._ecrire(chemin, d)
         return {}
 
+    # -- rapport -------------------------------------------------------------------
+    def generer_rapport(self, corps: dict) -> dict:
+        """Projet de rapport rédigé par Gemini. Appelé sans le verrou : la réponse peut prendre une minute."""
+        import rapport
+        nouvelle = _texte(corps.get("cle"), 200).strip()
+        if nouvelle and not RE_CLE_GEMINI.fullmatch(nouvelle):
+            raise Refus(400, "Cette clé Gemini n'est pas valable. Copiez-la en entier, sans espace.")
+        cle = nouvelle or self.cle_gemini
+        if not cle:
+            raise Refus(400, "Indiquez votre clé Gemini.")
+        with self._verrou:
+            chemin, d = self._trouver(corps.get("id"))
+            r = resumer(d)
+            if r["manquantes"] or r["a_verifier"]:
+                raise Refus(409, "Le rapport se génère quand toutes les pièces obligatoires sont validées.")
+            if d["id"] in self._rapports:
+                raise Refus(409, "Le rapport de ce dossier est déjà en cours de rédaction.")
+            self._rapports.add(d["id"])
+        debut = maintenant()
+        try:
+            projet = rapport.rediger(rapport.rassembler(d, chemin), cle)
+        except rapport.ErreurRapport as e:
+            raise Refus(502, str(e)) from None
+        finally:
+            with self._verrou:
+                self._rapports.discard(d["id"])
+        with self._verrou:
+            if nouvelle:  # gardée seulement si elle a fonctionné
+                self.cle_gemini = nouvelle
+                if self.fichier_cle:
+                    self.fichier_cle.parent.mkdir(parents=True, exist_ok=True)
+                    self.fichier_cle.write_text(nouvelle, encoding="utf-8")
+            chemin, d = self._trouver(corps.get("id"))  # le dossier a pu changer entre-temps
+            d["rapport"] = {**projet, "genere_le": debut, "pdf_le": "",
+                            "modele": rapport.ia_documents.MODELE_GEMINI}
+            self._noter(d, "rapport", "Projet de rapport rédigé avec Gemini")
+            self._ecrire(chemin, d)
+        return {"id": d["id"]}
+
+    def enregistrer_rapport(self, corps: dict) -> dict:
+        """Textes relus par l'expert : le PDF est créé (ou remplacé) dans le dossier de l'assuré."""
+        import rapport
+        chemin, d = self._trouver(corps.get("id"))
+        if not d.get("rapport"):
+            raise Refus(409, "Générez d'abord le rapport.")
+        parties = rapport.nettoyer_parties(corps.get("parties"))
+        try:
+            pdf = rapport.construire_pdf(d, parties, _texte(corps.get("expert"), 200).strip(), d["rapport"]["modele"])
+        except rapport.ErreurRapport as e:
+            raise Refus(500, str(e)) from None
+        try:
+            (chemin / NOM_RAPPORT).write_bytes(pdf)
+        except PermissionError:
+            raise Refus(409, "Le rapport est ouvert dans un autre logiciel. Fermez-le, puis réessayez.") from None
+        d["rapport"].update(parties=parties, a_controler=[], pdf_le=maintenant())
+        self._noter(d, "rapport", "Rapport relu et enregistré en PDF")
+        self._ecrire(chemin, d)
+        return {}
+
+    def pdf_rapport(self, ident: str) -> bytes | None:
+        try:
+            return (self._trouver(ident)[0] / NOM_RAPPORT).read_bytes()
+        except (Refus, OSError):
+            return None
+
     def supprimer(self, corps: dict) -> dict:
         chemin, _ = self._trouver(corps.get("id"))
         if not vers_corbeille(chemin):
@@ -461,7 +631,7 @@ class EspaceExpert:
         self._ecrire(chemin, d)
         return {"id": ident}
 
-    def importer_inventaire(self, donnees: bytes, nom: str, ident: str) -> dict:
+    def importer_inventaire(self, donnees: bytes, nom: str, ident: str, infos: dict | None = None) -> dict:
         """Inventaire des biens rempli : crée le dossier (ou complète celui qui est ouvert)."""
         try:
             lu = moteur_inventaire.lire_inventaire(donnees)
@@ -477,7 +647,9 @@ class EspaceExpert:
                     return {"id": d["id"], "nom": d["nom"], "deja": True}
         cree = not ident or ident == "nouveau"
         if cree:
-            ident = self.enregistrer(deviner(lu))["id"]
+            if not infos:  # l'inventaire n'indique pas l'adresse e-mail : l'expert complète d'abord
+                return {"a_completer": {**deviner(lu), "biens": len(lu["biens"])}}
+            ident = self.enregistrer({**deviner(lu), **infos, "id": None})["id"]
         chemin, d = self._trouver(ident)
         d["inventaire_pdf"] = self._ranger(chemin, donnees, nom)
         d["inventaire_id"] = empreinte
@@ -488,7 +660,6 @@ class EspaceExpert:
             if p["code"] == "inventaire":
                 p["statut"] = "validee"  # déposé par l'expert lui-même
         self._noter(d, "piece", f"Inventaire ajouté : {len(d['biens'])} biens")
-        d["cle"] = d.get("cle") or secrets.token_urlsafe(24)
         self._ecrire(chemin, d)
         return {"id": ident, "nom": d["nom"], "cree": cree, "biens": len(d["biens"])}
 
@@ -496,12 +667,13 @@ class EspaceExpert:
     def _justifies(d: dict) -> int:
         return len({b for j in d["justificatifs"] for b in j.get("biens", [])} & {b["id"] for b in d.get("biens", [])})
 
-    def importer(self, donnees: bytes, nom: str, ident: str, complet: bool = False) -> dict:
+    def importer(self, donnees: bytes, nom: str, ident: str, complet: bool = False, infos: dict | None = None) -> dict:
         """PDF préparé par l'assuré avec « Mes factures ». ident : dossier choisi, « nouveau », ou vide (à retrouver).
-        complet : envoi par le lien, qui contient toujours tout le dossier (ce que l'assuré a retiré disparaît)."""
+        infos : ce que l'expert a saisi pour un nouveau dossier ; sans elles, rien n'est créé (« a_completer »).
+        complet : envoi direct depuis « Mes factures », qui contient toujours tout le dossier (ce que l'assuré a retiré disparaît)."""
         fiche = lire_fiche(donnees)
         if fiche is None:
-            return self.importer_inventaire(donnees, nom, ident)
+            return self.importer_inventaire(donnees, nom, ident, infos)
         tous = self._tous()
         if not ident:
             candidats = [d for _, d in tous if fiche["numero"] and _cle(d["numero"]) == _cle(fiche["numero"])]
@@ -512,8 +684,10 @@ class EspaceExpert:
                 return {"choix": {"nom": fiche["nom"], "numero": fiche["numero"], "nb": len(fiche["justificatifs"])}}
             ident = candidats[0]["id"]
         if ident == "nouveau":
-            ident = self.enregistrer({"nom": fiche["nom"] or "Assuré à identifier", "numero": fiche["numero"],
-                                      "date_sinistre": fiche["date_sinistre"]})["id"]
+            connu = {k: fiche[k] for k in ("nom", "numero", "date_sinistre")}
+            if not infos:
+                return {"a_completer": connu}
+            ident = self.enregistrer({**connu, **infos, "id": None})["id"]
         chemin, d = self._trouver(ident)
         for k in ("numero", "date_sinistre"):
             d[k] = d[k] or fiche[k]
@@ -622,17 +796,10 @@ def construire_page(donnees: dict, jeton: str) -> str:
             .replace('"__JETON__"', json.dumps(jeton)).replace("/*__DONNEES__*/null", js))
 
 
-PAGE_LIEN = """<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Votre dossier après l'incendie</title><style>body{font:18px/1.55 "Segoe UI",system-ui,sans-serif;background:#f2f7fd;color:#10264d;margin:0;padding:24px 16px}
-main{max-width:560px;margin:8vh auto;background:#fff;border:1px solid #cddded;border-radius:16px;padding:30px}h1{font-size:26px;line-height:1.25;margin:0 0 12px}
-p{margin:12px 0}.b{display:inline-block;background:#0f4fa8;color:#fff;font-weight:600;text-decoration:none;border-radius:10px;padding:13px 22px;margin:8px 0}
-.n{color:#40557a;font-size:16px}input{width:100%;box-sizing:border-box;font:15px monospace;padding:10px;border:1.5px solid #7890b1;border-radius:9px}</style></head><body><main>__CORPS__</main></body></html>"""
-
-
 class _GestionnaireExpert(_Gestionnaire):
     tdb: EspaceExpert
 
-    # -- lien de l'assuré : la clé secrète du lien tient lieu d'autorisation ------------
+    # -- échanges avec « Mes factures » : la clé du dossier tient lieu d'autorisation ------------
     def _lien(self, corps: bytes | None = None) -> None:
         url = urlparse(self.path)
         morceaux = url.path.split("/")  # ["", "lien", clé, action]
@@ -653,21 +820,8 @@ class _GestionnaireExpert(_Gestionnaire):
                     return self._json(200, self.tdb.vue_assure(d))
                 if action == "inventaire" and d.get("inventaire_pdf"):
                     return self._envoyer_octets(200, (chemin / "pieces" / d["inventaire_pdf"]).read_bytes(), "application/pdf")
-                if action:
-                    raise Refus(404, "Route inconnue.")
-                lien = f"http://{self.headers.get('Host', '')}/lien/{cle}"
-                corps_page = (f"<h1>Votre dossier après l'incendie</h1><p>Votre expert a préparé un dossier au nom de <b>{html.escape(d['nom'])}</b>. "
-                              f"Vous pouvez y déposer vos documents depuis « Mes factures ».</p>"
-                              f"<p>1. Ouvrez « Mes factures » avec l'icône de votre Bureau.<br>2. Revenez ici et cliquez sur ce bouton.</p>"
-                              f"<a class='b' href='http://127.0.0.1:8765/#relier/{quote(lien, safe='')}'>Ouvrir mon dossier</a>"
-                              f"<p class='n'>Si le bouton ne marche pas, copiez ce lien dans « Mes factures », page « Mon dossier » :</p>"
-                              f"<input readonly onfocus='this.select()' aria-label='Lien' value='{html.escape(lien, quote=True)}'>")
-                return self._envoyer_octets(200, PAGE_LIEN.replace("__CORPS__", corps_page).encode("utf-8"), "text/html; charset=utf-8",
-                                            {"X-Frame-Options": "DENY"})
+                raise Refus(404, "Route inconnue.")
         except Refus as e:
-            if corps is None and not action:
-                return self._envoyer_octets(e.code, PAGE_LIEN.replace("__CORPS__", f"<h1>Lien non valable</h1><p>{html.escape(str(e))}</p>").encode("utf-8"),
-                                            "text/html; charset=utf-8")
             return self._json(e.code, {"erreur": str(e)})
         except OSError:
             return self._json(500, {"erreur": "Le document n'a pas pu être enregistré par l'espace expert."})
@@ -680,7 +834,7 @@ class _GestionnaireExpert(_Gestionnaire):
         url = urlparse(self.path)
         if url.path.startswith("/lien/"):
             return self._lien()
-        if self.distant:  # par le Wi-Fi, rien d'autre que les liens
+        if self.distant:  # par le Wi-Fi, rien d'autre que les échanges avec « Mes factures »
             return self.send_error(404)
         if not self._hote_ok():
             return self.send_error(403)
@@ -695,6 +849,9 @@ class _GestionnaireExpert(_Gestionnaire):
             if f is None:
                 return self.send_error(404)
             return self._envoyer_octets(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "application/octet-stream")
+        if url.path == "/rapport":
+            pdf = self.tdb.pdf_rapport(parse_qs(url.query).get("id", [""])[0])
+            return self.send_error(404) if pdf is None else self._envoyer_octets(200, pdf, "application/pdf")
         if url.path == "/api/donnees" and self._jeton_ok():
             return self._json(200, self.tdb.donnees())
         return self.send_error(404)
@@ -714,12 +871,29 @@ class _GestionnaireExpert(_Gestionnaire):
                 with self.tdb._verrou:
                     self.tdb.par_cle(urlparse(self.path).path.split("/")[2])  # clé vérifiée avant de lire le fichier
             except Refus as e:
-                self.close_connection = True
+                self._ignorer_corps()
                 return self._json(e.code, {"erreur": str(e)})
             return self._lien(self.rfile.read(longueur) if longueur > 0 else b"")
+        if urlparse(self.path).path == "/assure":
+            # appelé par « Mes factures », jamais par un navigateur : une page web ne peut pas obtenir la clé
+            if origine or self.headers.get("Sec-Fetch-Site") or not (self.distant or self._hote_ok()):
+                self._ignorer_corps()
+                return self._json(403, {"erreur": "Accès refusé."})
+            try:
+                corps = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 2000)) or b"{}")
+                with self.tdb._verrou:
+                    return self._json(200, self.tdb.connexion_assure(corps if isinstance(corps, dict) else {}, self.distant))
+            except Refus as e:
+                return self._json(e.code, {"erreur": str(e)})
+            except ValueError:
+                return self._json(400, {"erreur": "Requête invalide."})
+            except OSError:
+                return self._json(500, {"erreur": "Le dossier n'a pas pu être ouvert par l'espace expert."})
         if self.distant:
+            self._ignorer_corps()
             return self.send_error(404)
         if not self._hote_ok() or not self._jeton_ok() or (origine and urlparse(origine).netloc not in self._origines()):
+            self._ignorer_corps()
             return self._json(403, {"erreur": "Accès refusé. Rechargez la page."})
         url = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
@@ -733,18 +907,23 @@ class _GestionnaireExpert(_Gestionnaire):
             return self._json(413, {"erreur": f"Ce fichier est trop lourd (maximum {LIMITE_FICHIER // 1048576} Mo)."})
         corps = self.rfile.read(longueur) if longueur > 0 else b""
         try:
-            with self.tdb._verrou:
+            # le rapport prend le verrou lui-même : l'outil reste utilisable pendant que Gemini rédige
+            with contextlib.nullcontext() if url.path == "/api/rapport/generer" else self.tdb._verrou:
                 if envoi:
                     if not corps:
                         raise Refus(400, "Le fichier est vide.")
                     nom = unquote(self.headers.get("X-Nom-Fichier", ""))
+                    infos = json.loads(unquote(self.headers.get("X-Dossier", "")) or "null")
+                    if infos is not None and not isinstance(infos, dict):
+                        raise ValueError
                     r = (self.tdb.joindre(corps, nom, q.get("id", ""), q.get("code", "")) if url.path == "/api/joindre"
-                         else self.tdb.importer(corps, nom, q.get("id", "")))
+                         else self.tdb.importer(corps, nom, q.get("id", ""), infos=infos))
                 else:
                     actions = {"/api/dossier": self.tdb.enregistrer, "/api/piece": self.tdb.piece,
                                "/api/piece/ajouter": self.tdb.ajouter_piece, "/api/contact": self.tdb.contact,
-                               "/api/clore": self.tdb.clore, "/api/lien": self.tdb.lien, "/api/supprimer": self.tdb.supprimer,
+                               "/api/clore": self.tdb.clore, "/api/acces": self.tdb.acces, "/api/supprimer": self.tdb.supprimer,
                                "/api/explorer": self.tdb.explorer, "/api/exemples": self.tdb.exemples,
+                               "/api/rapport/generer": self.tdb.generer_rapport, "/api/rapport": self.tdb.enregistrer_rapport,
                                "/api/quitter": self.tdb.quitter}
                     if url.path not in actions:
                         raise Refus(404, "Route inconnue.")
@@ -793,7 +972,11 @@ def main() -> None:
     elif deja_ouvert():
         webbrowser.open(f"http://127.0.0.1:{PORTS[0]}/")
     else:
-        EspaceExpert(args.dossier or dossier_bureau() / NOM_RACINE).lancer()
+        try:
+            cle = FICHIER_CLE.read_text(encoding="utf-8").strip()
+        except (OSError, ValueError):
+            cle = ""
+        EspaceExpert(args.dossier or dossier_bureau() / NOM_RACINE, cle or os.environ.get("GEMINI_API_KEY", "").strip(), FICHIER_CLE).lancer()
 
 
 if __name__ == "__main__":

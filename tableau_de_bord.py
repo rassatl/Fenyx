@@ -73,6 +73,7 @@ FICHIER_LIEN = ".lien_expert.json"           # dossier de l'expert auquel cet ou
 FICHIER_SUIVI = "fenyx.json"                 # fiche jointe au PDF du dossier, lue par l'espace expert
 DOSSIER_INVENTAIRE = "Mon inventaire"        # inventaire des biens rempli par l'assuré (PDF)
 MODELE = Path(__file__).with_name("modele_tableau_de_bord.html")
+MODELE_CONNEXION = Path(__file__).with_name("modele_connexion.html")
 LIMITE_ENVOI = 18 * 1024 * 1024  # Gmail : 25 Mo encodage compris ≈ 18 Mo de fichiers
 LIMITE_AJOUT = 25 * 1024 * 1024  # taille maximale d'un document ajouté à la main
 TYPES_DOCUMENT = {  # nature d'un justificatif du dossier
@@ -381,6 +382,14 @@ def construire_html(donnees: dict, jeton: str = "", acces: str = "fichier") -> s
             .replace("/*__DONNEES__*/null", js))
 
 
+def construire_page_connexion(proposition: str, jeton: str) -> str:
+    """Écran de connexion : reprend l'icône et les styles de la page principale."""
+    tete = MODELE.read_text(encoding="utf-8").partition("</head>")[0]
+    styles = "\n".join(re.findall(r'<link rel="icon"[^>]*>|<style>.*?</style>', tete, re.S))
+    return (MODELE_CONNEXION.read_text(encoding="utf-8").replace("<!--__STYLES__-->", styles)
+            .replace('"__JETON__"', json.dumps(jeton)).replace("__PROPOSITION__", proposition))
+
+
 def ecrire_html(racine: Path, adresse: str, script: Path) -> Path:
     """Génère la page autonome à la racine du dossier (consultation d'un double-clic)."""
     racine.mkdir(parents=True, exist_ok=True)
@@ -659,8 +668,11 @@ le code avec ce téléphone.</p></main></body></html>"""
 
 
 # ---------------------------------------------------------------------------
-# Lien avec l'espace expert (expert.py)
+# Lien avec l'espace expert (expert.py) : le dossier est retrouvé avec l'adresse e-mail connectée
 # ---------------------------------------------------------------------------
+PORTS_EXPERT = (8785, 8786, 8787)   # espace expert ouvert sur le même ordinateur
+PORT_WIFI = 8795                    # espace expert ouvert au Wi-Fi
+APPEL_WIFI = b"fenyx-expert"
 RE_LIEN = re.compile(r"https?://[A-Za-z0-9.-]+(?::\d{1,5})?/lien/[A-Za-z0-9_-]{32}")
 
 
@@ -675,10 +687,55 @@ class _SansRedirection(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def code_demande(demande: str) -> str:
+    """Code à 4 chiffres affiché sur les deux ordinateurs : l'expert vérifie qu'il accepte le bon."""
+    return f"{int(hashlib.sha256(demande.encode()).hexdigest(), 16) % 10000:04}"
+
+
+def chercher_experts(ip: str, cibles: tuple[str, ...] = (), duree: float = 1.5) -> list[str]:
+    """Espaces experts ouverts sur le Wi-Fi (« adresse:port »). Aucune information personnelle n'est envoyée."""
+    trouves: list[str] = []
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as prise:
+        prise.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        prise.bind((ip, 0))
+        for cible in cibles or ("255.255.255.255", ip.rpartition(".")[0] + ".255"):
+            try:
+                prise.sendto(APPEL_WIFI, (cible, PORT_WIFI))
+            except OSError:
+                continue
+        fin = time.monotonic() + duree
+        while (reste := fin - time.monotonic()) > 0 and len(trouves) < 5:
+            prise.settimeout(reste)
+            try:
+                reponse, (adresse, _) = prise.recvfrom(64)
+            except ConnectionResetError:
+                continue
+            except OSError:
+                break
+            m = re.fullmatch(re.escape(APPEL_WIFI) + rb" (\d{2,5})", reponse)
+            if m and (hote := f"{adresse}:{int(m[1])}") not in trouves:
+                trouves.append(hote)
+    return trouves
+
+
+def demander_cle(hote: str, demande: dict, attente: float = 8) -> str | None:
+    """Clé du dossier ouvert avec cette adresse e-mail, ou None tant que l'expert n'a pas accepté (Wi-Fi)."""
+    try:
+        r = json.loads(_interroger(f"http://{hote}/assure", json.dumps(demande).encode(), "", attente))
+        cle = r.get("cle")
+        return cle if isinstance(cle, str) and RE_LIEN.fullmatch(f"http://{hote}/lien/{cle}") else None
+    except (ValueError, AttributeError):
+        raise ErreurExpert(502, "La réponse de l'espace expert n'a pas pu être lue.") from None
+
+
 def appeler_expert(lien: str, action: str, corps: bytes | None = None, nom: str = "", attente: float = 60) -> bytes:
     if not RE_LIEN.fullmatch(lien):
-        raise ErreurExpert(400, "Ce lien n'est pas celui d'un dossier d'expert. Copiez-le en entier.")
-    requete = urllib.request.Request(f"{lien}/{action}", data=corps, headers={
+        raise ErreurExpert(400, "Le dossier de l'expert n'est pas valable.")
+    return _interroger(f"{lien}/{action}", corps, nom, attente)
+
+
+def _interroger(url: str, corps: bytes | None, nom: str, attente: float) -> bytes:
+    requete = urllib.request.Request(url, data=corps, headers={
         "X-Nom-Fichier": quote(nom), "Content-Type": "application/octet-stream"})
     try:
         with urllib.request.build_opener(urllib.request.ProxyHandler({}), _SansRedirection).open(requete, timeout=attente) as r:
@@ -688,7 +745,7 @@ def appeler_expert(lien: str, action: str, corps: bytes | None = None, nom: str 
             message = _texte(json.loads(e.read(10_000))["erreur"], 300)
         except (ValueError, KeyError, TypeError):
             message = "L'espace expert a refusé la demande."
-        raise ErreurExpert(e.code if e.code in (400, 404, 409, 413, 415, 422) else 502, message) from None
+        raise ErreurExpert(e.code if e.code in (400, 403, 404, 409, 413, 415, 422) else 502, message) from None
     except (OSError, ValueError):
         raise ErreurExpert(503, "L'espace de votre expert n'est pas joignable pour le moment. Rien n'est perdu : réessayez plus tard.") from None
 
@@ -702,7 +759,7 @@ def nettoyer_etat_expert(brut: bytes) -> dict:
         date = _texte(e.get("date_sinistre"), 10)
         return {"nom": _texte(e.get("nom"), 120), "numero": _texte(e.get("numero"), 80), 
                 "date_sinistre": date if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) else "", "clos": e.get("clos") is True,
-                "inventaire": e.get("inventaire") is True, "pieces": pieces}
+                "inventaire": _texte(e.get("inventaire"), 16), "pieces": pieces}
     except (ValueError, KeyError, TypeError, AttributeError):
         raise ErreurExpert(502, "La réponse de l'espace expert n'a pas pu être lue.") from None
 
@@ -718,6 +775,9 @@ class _Serveur(ThreadingHTTPServer):
         # HTTPServer cherche le nom réseau de l'adresse (DNS inverse) : jusqu'à 5 s perdues sous Windows
         socketserver.TCPServer.server_bind(self)
         self.server_name, self.server_port = self.server_address[:2]
+
+
+NON_CONNECTE = "Connectez-vous d'abord avec votre adresse e-mail."
 
 
 class _Gestionnaire(SimpleHTTPRequestHandler):
@@ -774,13 +834,20 @@ class _Gestionnaire(SimpleHTTPRequestHandler):
         self._envoyer_octets(code, json.dumps(obj, ensure_ascii=False).encode("utf-8"),
                              "application/json; charset=utf-8")
 
+    def _ignorer_corps(self) -> None:
+        """Lit le corps d'une requête refusée : sinon Windows coupe la connexion et la page ne voit pas la réponse."""
+        try:
+            self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 1_000_000))
+        except (ValueError, OSError):
+            pass
+
     def list_directory(self, path):
         self.send_error(404)
         return None
 
     # -- requêtes ---------------------------------------------------------------
     def do_HEAD(self):
-        if not self._autorise():
+        if not self._autorise() or not self.tdb.adresse:
             return self.send_error(403)
         return super().do_HEAD()
 
@@ -804,6 +871,11 @@ class _Gestionnaire(SimpleHTTPRequestHandler):
             return self.send_error(403)
         if route == "/api/ping" and not self.distant:
             return self._json(200, {"app": APP_ID})
+        if not self.tdb.adresse:  # personne n'est connecté : rien d'autre que l'écran de connexion
+            if route in ("/", "/index.html") and not self.distant:
+                page = construire_page_connexion(self.tdb.compte.proposition() if self.tdb.compte else "", self.tdb.jeton)
+                return self._envoyer_octets(200, page.encode("utf-8"), "text/html; charset=utf-8")
+            return self._json(401, {"erreur": NON_CONNECTE})
         if route in ("/", "/index.html"):
             page = construire_html(self.tdb.donnees(), self.tdb.jeton, "telephone" if self.distant else "local")
             return self._envoyer_octets(200, page.encode("utf-8"), "text/html; charset=utf-8")
@@ -817,6 +889,7 @@ class _Gestionnaire(SimpleHTTPRequestHandler):
                         "synchro_possible": self.tdb.synchroniser is not None}
                 if not self.distant:
                     etat["telephone"] = self.tdb.etat_telephone()
+                    etat["changer_compte"] = self.tdb.compte is not None
                 return self._json(200, etat)
             if route == "/api/synchro":
                 return self._json(200, self.tdb.etat_synchro())
@@ -843,7 +916,11 @@ class _Gestionnaire(SimpleHTTPRequestHandler):
         origine = self.headers.get("Origin")
         if (not self._autorise() or not self._jeton_ok()
                 or (origine and urlparse(origine).netloc not in self._origines())):
+            self._ignorer_corps()
             return self._json(403, {"erreur": "Accès refusé."})
+        if not self.tdb.adresse and urlparse(self.path).path != "/api/connexion":
+            self._ignorer_corps()
+            return self._json(401, {"erreur": NON_CONNECTE})
         if urlparse(self.path).path in ("/api/ajouter", "/api/inventaire", "/api/expert/piece"):  # le corps est le fichier lui-même, pas du JSON
             try:
                 longueur = int(self.headers.get("Content-Length") or 0)
@@ -873,10 +950,15 @@ class _Gestionnaire(SimpleHTTPRequestHandler):
         except ValueError:
             return self._json(400, {"erreur": "Requête invalide."})
         route = urlparse(self.path).path
-        locales = {"/api/explorer", "/api/telephone", "/api/quitter", "/api/expert/apercu", "/api/expert/relier", "/api/expert/delier"}
+        locales = {"/api/explorer", "/api/telephone", "/api/quitter", "/api/expert/chercher",
+                   "/api/connexion", "/api/deconnexion"}
         if self.distant and route in locales:
             return self._json(403, {"erreur": "Disponible uniquement sur l'ordinateur."})
-        if route == "/api/explorer":
+        if route == "/api/connexion":
+            code, reponse = self.tdb.connecter(corps)
+        elif route == "/api/deconnexion":
+            code, reponse = self.tdb.deconnecter()
+        elif route == "/api/explorer":
             code, reponse = self.tdb.ouvrir_explorateur(corps)
         elif route == "/api/envoyer":
             code, reponse = self.tdb.envoyer(corps)
@@ -886,12 +968,10 @@ class _Gestionnaire(SimpleHTTPRequestHandler):
             code, reponse = self.tdb.annuler_synchro()
         elif route == "/api/dossier":
             code, reponse = self.tdb.enregistrer_dossier(corps)
-        elif route == "/api/expert/apercu":
-            code, reponse = self.tdb.apercu_expert(corps)
-        elif route == "/api/expert/relier":
-            code, reponse = self.tdb.relier_expert(corps)
-        elif route == "/api/expert/delier":
-            code, reponse = self.tdb.delier_expert()
+        elif route == "/api/expert/chercher":
+            code, reponse = self.tdb.chercher_expert(corps)
+        elif route == "/api/expert/inventaire":
+            code, reponse = self.tdb.reprendre_inventaire()
         elif route == "/api/expert/dossier":
             code, reponse = self.tdb.vers_expert("dossier")
         elif route == "/api/inventaire/retirer":
@@ -908,10 +988,14 @@ class _Gestionnaire(SimpleHTTPRequestHandler):
 
 
 class TableauDeBord:
+    ports_expert = PORTS_EXPERT
+    cibles_wifi: tuple[str, ...] = ()  # forcées pour les tests ; sinon tout le réseau local
+
     def __init__(self, racine: Path, adresse: str, script: Path, mot_de_passe: str | None = None,
-                 synchroniser: Callable | None = None, ip_telephone: str | None = None):
+                 synchroniser: Callable | None = None, ip_telephone: str | None = None, compte=None):
         self.racine = racine.resolve()
-        self.adresse = adresse
+        self.adresse = adresse  # vide : personne n'est connecté, la page demande l'adresse
+        self.compte = compte    # compte.Compte, ou None si l'adresse est imposée (démonstration, tests)
         self.script = script
         self.jeton = secrets.token_urlsafe(32)
         self.mot_de_passe = (mot_de_passe or os.environ.get("GMAIL_MOT_DE_PASSE_APP", "")).replace(" ", "") or None
@@ -925,6 +1009,8 @@ class TableauDeBord:
         self._verrou = threading.Lock()
         self._verrou_dossier = threading.Lock()
         self._verrou_modif = threading.RLock()  # lecture-modification-écriture du dossier
+        self._verrou_expert = threading.RLock()  # recherche du dossier de l'expert
+        self._demande: dict | None = None        # demande d'accès en attente chez un expert du Wi-Fi
         self._verrou_synchro = threading.Lock()
         self._annuler = threading.Event()
         self._arret = threading.Event()
@@ -934,6 +1020,42 @@ class TableauDeBord:
 
     def activite(self) -> None:
         self._derniere_activite = time.monotonic()
+
+    # -- compte -------------------------------------------------------------------
+    def connecter(self, corps: dict) -> tuple[int, dict]:
+        from compte import nettoyer_adresse
+        if self.compte is None:
+            return 409, {"erreur": "Le compte ne peut pas être changé ici."}
+        adresse = nettoyer_adresse(corps.get("adresse"))
+        if not adresse:
+            return 400, {"erreur": "Cette adresse ne semble pas correcte. Exemple : prenom.nom@gmail.com"}
+        with self._verrou_modif:
+            if self.adresse and self.adresse != adresse:
+                return 409, {"erreur": "Un autre compte est déjà connecté. Rechargez la page (touche F5)."}
+            if not self.adresse:
+                try:
+                    self.racine = self.compte.connecter(adresse).resolve()
+                except OSError as e:
+                    return 500, {"erreur": f"Le dossier de ce compte n'a pas pu être préparé ({e})."}
+                self.adresse = adresse
+        return 200, {"ok": True}
+
+    def deconnecter(self) -> tuple[int, dict]:
+        """Oublie l'adresse et le code. Les factures et le dossier restent sur l'ordinateur."""
+        if self.compte is None:
+            return 409, {"erreur": "Le compte ne peut pas être changé ici."}
+        self._demande = None
+        with self._verrou_expert, self._verrou_modif:
+            with self._verrou_synchro:
+                if self._synchro.get("en_cours"):
+                    return 409, {"erreur": "Une recherche est en cours. Attendez la fin, ou arrêtez-la, avant de changer de compte."}
+                self._synchro = {"en_cours": False}
+                self._journal.clear()
+            self.compte.oublier()
+            self.adresse, self.mot_de_passe = "", None
+            self.jeton = secrets.token_urlsafe(32)  # les onglets restés ouverts ne peuvent plus rien modifier
+        self.desactiver_telephone()
+        return 200, {"ok": True}
 
     # -- recherche dans Gmail (lancée depuis la page) -----------------------------
     def etat_synchro(self) -> dict:
@@ -1074,54 +1196,135 @@ class TableauDeBord:
         except (OSError, ValueError, KeyError, TypeError):
             return None
 
+    def _reponse_expert(self, l: dict, erreur: str = "") -> dict:
+        inv = chemin_inventaire(self.racine, self.adresse)
+        sien = hashlib.sha256(inv.read_bytes()).hexdigest()[:16] if inv.is_file() else ""
+        return {"relie": True, "etat": l["etat"], "vu_le": l["vu_le"], "erreur": erreur,
+                "wifi": not l["lien"].startswith("http://127.0.0.1:"),
+                "autre_inventaire": bool(l["etat"].get("inventaire")) and l["etat"]["inventaire"] != sien,
+                "attente": code_demande(self._demande["demande"]) if self._demande else ""}
+
     def _garder_lien(self, lien: str, etat: dict) -> dict:
         l = {"lien": lien, "etat": etat, "vu_le": dt.datetime.now().isoformat(timespec="seconds")}
         ecrire_fichier_cache(self.racine / FICHIER_LIEN, json.dumps(l, ensure_ascii=False))
-        return {"relie": True, "etat": etat, "vu_le": l["vu_le"], "erreur": ""}
+        return self._reponse_expert(l)
 
     def etat_expert(self) -> dict:
-        l = self._lien_expert()
-        if not l:
-            return {"relie": False}
-        try:
-            return self._garder_lien(l["lien"], nettoyer_etat_expert(appeler_expert(l["lien"], "etat", attente=5)))
-        except ErreurExpert as e:  # dernier état connu
-            return {"relie": True, "etat": l["etat"], "vu_le": l["vu_le"], "erreur": str(e)}
+        """Dossier de l'expert. S'il n'y en a pas encore, cherche celui qui est ouvert avec l'adresse connectée."""
+        with self._verrou_expert:
+            l, reponse = self._lien_expert(), None
+            if l:
+                try:
+                    reponse = self._garder_lien(l["lien"], nettoyer_etat_expert(appeler_expert(l["lien"], "etat", attente=5)))
+                except ErreurExpert as e:
+                    if e.code == 404:  # dossier supprimé, ou adresse changée par l'expert
+                        (self.racine / FICHIER_LIEN).unlink(missing_ok=True)
+                    else:
+                        reponse = self._reponse_expert(l, str(e))  # dernier état connu
+                if reponse and not reponse["etat"]["clos"] and (reponse["wifi"] or not reponse["erreur"]):
+                    return reponse
+            for port in self.ports_expert if self.adresse else ():
+                hote = f"127.0.0.1:{port}"
+                try:
+                    cle = demander_cle(hote, {"adresse": self.adresse}, 1.5)
+                    lien = f"http://{hote}/lien/{cle}"
+                    if cle and not (reponse and l["lien"] == lien):
+                        return self._relier(lien)
+                except ErreurExpert:
+                    continue
+            return reponse or {"relie": False, "attente": code_demande(self._demande["demande"]) if self._demande else "",
+                               "erreur": self._demande_erreur}
 
-    def apercu_expert(self, corps: dict) -> tuple[int, dict]:
-        try:
-            return 200, nettoyer_etat_expert(appeler_expert(str(corps.get("lien") or "").strip(), "etat", attente=8))
-        except ErreurExpert as e:
-            return e.code, {"erreur": str(e)}
+    _demande_erreur = ""
 
-    def relier_expert(self, corps: dict) -> tuple[int, dict]:
-        lien = str(corps.get("lien") or "").strip()
-        avertissement = ""
-        try:
-            etat = nettoyer_etat_expert(appeler_expert(lien, "relier", b"", attente=8))
-            if etat["inventaire"]:
-                code, r = self.ajouter_inventaire(appeler_expert(lien, "inventaire"))
-                if code != 200:
-                    avertissement = f"L'inventaire de l'expert n'a pas été repris : {r['erreur']}"
-        except ErreurExpert as e:
-            return e.code, {"erreur": str(e)}
+    def _relier(self, lien: str) -> dict:
+        """Garde le dossier trouvé et complète celui du sinistré, sans jamais remplacer ce qu'il a déjà."""
+        etat = nettoyer_etat_expert(appeler_expert(lien, "relier", b"", attente=8))
+        reponse = self._garder_lien(lien, etat)
+        if etat["inventaire"] and not chemin_inventaire(self.racine, self.adresse).exists():
+            try:
+                self.ajouter_inventaire(appeler_expert(lien, "inventaire"))
+            except ErreurExpert:
+                pass  # la page propose de le reprendre
+            reponse = self._garder_lien(lien, etat)
         with self._verrou_modif:
             dossier = self.lire_dossier()
-            for k in ("nom", "numero", "date_sinistre"):  # complète sans écraser ce que l'assuré a saisi
+            for k in ("nom", "numero", "date_sinistre"):
                 dossier[k] = dossier[k] or etat[k]
             self._ecrire_dossier(dossier)
-        return 200, {**self._garder_lien(lien, etat), "avertissement": avertissement}
+        return {**reponse, "nouveau": True}
 
-    def delier_expert(self) -> tuple[int, dict]:
-        (self.racine / FICHIER_LIEN).unlink(missing_ok=True)
-        return 200, {"relie": False}
+    def reprendre_inventaire(self) -> tuple[int, dict]:
+        l = self._lien_expert()
+        if not l:
+            return 409, {"erreur": "Aucun dossier d'expert n'est ouvert avec votre adresse."}
+        try:
+            code, r = self.ajouter_inventaire(appeler_expert(l["lien"], "inventaire"))
+        except ErreurExpert as e:
+            return e.code, {"erreur": str(e)}
+        return (200, self._reponse_expert(l)) if code == 200 else (code, r)
+
+    def chercher_expert(self, corps: dict) -> tuple[int, dict]:
+        """L'expert utilise un autre ordinateur du même Wi-Fi : lui demande l'accès, qu'il doit accepter."""
+        self._demande, self._demande_erreur = None, ""
+        if corps.get("annuler"):
+            return 200, self.etat_expert()
+        ip = self.ip_telephone or ip_reseau_local()
+        if not ip:
+            return 409, {"erreur": "Cet ordinateur n'est connecté à aucun réseau Wi-Fi."}
+        try:
+            hotes = chercher_experts(ip, self.cibles_wifi)
+        except OSError:
+            hotes = []
+        if not hotes:
+            return 404, {"erreur": "Aucun espace expert n'a été trouvé sur ce Wi-Fi. Vérifiez que votre expert l'a ouvert et qu'il a autorisé les ordinateurs du même Wi-Fi."}
+        l = self._lien_expert()
+        demande = {"adresse": self.adresse, "demande": secrets.token_urlsafe(24)}
+        if l:  # déjà accepté : l'ordinateur de l'expert a peut-être seulement changé d'adresse
+            demande["cle"] = l["lien"].rpartition("/")[2]
+        self._demande = demande
+        fini = self._suivre_demande(demande, hotes)
+        if not fini:
+            threading.Thread(target=self._attendre_accord, args=(demande, hotes), daemon=True).start()
+        return 200, fini or self.etat_expert()
+
+    def _suivre_demande(self, demande: dict, hotes: list[str]) -> dict | None:
+        for hote in list(hotes):
+            try:
+                cle = demander_cle(hote, demande)
+            except ErreurExpert as e:
+                if e.code == 403:
+                    self._demande_erreur = str(e)
+                if e.code in (400, 403, 404):
+                    hotes.remove(hote)
+                continue
+            if cle:
+                with self._verrou_expert:
+                    if self._demande is not demande:  # annulée, ou compte changé entre-temps
+                        return None
+                    self._demande, self._demande_erreur = None, ""
+                    try:
+                        return self._relier(f"http://{hote}/lien/{cle}")
+                    except ErreurExpert as e:
+                        self._demande_erreur = str(e)
+        return None
+
+    def _attendre_accord(self, demande: dict, hotes: list[str]) -> None:
+        fin = time.monotonic() + 15 * 60
+        while hotes and time.monotonic() < fin and self._demande is demande and not self._arret.wait(3):
+            if self._suivre_demande(demande, hotes):
+                return
+        if self._demande is demande:
+            self._demande = None
+            self._demande_erreur = self._demande_erreur or "Votre expert n'a pas répondu. Relancez la recherche quand il est disponible."
 
     def vers_expert(self, action: str, donnees: bytes = b"", nom_encode: str = "", piece: str = "") -> tuple[int, dict]:
         """Dépose une pièce demandée, ou tout le dossier des justificatifs, dans l'espace de l'expert."""
         from urllib.parse import unquote
         l = self._lien_expert()
         if not l:
-            return 409, {"erreur": "Cet outil n'est relié à aucun dossier d'expert."}
+            return 409, {"erreur": "Aucun dossier d'expert n'est ouvert avec votre adresse."}
+        racine = self.racine
         try:
             if action == "dossier":
                 dossier = self.lire_dossier()
@@ -1131,6 +1334,8 @@ class TableauDeBord:
                 if not any(donnees.startswith(s) for s in SIGNATURES):
                     return 415, {"erreur": "Seuls les photos (JPEG, PNG) et les documents PDF peuvent être envoyés."}
                 etat = appeler_expert(l["lien"], f"piece?code={quote(piece, safe='')}", donnees, unquote(nom_encode), 120)
+            if self.racine != racine:
+                return 409, {"erreur": "Le compte a changé pendant l'envoi. Rechargez la page (touche F5)."}
             reponse = self._garder_lien(l["lien"], nettoyer_etat_expert(etat))
         except ErreurExpert as e:
             return e.code, {"erreur": str(e)}
@@ -1258,7 +1463,8 @@ class TableauDeBord:
             return 401, {"erreur": "Google a refusé ce code d'accès.", "besoin_mot_de_passe": True}
         except (smtplib.SMTPException, OSError) as e:
             return 502, {"erreur": f"L'envoi n'a pas pu aboutir ({e}). Vérifiez la connexion internet."}
-        self.mot_de_passe = mot_de_passe
+        if self.adresse == msg["From"]:  # le compte a pu changer pendant l'envoi
+            self.mot_de_passe = mot_de_passe
         print(f"  Envoyé à {', '.join(destinataires)} : {len(fichiers)} document(s)")
 
         reponse = {"ok": True, "destinataires": destinataires, "nb": len(fichiers)}
@@ -1357,8 +1563,9 @@ class TableauDeBord:
             if ouvrir_navigateur:
                 webbrowser.open("http://127.0.0.1:8765/")
             return
-        print("Préparation de « Mes factures » (aperçus des documents)…")
-        self.donnees()
+        if self.adresse:
+            print("Préparation de « Mes factures » (aperçus des documents)…")
+            self.donnees()
         serveur = self.demarrer()
         url = f"http://127.0.0.1:{self.port}/"
         print(f"\nMes factures : {url}")

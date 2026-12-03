@@ -82,6 +82,7 @@ tr:last-child td{border-bottom:0}
 .fichiers{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:15px;overflow-wrap:anywhere}
 .ia{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap}
 .ia.ok{background:var(--succes-pale);color:var(--succes)}.ia.doute{background:var(--or-pale);color:var(--note)}.ia.non{background:var(--alerte-pale);color:var(--alerte)}
+.alerte-ia{background:var(--or-pale);color:var(--note);border-radius:9px;padding:10px 14px}
 .piece details{position:relative}.piece summary{list-style:none}.piece summary::-webkit-details-marker{display:none}
 .menu{position:absolute;right:0;top:40px;z-index:5;background:var(--surface);border:1px solid var(--bord-fort);border-radius:10px;padding:6px;display:grid;min-width:210px;box-shadow:0 8px 24px rgba(12,32,70,.16)}
 .menu button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:7px}.menu button:hover{background:var(--surface-2)}
@@ -96,6 +97,8 @@ dialog form{display:grid;max-height:calc(100dvh - 40px);grid-template-rows:auto 
 .champs{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}.champs .large{grid-column:1/-1}
 label{font-weight:600;display:block}label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
 label.case{display:flex;gap:10px;align-items:center;font-weight:400}label.case input{width:20px;height:20px;accent-color:var(--accent)}
+.demande{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border:2px solid var(--accent);margin-bottom:20px}.demande>div:first-child{flex:1;min-width:260px}.demande p{margin-top:4px}
+.champs .aide{font-size:15px;color:var(--doux);font-weight:400;margin-top:4px}
 .erreur{background:var(--alerte-pale);color:var(--alerte);border-radius:9px;padding:10px 14px;font-weight:600}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--texte);color:#fff;padding:13px 20px;border-radius:10px;width:max-content;max-width:min(620px,calc(100vw - 24px));z-index:50}
 .toast.rouge{background:var(--alerte)}
@@ -173,15 +176,19 @@ function signaux(r) {
   return s.join("");
 }
 const urgence = d => { const r = d.resume; return (r.etape === "clos" ? 1000 : r.etape === "complet" ? 500 : 0) - (r.en_retard ? 200 : 0) - (r.a_relancer ? 100 : 0) - ({ a_verifier: 60, a_contacter: 50 }[r.etape] || 0) + Math.min(r.jours_restants ?? 40, 40); };
+/* un « Mes factures » installé sur un autre ordinateur attend l'accord de l'expert */
+const demandesHtml = l => l.flatMap(d => d.demandes.map(q => `<section class="carte demande" role="alert"><div><b>Un autre ordinateur demande l'accès au dossier de ${esc(d.nom)}</b>
+  <p>Il est connecté avec ${esc(d.email)} et affiche le code <b>${q.code}</b>. Acceptez seulement si l'assuré vous confirme ce code.</p></div>
+  <div class="ligne"><button class="btn principal petit" data-a="accepter" data-demande="${q.demande}">Accepter</button><button class="btn petit" data-a="refuser" data-demande="${q.demande}">Refuser</button></div></section>`)).join("");
 function rendreListe() {
   document.title = "Espace expert";
   if (!data.dossiers.length) {
-    $("#vue").innerHTML = `<div class="vide"><h1>Aucun dossier pour l'instant</h1><p>Déposez l'inventaire des biens d'un assuré (PDF) : son dossier se crée tout seul. Vous lui donnez ensuite un lien, et il dépose ses documents depuis « Mes factures ».</p>
+    $("#vue").innerHTML = `<div class="vide"><h1>Aucun dossier pour l'instant</h1><p>Déposez l'inventaire des biens d'un assuré (PDF) : son dossier se crée avec la liste des biens. Vous indiquez son adresse e-mail, et il y accède en se connectant à « Mes factures ».</p>
       <div class="ligne"><button class="btn principal" data-a="importer">Déposer un inventaire</button><button class="btn" data-a="nouveau">Créer un dossier vide</button><button class="btn" data-a="exemples">Essayer avec des exemples</button></div></div>`;
     return;
   }
   const exemples = data.dossiers.filter(d => d.exemple).length;
-  $("#vue").innerHTML = `<div class="titre"><div><h1>Mes dossiers</h1><p class="doux">Les plus urgents sont en haut.</p></div>
+  $("#vue").innerHTML = `${demandesHtml(data.dossiers)}<div class="titre"><div><h1>Mes dossiers</h1><p class="doux">Les plus urgents sont en haut.</p></div>
       ${exemples ? `<p class="petit-texte">${pl(exemples, "dossier d'exemple", "dossiers d'exemple")} (personnes inventées). <button class="lien" data-a="retirer-exemples">Retirer les exemples</button></p>` : ""}</div>
     <div class="filtres">${FILTRES.map(([c, nom, f]) => { const n = data.dossiers.filter(f).length; return `<button data-filtre="${c}" aria-pressed="${etat.filtre === c}">${nom} (${n})</button>`; }).join("")}
       <input type="search" id="mots" placeholder="Nom, numéro, assureur…" aria-label="Chercher un dossier" value="${esc(etat.mots)}"></div>
@@ -200,6 +207,48 @@ function rendreLignes() {
         <td class="manque">${r.etape === "clos" ? "" : m.length ? `${esc(m.slice(0, 2).join(", "))}${m.length > 2 ? ` <span class="doux">et ${pl(m.length - 2, "autre", "autres")}</span>` : ""}` : r.a_verifier ? "Rien, mais des pièces sont à vérifier" : "Rien"}</td>
         <td>${r.dernier_contact ? `${jour(r.dernier_contact)}<div class="petit-texte">${pl(r.nb_contacts, "message", "messages")} au total</div>` : `<span class="doux">Jamais</span>`}</td></tr>`;
     }).join("")}</tbody></table></div>`;
+}
+
+/* ---------- rapport ---------- */
+const PARTIES = [["synthese", "Synthèse", 5], ["circonstances", "Circonstances du sinistre", 6], ["dommages", "Dommages et biens déclarés", 6], ["justificatifs", "Analyse des justificatifs", 6],
+  ["points", "Points à vérifier (un par ligne)", 7], ["conclusion", "Conclusion provisoire", 4]];
+const pret = d => !d.resume.manquantes.length && !d.resume.a_verifier;
+const lienRapport = (d, c) => `<a class="btn ${c}" href="/rapport?id=${d.id}" target="_blank" rel="noopener">Ouvrir le rapport</a>`;
+function boutonRapport(d) {
+  if (d.rapport?.pdf_le) return lienRapport(d, "principal");
+  return d.rapport ? `<button class="btn principal" data-a="relire">Relire le rapport</button>` : pret(d) ? `<button class="btn principal" data-a="rapport">Générer le rapport</button>` : "";
+}
+function carteRapport(d) {
+  const r = d.rapport, change = r && d.evenements.some(e => !["note", "rapport"].includes(e.type) && e.le > r.genere_le);
+  return `<section class="carte"><h2>Rapport d'expertise</h2>${!r ? `<p class="doux">${pret(d) ? "Toutes les pièces obligatoires sont validées. Gemini peut rédiger un projet de rapport, que vous relirez avant de créer le PDF." : "Vous pourrez le générer quand toutes les pièces obligatoires seront validées."}</p>`
+    : `<p class="doux">${r.pdf_le ? `Enregistré le ${jour(r.pdf_le)}.` : `Projet rédigé le ${jour(r.genere_le)}. Relisez-le avant de créer le PDF.`}</p>${change ? `<p class="signal">Le dossier a changé depuis : générez le rapport à nouveau pour en tenir compte.</p>` : ""}`}
+    <div class="ligne" style="margin-top:14px">${!r ? (pret(d) ? `<button class="btn petit" data-a="rapport">Générer le rapport</button>` : "") : `${r.pdf_le ? lienRapport(d, "petit") : ""}<button class="btn petit" data-a="relire">${r.pdf_le ? "Corriger" : "Relire"}</button>${pret(d) ? `<button class="btn petit" data-a="rapport">Générer à nouveau</button>` : ""}`}</div></section>`;
+}
+function genererRapport(d) {
+  const champ = `<label>Clé Gemini<input name="cle" type="password" autocomplete="off" spellcheck="false"${data.gemini ? "" : " required"}></label><p class="petit-texte">Elle est gratuite sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>. Elle reste sur cet ordinateur et ne sert qu'aux rapports.</p>`;
+  fenetre(d.rapport ? "Générer le rapport à nouveau" : "Générer le rapport", `<p>Gemini (Google) rédige un projet à partir du dossier. Vous le relirez et le corrigerez avant de créer le PDF.${d.rapport ? " <b>Le texte actuel sera remplacé</b>, avec vos corrections." : ""}</p>
+    <div><b>Envoyé à Google</b><p>La description du sinistre, la liste des biens, les justificatifs, et le texte de la déclaration, du contrat, de l'ordre de mission, des devis, de l'attestation des pompiers et des justificatifs d'entretien ou de relogement.</p></div>
+    <div><b>Non envoyé</b><p>La pièce d'identité, le RIB, les relevés bancaires et les photos. Le nom de l'assuré, son adresse, son e-mail, son téléphone et les longs numéros sont masqués. Un autre nom cité dans un document peut rester visible.</p></div>
+    ${data.gemini ? `<details><summary>Changer de clé Gemini</summary><div style="margin-top:12px">${champ}</div></details>` : champ}`,
+    `<button class="btn principal">Générer le rapport</button>`, async (fd, b) => {
+      const f = $("#fen").querySelector("form"); $("#fen .erreur").hidden = true;
+      b.disabled = true; b.textContent = "Rédaction en cours…"; $("#fen [data-a=fermer]").textContent = "Continuer en arrière-plan";
+      try { await appeler("/api/rapport/generer", { id: d.id, cle: fd.get("cle") }); }
+      catch (e) { if (!f.isConnected || !$("#fen").open) { dire(e.message, true); return "garder"; } b.disabled = false; b.textContent = "Réessayer"; $("#fen details")?.setAttribute("open", ""); throw e; }
+      if (f.isConnected && $("#fen").open) setTimeout(() => relire(trouver(d.id)), 60); else { dire(`Le projet de rapport de ${d.nom} est prêt à relire.`); return "garder"; }
+    });
+}
+function relire(d) {
+  const r = d.rapport; let signature = ""; try { signature = localStorage.getItem("signature") || ""; } catch {}
+  fenetre("Relire le rapport", `<p>Ce texte a été rédigé par une IA : il peut contenir des erreurs. Corrigez ce qu'il faut. Les tableaux et les totaux seront ajoutés par l'outil.</p>
+    ${r.a_controler?.length ? `<p class="alerte-ia"><b>À contrôler.</b> Ces montants ne figurent pas dans le dossier : ${esc(r.a_controler.join(", "))}.</p>` : ""}
+    ${PARTIES.map(([c, t, n]) => `<label>${t}<textarea name="${c}" rows="${n}">${esc([].concat(r.parties[c]).join("\n"))}</textarea></label>`).join("")}
+    <label>Expert<input name="expert" value="${esc(signature)}" placeholder="Nom, cabinet"></label>`,
+    `<button class="btn principal">Créer le PDF</button>`, async fd => {
+      const { expert, ...parties } = Object.fromEntries(fd); try { localStorage.setItem("signature", expert); } catch {}
+      await appeler("/api/rapport", { id: d.id, parties, expert }); dire("Rapport enregistré dans le dossier.");
+    });
+  $("#fen .d-corps").scrollTop = 0;
 }
 
 /* ---------- un dossier ---------- */
@@ -228,9 +277,9 @@ function rendreDossier(d) {
     ["Utiles mais facultatives", p => (p.statut === "manquante" || p.statut === "refusee") && !p.obligatoire], ["Traitées", p => p.statut === "validee" || p.statut === "sans_objet"]];
   const info = (t, v) => v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : "";
   const inv = d.inventaire;
-  $("#vue").innerHTML = `<a href="#">Tous les dossiers</a>
+  $("#vue").innerHTML = `${demandesHtml([d])}<a href="#">Tous les dossiers</a>
     <div class="titre" style="margin-top:10px"><div><h1>${esc(d.nom)}${d.exemple ? `<span class="ex">Exemple</span>` : ""}</h1><p class="doux">Incendie${d.date_sinistre ? ` du ${jour(d.date_sinistre)}` : ""}${d.numero ? ` · n° ${esc(d.numero)}` : ""}</p></div>
-      <div class="ligne">${r.etape === "clos" ? `<button class="btn" data-a="rouvrir">Rouvrir le dossier</button>` : r.etape === "complet" ? `<button class="btn principal" data-a="clore">Clôturer le dossier</button>` : `<button class="btn${r.etape === "a_verifier" ? "" : " principal"}" data-a="message">${r.nb_contacts ? "Relancer l'assuré" : "Demander les pièces"}</button>`}${r.etape === "clos" ? "" : `<button class="btn" data-a="lien">Lien pour l'assuré</button>`}<button class="btn" data-a="modifier">Modifier le dossier</button></div></div>
+      <div class="ligne">${r.etape === "clos" || r.etape === "complet" ? boutonRapport(d) : ""}${r.etape === "clos" ? `<button class="btn" data-a="rouvrir">Rouvrir le dossier</button>` : r.etape === "complet" ? `<button class="btn" data-a="clore">Clôturer le dossier</button>` : `<button class="btn${r.etape === "a_verifier" ? "" : " principal"}" data-a="message">${r.nb_contacts ? "Relancer l'assuré" : "Demander les pièces"}</button>`}${r.etape === "clos" ? "" : `<button class="btn" data-a="acces">Accès de l'assuré</button>`}<button class="btn" data-a="modifier">Modifier le dossier</button></div></div>
     <div class="carte avance">${barre(r)}<span class="etape ${r.etape}">${ETAPES[r.etape]}</span><div class="legende">${legende(r)}${r.manquantes.length ? `, ${pl(r.manquantes.length, "manquante", "manquantes")}` : ""}</div><div>${signaux(r)}</div></div>
     <div class="dossier"><div class="pile">
       <section class="carte"><div class="titre"><h2>Pièces du dossier</h2><button class="btn petit" data-a="piece">Ajouter une pièce à la liste</button></div>
@@ -242,10 +291,11 @@ function rendreDossier(d) {
         ${inv && !d.biens?.length ? `<p style="margin-bottom:12px"><b>${inv.justifies} ${inv.justifies > 1 ? "biens justifiés" : "bien justifié"} sur ${inv.nb}</b> dans son inventaire, déclaré pour ${euros(inv.total)}.</p>` : ""}
         ${d.justificatifs.length ? `<table class="justif"><thead><tr><th>Objet</th><th>Justificatif</th><th>Acheté le</th><th>Magasin</th><th class="droite-txt">Montant</th></tr></thead><tbody>${d.justificatifs.map(j => `<tr><td>${esc(j.objet || "Non précisé")}</td><td>${esc(j.nature)}</td><td>${jour(j.date) || "—"}</td><td>${esc(j.magasin || "—")}</td><td class="droite-txt">${euros(j.montant)}</td></tr>`).join("")}
           <tr><td colspan="5" class="droite-txt"><b>Total : ${euros(r.total_justifie)}</b></td></tr></tbody></table><p class="petit-texte">Montants indiqués par l'assuré, à contrôler sur les justificatifs.</p>`
-        : `<p class="doux">Rien pour l'instant. La liste se remplit quand l'assuré envoie ses justificatifs par son lien. S'il vous les envoie par e-mail, déposez le PDF ici.</p>`}
+        : `<p class="doux">Rien pour l'instant. La liste se remplit quand l'assuré envoie ses justificatifs depuis « Mes factures ». S'il vous les envoie par e-mail, déposez le PDF ici.</p>`}
         <button class="btn petit" style="margin-top:14px" data-a="importer-ici">Importer un envoi d'assuré</button></section>
     </div><div class="pile">
-      <section class="carte"><h2>Coordonnées</h2><dl>${info("Lien avec l'assuré", d.relie_le ? `Relié depuis le ${jour(d.relie_le)}` : d.cle ? "Lien créé, pas encore ouvert" : "")}${info("Téléphone", d.telephone && `<a href="tel:${esc(d.telephone.replace(/\s/g, ""))}">${esc(d.telephone)}</a>`)}${info("E-mail", d.email && `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>`)}${info("Adresse du sinistre", esc(d.adresse))}${info("Assureur", esc(d.assureur))}${info("Logement", (d.occupation === "locataire" ? "Locataire" : "Propriétaire") + (d.pret ? ", prêt en cours" : ""))}${info("Échéance", jour(d.date_limite))}${info("Notes", esc(d.notes).replace(/\n/g, "<br>"))}</dl></section>
+      ${carteRapport(d)}
+      <section class="carte"><h2>Coordonnées</h2><dl>${info("« Mes factures »", !d.email ? `<button class="lien" data-a="modifier">Ajouter l'e-mail de l'assuré</button> pour qu'il accède à son dossier` : d.relie_le ? `Connecté depuis le ${jour(d.relie_le)}` : "Pas encore connecté")}${info("Téléphone", d.telephone && `<a href="tel:${esc(d.telephone.replace(/\s/g, ""))}">${esc(d.telephone)}</a>`)}${info("E-mail", d.email && `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>`)}${info("Adresse du sinistre", esc(d.adresse))}${info("Assureur", esc(d.assureur))}${info("Logement", (d.occupation === "locataire" ? "Locataire" : "Propriétaire") + (d.pret ? ", prêt en cours" : ""))}${info("Échéance", jour(d.date_limite))}${info("Notes", esc(d.notes).replace(/\n/g, "<br>"))}</dl></section>
       <section class="carte"><h2>Historique</h2><ul class="histo">${d.evenements.slice().reverse().map(e => `<li class="evt-${e.type}"><time>${jour(e.le)}</time><b style="font-weight:${e.type === "contact" || e.type === "reception" ? 600 : 400}">${esc(e.quoi)}</b></li>`).join("")}</ul></section>
       <div class="ligne"><button class="btn petit" data-a="explorer">Voir les fichiers</button>${r.etape !== "clos" && r.etape !== "complet" ? `<button class="btn petit" data-a="clore">Clôturer</button>` : ""}<button class="btn petit danger" data-a="supprimer">Supprimer</button></div>
     </div></div>`;
@@ -264,46 +314,48 @@ function fenetre(titre, corps, boutons, valider, fermer = "Annuler") {
   f.innerHTML = `<form method="dialog"><div class="d-tete"><h2 id="fen-titre">${titre}</h2></div><div class="d-corps">${corps}<div class="erreur" hidden></div></div><div class="d-pied"><button type="button" class="btn" data-a="fermer">${fermer}</button>${boutons}</div></form>`;
   f.querySelector("form").onsubmit = async e => {
     e.preventDefault();
-    try { await valider(new FormData(e.target), e.submitter); document.body.append($("#annonce")); f.close(); rendre(); }
+    try { if (await valider(new FormData(e.target), e.submitter) === "garder") return rendre(); document.body.append($("#annonce")); f.close(); rendre(); }
     catch (x) { const z = f.querySelector(".erreur"); z.textContent = x.message; z.hidden = false; }
   };
   if (!f.open) f.showModal();
 }
-function formulaire(d, nouveau) {
-  const v = d || { occupation: "proprietaire" };
+/* prerempli : ce qui a été lu dans un PDF ; envoi : crée le dossier avec ce PDF */
+function formulaire(d, prerempli, envoi) {
+  const v = d || { occupation: "proprietaire", ...prerempli };
   const c = (n, t, type = "text", plus = "") => `<label class="${plus.includes("large") ? "large" : ""}">${t}<input name="${n}" type="${type}" value="${esc(v[n])}" ${plus.replace("large", "")}></label>`;
   const o = (val, t, choisi) => `<option value="${val}"${val === choisi ? " selected" : ""}>${t}</option>`;
-  fenetre(nouveau ? "Dossier créé : complétez-le" : d ? "Modifier le dossier" : "Nouveau dossier", `${nouveau ? `<p class="doux">Le nom et les biens viennent de l'inventaire. Il n'indique ni la date de l'incendie, ni le numéro de sinistre, ni les coordonnées : ajoutez-les ici.</p>` : ""}<div class="champs">${c("nom", "Nom de l'assuré", "text", "required large")}
-    ${c("telephone", "Téléphone", "tel")}${c("email", "E-mail", "email")}
+  fenetre(d ? "Modifier le dossier" : "Nouveau dossier", `${prerempli?.biens ? `<p class="doux">Inventaire lu : ${pl(prerempli.biens, "bien", "biens")}. Il reste à indiquer l'adresse e-mail de l'assuré. Vous pourrez compléter le reste plus tard.</p>` : ""}<div class="champs">${c("nom", "Nom de l'assuré", "text", "required large")}
+    <label class="large">Adresse e-mail de l'assuré<input name="email" type="email" required value="${esc(v.email)}" placeholder="prenom.nom@gmail.com"${prerempli ? " autofocus" : ""}><div class="aide">En se connectant à « Mes factures » avec cette adresse, il voit son dossier et y ajoute ses documents.${d?.relie_le ? " Si vous la changez, l'ancienne adresse n'y aura plus accès." : ""}</div></label>
+    ${c("telephone", "Téléphone", "tel")}${c("numero", "Numéro de sinistre")}
     ${c("date_sinistre", "Date de l'incendie", "date")}${c("date_limite", "Échéance du dossier", "date")}
     <label>L'assuré est<select name="occupation">${o("proprietaire", "Propriétaire", v.occupation)}${o("locataire", "Locataire", v.occupation)}</select></label>
     <label class="case" style="align-self:end;min-height:42px"><input type="checkbox" name="pret"${v.pret ? " checked" : ""}>Un prêt immobilier est en cours</label>
-    ${c("assureur", "Assureur")}${c("numero", "Numéro de sinistre")}${c("adresse", "Adresse du logement sinistré", "text", "large")}
+    ${c("assureur", "Assureur")}${c("adresse", "Adresse du logement sinistré")}
     <label class="large">Notes<textarea name="notes" rows="3">${esc(v.notes)}</textarea></label></div>
     <p class="petit-texte">La liste des pièces à fournir dépend du logement (propriétaire ou locataire) et du prêt.</p>`,
     `<button class="btn principal">${d ? "Enregistrer" : "Créer le dossier"}</button>`, async fd => {
-      const r = await appeler("/api/dossier", { ...Object.fromEntries(fd), pret: fd.has("pret"), id: d?.id });
-      if (!d) location.hash = `#/${r.id}`;
-      if (nouveau) setTimeout(() => fenetreLien(trouver(d.id)), 60);
-    }, nouveau ? "Plus tard" : "Annuler");
+      const infos = { ...Object.fromEntries(fd), pret: fd.has("pret") };
+      if (envoi) return envoi(infos);
+      const r = await appeler("/api/dossier", { ...infos, id: d?.id });
+      if (!d) { location.hash = `#/${r.id}`; direCree(r.id); }
+    });
 }
 const AUPRES = { Banque: "à demander à votre banque", Notaire: "à demander à votre notaire", Artisan: "à demander à un artisan", Mairie: "à demander à votre mairie", Pompiers: "à demander aux pompiers", "Police ou gendarmerie": "à demander à la police ou à la gendarmerie" };
-const lienDe = d => `http://${data.reseau || location.host}/lien/${d.cle}`;
-async function fenetreLien(d) {
-  if (!d.cle) { try { await appeler("/api/lien", { id: d.id }); d = trouver(d.id); rendre(); } catch (e) { return dire(e.message, true); } }
-  fenetre("Lien pour l'assuré", `<p>Donnez ce lien à <b>${esc(d.nom)}</b> : en l'ouvrant, « Mes factures » affiche les pièces que vous demandez, et ce que l'assuré dépose arrive directement dans ce dossier.</p>
-    <label>Lien<input id="lien" readonly value="${esc(lienDe(d))}"></label>
-    <div class="ligne"><button type="button" class="btn principal" data-a="copier-lien">Copier le lien</button><a class="btn" href="${esc(lienDe(d))}" target="_blank" rel="noopener">L'ouvrir pour essayer</a></div>
-    <label class="case"><input type="checkbox" id="reseau"${data.reseau ? " checked" : ""}>L'assuré utilise un autre ordinateur, sur le même Wi-Fi</label>
-    <p class="petit-texte">${data.reseau ? "Le lien marche sur le Wi-Fi actuel, tant que l'espace expert est ouvert." : "Pour l'instant, le lien ne marche que sur cet ordinateur."} Toute personne qui a le lien peut voir les pièces demandées et l'inventaire : ne le donnez qu'à l'assuré.</p>`,
-    `<button type="button" class="btn danger" data-a="couper-lien">Couper ce lien</button>`, async () => {}, "Fermer");
-  $("#reseau").onchange = async e => { try { await appeler("/api/lien", { id: d.id, reseau: e.target.checked }); fenetreLien(trouver(d.id)); } catch (x) { e.target.checked = !e.target.checked; const z = $("#fen .erreur"); z.textContent = x.message; z.hidden = false; } };
+const direCree = id => { const d = trouver(id); dire(`Dossier créé. ${d.nom} y accède en se connectant à « Mes factures » avec ${d.email}.`); };
+function fenetreAcces(d) {
+  if (!d.email) return formulaire(d);
+  fenetre("Accès de l'assuré", `<p><b>${esc(d.nom)}</b> ouvre « Mes factures » et se connecte avec <b>${esc(d.email)}</b>. Les pièces que vous demandez s'affichent, et ce qu'il dépose arrive directement dans ce dossier.</p>
+    <p>${d.relie_le ? `Il est connecté depuis le ${jour(d.relie_le)}.` : "Il ne s'est pas encore connecté."}</p>
+    <label class="case"><input type="checkbox" id="reseau"${data.reseau ? " checked" : ""}>Autoriser les ordinateurs du même Wi-Fi</label>
+    <p class="petit-texte">${data.reseau ? "L'assuré clique sur « Mon expert utilise un autre ordinateur » dans « Mon dossier ». Vous devrez accepter sa première connexion." : "Pour l'instant, « Mes factures » doit être sur le même ordinateur que l'espace expert."}</p>`,
+    `<button type="button" class="btn" data-a="modifier">Changer l'adresse</button>`, async () => {}, "Fermer");
+  $("#reseau").onchange = async e => { try { await appeler("/api/acces", { reseau: e.target.checked }); fenetreAcces(trouver(d.id)); } catch (x) { e.target.checked = !e.target.checked; const z = $("#fen .erreur"); z.textContent = x.message; z.hidden = false; } };
 }
 function texteMessage(d, signature) {
   const l = d.pieces.filter(p => p.obligatoire && (p.statut === "manquante" || p.statut === "refusee") && p.de !== "Assureur");
   const premier = !d.resume.nb_contacts;
   return `Bonjour,\n\n${premier ? `Je suis l'expert chargé de votre dossier${d.numero ? ` n° ${d.numero}` : ""}. Pour avancer, j'ai besoin des pièces suivantes :` : `Pour avancer sur votre dossier${d.numero ? ` n° ${d.numero}` : ""}, il me manque encore :`}\n\n${
-    l.map(p => `- ${p.nom}${p.de !== "Assuré" ? ` (${AUPRES[p.de] || `à demander : ${p.de}`})` : ""}${p.statut === "refusee" ? ` : à renvoyer${p.motif ? `, ${p.motif}` : ""}` : ""}`).join("\n")}\n\n${d.cle ? `Déposez-les avec ce lien, sur l'ordinateur où « Mes factures » est installé :\n${lienDe(d)}\n\n` : ""}Vous pouvez les envoyer en plusieurs fois. Si l'une d'elles est difficile à obtenir, dites-le-moi : nous chercherons une autre solution.\n\nCordialement,\n${signature}`;
+    l.map(p => `- ${p.nom}${p.de !== "Assuré" ? ` (${AUPRES[p.de] || `à demander : ${p.de}`})` : ""}${p.statut === "refusee" ? ` : à renvoyer${p.motif ? `, ${p.motif}` : ""}` : ""}`).join("\n")}\n\n${d.email ? `Pour les envoyer, ouvrez « Mes factures » et connectez-vous avec l'adresse ${d.email}. La liste vous attend dans « Mon dossier ».\n\n` : ""}Vous pouvez les envoyer en plusieurs fois. Si l'une d'elles est difficile à obtenir, dites-le-moi : nous chercherons une autre solution.\n\nCordialement,\n${signature}`;
 }
 function message(d) {
   let signature = ""; try { signature = localStorage.getItem("signature") || ""; } catch {}
@@ -333,18 +385,22 @@ function avisIA(a) {
 /* ---------- fichiers ---------- */
 const entete = f => ({ "Content-Type": "application/octet-stream", "X-Nom-Fichier": encodeURIComponent(f.name) });
 async function importer(f, id = "") {
+  /* nouveau dossier : le PDF ne contient pas l'adresse e-mail, on la demande avant de créer */
+  const completer = r => setTimeout(() => formulaire(null, r.a_completer, async infos => {
+    fini(await appeler("/api/importer?id=nouveau", f, { ...entete(f), "X-Dossier": encodeURIComponent(JSON.stringify(infos)) }), true); }), 60);
   try {
     const r = await appeler(`/api/importer?id=${id}`, f, entete(f));
+    if (r.a_completer) return completer(r);
     if (r.choix) {
       const c = r.choix;
       fenetre("À quel dossier correspond cet envoi ?", `<p>${c.nom ? `Envoi de <b>${esc(c.nom)}</b>` : "L'assuré n'a pas indiqué son nom"}${c.numero ? `, sinistre n° ${esc(c.numero)}` : ""} : ${pl(c.nb, "justificatif", "justificatifs")}. Aucun dossier ne correspond avec certitude.</p>
         <label>Dossier<select name="id"><option value="nouveau">Créer un nouveau dossier</option>${data.dossiers.slice().sort((a, b) => a.nom.localeCompare(b.nom, "fr")).map(d => `<option value="${d.id}">${esc(d.nom)}${d.numero ? ` (${esc(d.numero)})` : ""}</option>`).join("")}</select></label>`,
-        `<button class="btn principal">Importer</button>`, async fd => fini(await appeler(`/api/importer?id=${fd.get("id")}`, f, entete(f))));
+        `<button class="btn principal">Importer</button>`, async fd => { const r = await appeler(`/api/importer?id=${fd.get("id")}`, f, entete(f)); r.a_completer ? completer(r) : fini(r); });
     } else { fini(r); rendre(); }
   } catch (e) { dire(e.message, true); }
-  function fini(r) {
+  function fini(r, cree) {
     location.hash = `#/${r.id}`;
-    if (r.cree) return setTimeout(() => formulaire(trouver(r.id), true), 60);
+    if (cree) return direCree(r.id);
     if (r.deja) return dire(`Cet inventaire est déjà dans le dossier de ${r.nom}.`);
     if (r.biens) return dire(`Inventaire ajouté au dossier de ${r.nom} : ${pl(r.biens, "bien", "biens")}.`);
     dire(r.nouveaux ? `Dossier de ${r.nom} mis à jour : ${pl(r.nouveaux, "nouveau justificatif", "nouveaux justificatifs")}.` : `Rien de nouveau dans cet envoi de ${r.nom}.`); }
@@ -372,13 +428,14 @@ addEventListener("drop", e => {
 
 /* ---------- actions ---------- */
 const ACTIONS = {
-  nouveau: () => formulaire(), modifier: d => formulaire(d), message, lien: fenetreLien,
-  "copier-lien": async () => { try { await navigator.clipboard.writeText($("#lien").value); dire("Lien copié."); } catch { $("#lien").select(); dire("Appuyez sur Ctrl+C pour copier.", true); } }, importer: () => choisir({}), "importer-ici": d => choisir({ d }),
+  nouveau: () => formulaire(), modifier: d => formulaire(d), message, acces: fenetreAcces, rapport: genererRapport, relire,
+  accepter: (d, b) => agir("/api/acces", { demande: b.dataset.demande, accepter: true }, "Accès accepté. L'assuré est connecté dans quelques secondes."),
+  refuser: (d, b) => agir("/api/acces", { demande: b.dataset.demande, accepter: false }, "Accès refusé."),
+ importer: () => choisir({}), "importer-ici": d => choisir({ d }),
   joindre: (d, b) => choisir({ d, code: b.dataset.code }), fermer: () => { document.body.append($("#annonce")); $("#fen").close(); },
   clore: d => d.resume.manquantes.length || d.resume.a_verifier ? confirmer("Clôturer ce dossier ?", "Il reste des pièces manquantes ou à vérifier. Vous pourrez rouvrir le dossier plus tard.", "Clôturer", () => appeler("/api/clore", { id: d.id, clos: true })) : agir("/api/clore", { id: d.id, clos: true }, "Dossier clôturé."),
   rouvrir: d => agir("/api/clore", { id: d.id, clos: false }, "Dossier rouvert."), explorer: d => agir("/api/explorer", { id: d.id }),
   supprimer: d => confirmer("Supprimer ce dossier ?", `Le dossier de ${esc(d.nom)} et ses fichiers iront dans la Corbeille de Windows.`, "Supprimer", async () => { await appeler("/api/supprimer", { id: d.id }); location.hash = "#"; }),
-  "couper-lien": d => confirmer("Couper ce lien ?", `${esc(d.nom)} ne pourra plus rien déposer avec ce lien. Ce qui est déjà reçu reste dans le dossier, et vous pourrez créer un autre lien.`, "Couper le lien", async () => { await appeler("/api/lien", { id: d.id, couper: true }); dire("Ce lien ne marche plus."); }),
   piece: d => fenetre("Ajouter une pièce à la liste", `<label>Nom de la pièce<input name="nom" required></label><label>À demander à<input name="de" value="Assuré" list="qui"></label><datalist id="qui"><option>Assuré<option>Assureur<option>Banque<option>Notaire<option>Artisan<option>Mairie</datalist>`, `<button class="btn principal">Ajouter</button>`, fd => appeler("/api/piece/ajouter", { id: d.id, ...Object.fromEntries(fd) })),
   exemples: () => agir("/api/exemples", { ajouter: true }),
   "retirer-exemples": () => confirmer("Retirer les exemples ?", "Seuls les dossiers marqués « Exemple » iront dans la Corbeille. Vos dossiers restent en place.", "Retirer les exemples", () => appeler("/api/exemples", {})),
