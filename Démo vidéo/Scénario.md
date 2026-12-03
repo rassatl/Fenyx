@@ -41,7 +41,7 @@ Pour la scène 6, Tesseract doit être installé avec le français (voir le READ
 2. Garde **2 ans** et clique sur **Lancer la recherche**. Attends la fin : environ 8 secondes.
 3. Clique sur **Voir mes factures**, puis sur le menu **Mon inventaire**.
 4. Clique sur **C'est la bonne** pour trois ou quatre biens.
-5. Menu **Mon dossier**, **Choisir des photos ou des fichiers** : prends `Photo du bureau brûlé.jpg` et écris « Bureau et ordinateur » dans « Quel objet ? ».
+5. Menu **Mon dossier**, **Choisir des photos ou des fichiers** : prends `Photo du bureau brûlé.jpg`. Une fenêtre montre la photo : écris « Bureau et ordinateur » dans « Quel objet ? », puis **Ajouter à mon dossier**. La ligne ajoutée est encadrée en vert.
 
 **À dire** : « L'outil parcourt sa boîte mail et ne garde que les factures : 11 trouvées, et les devis ou les billets de train sont laissés de côté. Il propose ensuite une facture pour chaque bien de l'inventaire. Inès n'a qu'à confirmer. Pour le reste, elle ajoute une photo. »
 
@@ -54,7 +54,7 @@ Pour la scène 6, Tesseract doit être installé avec le français (voir le READ
 ## Scène 6 : l'IA lit les pièces, l'expert répond (45 s) – bandeau vert, puis bleu
 
 **À faire**
-1. Montre la pièce d'identité : c'est une photo, et l'étiquette verte indique « Pièce d'identité (100 %) ». Clique sur **Valider**.
+1. Montre la pièce d'identité : c'est une photo, et l'étiquette verte indique « Pièce d'identité (100 %) ». Clique sur l'œil pour l'ouvrir par-dessus la page, puis sur **Valider la pièce**.
 2. Montre le RIB : l'étiquette rouge indique « Ressemble à : Relevé bancaire (100 %) ». Inès s'est trompée de document.
 3. Clique sur **À refaire**, écris « C'est un relevé de compte, pas un RIB », puis **Enregistrer**.
 4. Descends jusqu'à « Photos des biens avant le sinistre » : l'étiquette violette indique « Créé par une IA : ChatGPT ». Clique dessus, montre l'explication, puis ferme.
@@ -69,7 +69,7 @@ Il faut Internet et une clé Gemini. Fais un essai avant de passer devant le jur
 **À faire**
 1. Le dossier d'Inès est complet. Clique sur **Générer le rapport**, colle ta clé la première fois (hors caméra), puis **Générer le rapport**.
 2. Montre le texte proposé, corrige une phrase, puis clique sur **Créer le PDF**.
-3. Clique sur **Ouvrir le rapport**.
+3. Clique sur **Voir le rapport**.
 
 **À dire** : « Le dossier est complet : Gemini rédige un projet de rapport. Les chiffres viennent de l'outil, pas de l'IA, et les données personnelles sont masquées avant l'envoi. L'expert relit, corrige, et le rapport est prêt. »
 

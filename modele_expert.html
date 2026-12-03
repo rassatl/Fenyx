@@ -67,34 +67,68 @@ tr:last-child td{border-bottom:0}
 .vide p{color:var(--doux);max-width:560px;margin:8px auto 18px}.vide .ligne{justify-content:center}
 
 .dossier{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;margin-top:22px;align-items:start}
-.pile{display:grid;gap:22px}
+.pile{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
 .carte{background:var(--surface);border:1px solid var(--bord);border-radius:14px;padding:20px 22px}
-.carte>h2{margin-bottom:12px}
-.avance{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;margin-top:20px}
-.avance .barre{height:14px}.avance .etape{justify-self:start}
-.groupe{padding:14px 0 4px;color:var(--doux);font-size:15px}
-.piece{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:14px 0;border-top:1px solid var(--bord);align-items:start}
+/* le titre d'une carte est un bandeau : il ne se confond pas avec son contenu */
+.carte>h2:first-child,.carte>.titre:first-child{margin:-20px -22px 18px;padding:13px 22px;background:var(--accent-pale);color:var(--accent-fonce);border-bottom:1px solid var(--bord);border-radius:13px 13px 0 0}
+.carte>.titre:first-child{align-items:center;padding-block:9px;min-height:54px}
+.avance{margin-top:20px}.avance .barre{height:16px}
+.avance .etape{border:1.5px solid currentColor;background:var(--surface)}
+.avance .bilan{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline;margin-top:8px}.avance .legende,.avance .signal{margin:0;font-size:15px}
+.outils{display:flex;flex-wrap:wrap;gap:10px;margin:18px -22px -20px;padding:14px 22px;background:var(--fond);border-top:1px solid var(--bord);border-radius:0 0 13px 13px}
+.outils .danger{margin-left:auto;border-color:var(--alerte)}
+.btn svg,.fichier svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.btn svg{margin-right:8px}
+.lot{border:1.5px solid var(--teinte);border-radius:12px;margin-top:18px;--teinte:var(--bord-fort);--clair:var(--surface-2);--fonce:var(--texte)}
+.lot.bleu{--teinte:#8db4e6;--clair:var(--accent-pale);--fonce:var(--accent-fonce)}.lot.orange{--teinte:#ecc27a;--clair:var(--or-pale);--fonce:var(--note)}
+.lot.vert{--teinte:#97ccb2;--clair:var(--succes-pale);--fonce:var(--succes)}.lot.gris{--teinte:var(--bord)}
+.lot>h3{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:17px;background:var(--clair);color:var(--fonce);border-radius:10px 10px 0 0}
+.lot>h3 .nb{display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:99px;background:var(--fonce);color:#fff;font-size:15px}
+.groupe{padding:8px 16px;color:var(--doux);font-size:15px;background:var(--fond);border-top:1px solid var(--bord)}
+.piece{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:14px 16px;border-top:1px solid var(--bord);align-items:start}
+.piece:last-child{border-radius:0 0 10px 10px}
 .piece .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .statut{font-size:14px;font-weight:600;color:var(--pale)}
 .statut.validee{color:var(--succes)}.statut.recue{color:var(--accent)}.statut.refusee{color:var(--alerte)}
 .piece.survol{background:var(--accent-pale)}
 .biens{border-top:1px solid var(--bord)}.biens summary{cursor:pointer;padding:11px 0}.biens table{margin-bottom:10px}.biens td{padding:8px 12px}.carte>p+.biens{margin-top:14px}
-.fichiers{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:15px;overflow-wrap:anywhere}
-.ia{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap}
+.fichiers{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:15px;overflow-wrap:anywhere;margin-top:8px}.fichiers>span{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.fichier{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:5px 13px 5px 10px;border:1.5px solid var(--accent);border-radius:9px;background:var(--surface);color:var(--accent-fonce);font-weight:600;text-decoration:none;line-height:1.25}
+td.voir-ligne{width:1%;padding-top:6px;padding-bottom:6px}.voir-ligne .fichier{width:44px;height:44px;padding:0;justify-content:center}.voir-ligne .fichier svg{width:22px;height:22px}
+.fichier:hover{background:var(--accent-pale)}
+#voir{width:min(1180px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;overflow:hidden}
+#voir[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.v-tete{display:flex;gap:10px 16px;align-items:center;padding:12px 18px;background:var(--accent-pale);color:var(--accent-fonce);border-bottom:1px solid var(--bord)}
+.v-tete>div{flex:1;min-width:0}.v-tete p{font-size:15px;color:var(--doux);overflow-wrap:anywhere}
+.v-corps{background:#5c6b82;display:grid;place-items:center;min-height:0;position:relative}
+.v-corps iframe{width:100%;height:100%;border:0;background:var(--surface)}.v-corps img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:14px}
+.v-pied{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;border-top:1px solid var(--bord)}.v-pied .fin{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px}
+.ia{display:inline-block;padding:1px 9px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap}
 .ia.ok{background:var(--succes-pale);color:var(--succes)}.ia.doute{background:var(--or-pale);color:var(--note)}.ia.non{background:var(--alerte-pale);color:var(--alerte)}
 .origine{display:inline-block;border:1.5px solid #b9a4e6;background:#f1ebfd;color:#4a2494;border-radius:999px;padding:1px 10px;font-size:15px;font-weight:600;text-align:left;line-height:1.4}.origine:hover{background:#e6dbfb}
-.fichiers .origine{margin-left:8px}td .origine{margin-top:5px;border-radius:9px}
+td .origine{margin-top:5px;border-radius:9px}
 .alerte-ia{background:var(--or-pale);color:var(--note);border-radius:9px;padding:10px 14px}
 .piece details{position:relative}.piece summary{list-style:none}.piece summary::-webkit-details-marker{display:none}
 .menu{position:absolute;right:0;top:40px;z-index:5;background:var(--surface);border:1px solid var(--bord-fort);border-radius:10px;padding:6px;display:grid;min-width:210px;box-shadow:0 8px 24px rgba(12,32,70,.16)}
 .menu button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:7px}.menu button:hover{background:var(--surface-2)}
 dl{display:grid;gap:10px;margin:0}dt{font-size:14px;color:var(--pale)}dd{margin:0;overflow-wrap:anywhere}
-.histo{list-style:none;margin:0;padding:0;display:grid;gap:12px}.histo time{display:block;font-size:14px;color:var(--pale)}
-.histo .evt-contact b,.histo .evt-reception b{color:var(--accent-fonce)}
+.histo h3{font-size:14px;color:var(--pale);font-weight:600;margin:16px 0 8px}.histo h3:first-child{margin-top:0}
+.histo ul{list-style:none;margin:0;padding:0}
+.histo ol{margin:0;padding:0;list-style:none}
+.histo ol>li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 12px;padding-bottom:16px;position:relative}
+.histo ol>li:not(:last-child)::before{content:"";position:absolute;left:14px;top:32px;bottom:2px;width:2px;background:var(--bord)}
+.histo ol>li:last-child{padding-bottom:4px}
+.rond{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--doux)}
+.rond svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rond.vert{background:var(--succes-pale);color:var(--succes)}.rond.bleu{background:var(--accent-pale);color:var(--accent)}
+.rond.orange{background:var(--or-pale);color:var(--note)}.rond.rouge{background:var(--alerte-pale);color:var(--alerte)}
+.histo .quoi{font-weight:600;line-height:1.35;padding-top:3px;overflow-wrap:anywhere}
+.histo .qui{font-size:14px;color:var(--pale)}
+.histo .plus{font-size:15px;color:var(--doux);margin-top:4px;display:grid;gap:3px;overflow-wrap:anywhere}
+.filtres.serres{margin:0}
 dialog{border:0;border-radius:14px;padding:0;width:min(680px,calc(100vw - 24px));color:var(--texte);box-shadow:0 30px 80px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(12,32,70,.55)}
 dialog form{display:grid;max-height:calc(100dvh - 40px);grid-template-rows:auto 1fr auto}
-.d-tete{padding:22px 24px 6px}.d-corps{padding:14px 24px;overflow:auto;display:grid;gap:16px}
+.d-tete{padding:15px 24px;background:var(--accent-pale);color:var(--accent-fonce);border-bottom:1px solid var(--bord)}.d-corps{padding:20px 24px;overflow:auto;display:grid;gap:16px}
 .d-pied{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding:16px 24px 20px;border-top:1px solid var(--bord)}
 .champs{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}.champs .large{grid-column:1/-1}
 label{font-weight:600;display:block}label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
@@ -103,15 +137,16 @@ label.case{display:flex;gap:10px;align-items:center;font-weight:400}label.case i
 .champs .aide{font-size:15px;color:var(--doux);font-weight:400;margin-top:4px}
 .erreur{background:var(--alerte-pale);color:var(--alerte);border-radius:9px;padding:10px 14px;font-weight:600}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--texte);color:#fff;padding:13px 20px;border-radius:10px;width:max-content;max-width:min(620px,calc(100vw - 24px));z-index:50}
-.toast.rouge{background:var(--alerte)}
+.toast{pointer-events:none}.toast.rouge{background:var(--alerte)}
 .depot{position:fixed;inset:12px;border:3px dashed var(--accent);border-radius:18px;background:rgba(220,235,252,.94);display:grid;place-items:center;z-index:40;font-size:22px;font-weight:700;pointer-events:none;text-align:center;padding:20px}
-@media (max-width:1000px){.dossier{grid-template-columns:1fr}}
+@media (max-width:1000px){.dossier{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:820px){
   main{padding:22px 16px 60px}.haut>div{padding:10px 16px;flex-wrap:wrap}.haut .droite{margin-left:0;width:100%}.haut .droite .btn{flex:1}
   .filtres #mots{margin:0;width:100%}
   .suivi thead{display:none}.suivi,.suivi tbody,.suivi tr,.suivi td{display:block}
   .suivi tr{padding:14px 16px;border-bottom:1px solid var(--bord)}.suivi tr:last-child{border:0}.suivi td{border:0;padding:4px 0}
-  .manque{max-width:none}.piece,.avance{grid-template-columns:1fr}.piece .btns{justify-content:flex-start}.menu{right:auto;left:0}
+  .outils .btn{flex:1 1 100%}.outils .danger{margin:0}.v-tete{flex-wrap:wrap}.v-tete>div{flex-basis:100%}.v-tete .btn{flex:1}.v-pied .fin{margin:0}
+  .manque{max-width:none}.piece{grid-template-columns:minmax(0,1fr)}.ia{white-space:normal}.justif td,.justif th{padding:10px 8px}.piece .btns{justify-content:flex-start}.menu{right:auto;left:0}
   .champs{grid-template-columns:1fr}.justif th:nth-child(2),.justif td:nth-child(2),.justif th:nth-child(4),.justif td:nth-child(4){display:none}
 }
 </style>
@@ -125,6 +160,7 @@ label.case{display:flex;gap:10px;align-items:center;font-weight:400}label.case i
 <input type="file" id="choix" accept=".pdf,.jpg,.jpeg,.png" hidden>
 <div class="depot" id="depot" hidden></div>
 <dialog id="fen" aria-labelledby="fen-titre"></dialog>
+<dialog id="voir" aria-labelledby="voir-titre"></dialog>
 <div id="annonce" role="status" aria-live="polite"></div>
 
 <script>
@@ -215,7 +251,7 @@ function rendreLignes() {
 const PARTIES = [["synthese", "Synthèse", 5], ["circonstances", "Circonstances du sinistre", 6], ["dommages", "Dommages et biens déclarés", 6], ["justificatifs", "Analyse des justificatifs", 6],
   ["points", "Points à vérifier (un par ligne)", 7], ["conclusion", "Conclusion provisoire", 4]];
 const pret = d => !d.resume.manquantes.length && !d.resume.a_verifier;
-const lienRapport = (d, c) => `<a class="btn ${c}" href="/rapport?id=${d.id}" target="_blank" rel="noopener">Ouvrir le rapport</a>`;
+const lienRapport = (d, c) => `<a class="btn ${c}" href="/rapport?id=${d.id}" target="_blank" rel="noopener">${trace("oeil")}Voir le rapport</a>`;
 function boutonRapport(d) {
   if (d.rapport?.pdf_le) return lienRapport(d, "principal");
   return d.rapport ? `<button class="btn principal" data-a="relire">Relire le rapport</button>` : pret(d) ? `<button class="btn principal" data-a="rapport">Générer le rapport</button>` : "";
@@ -261,46 +297,108 @@ function rendrePiece(d, p) {
   return `<div class="piece" data-piece="${p.code}"><div><b>${esc(p.nom)}</b> <span class="petit-texte">${p.obligatoire ? "" : "facultative"}</span>
       <div class="statut ${p.statut}">${STATUTS[p.statut]}${p.maj_le && p.statut !== "manquante" ? ` · ${jour(p.maj_le)}` : ""}${p.motif ? ` : ${esc(p.motif)}` : ""}</div>
       ${p.aide && (p.statut === "manquante" || p.statut === "refusee") ? `<div class="petit-texte">${esc(p.aide)}</div>` : ""}
-      ${p.fichiers.length ? `<div class="fichiers">${p.fichiers.map(f => `<span><a href="/fichier?id=${d.id}&nom=${encodeURIComponent(f.nom)}" target="_blank" rel="noopener">${esc(f.nom)}</a>${avisIA(f.ia)}${origineIA(f.origine, f.nom)}</span>`).join("")}${marquesEnvoi(d, p)}</div>` : ""}</div>
+      ${p.fichiers.length ? `<div class="fichiers">${p.fichiers.map(f => `<span><a class="fichier" title="Voir le fichier" href="/fichier?id=${d.id}&nom=${encodeURIComponent(f.nom)}" target="_blank" rel="noopener">${trace("oeil")}${esc(f.nom)}</a>${avisIA(f.ia)}${origineIA(f.origine, f.nom)}</span>`).join("")}${marquesEnvoi(d, p)}</div>` : ""}</div>
     <div class="btns">${principal}<details><summary class="btn petit" aria-label="Autres actions pour ${esc(p.nom)}">Modifier</summary><div class="menu">${p.statut === "manquante" || p.statut === "refusee" ? "" : `<button data-a="joindre" data-code="${p.code}">Ajouter un fichier</button>`}${menu.map(([s, t]) => `<button data-statut="${s}" data-code="${p.code}">${t}</button>`).join("")}</div></details></div></div>`;
 }
 function biensHtml(d) {
   const par = {}, preuves = {};
   d.justificatifs.forEach(j => (j.biens || []).forEach(b => (preuves[b] ||= []).push(j)));
   d.biens.forEach(b => (par[b.piece] ||= []).push(b));
-  return `<section class="carte"><h2>Inventaire des biens</h2><p><b>${d.inventaire.justifies} ${d.inventaire.justifies > 1 ? "biens justifiés" : "bien justifié"} sur ${d.biens.length}</b>, déclarés pour ${euros(d.inventaire.total)}. <a href="/fichier?id=${d.id}&nom=${encodeURIComponent(d.inventaire_pdf)}" target="_blank" rel="noopener">Ouvrir l'inventaire</a></p>
+  return `<section class="carte"><h2>Inventaire des biens</h2><p><b>${d.inventaire.justifies} ${d.inventaire.justifies > 1 ? "biens justifiés" : "bien justifié"} sur ${d.biens.length}</b>, déclarés pour ${euros(d.inventaire.total)}.</p><p style="margin:10px 0 14px"><a class="fichier" href="/fichier?id=${d.id}&nom=${encodeURIComponent(d.inventaire_pdf)}" target="_blank" rel="noopener">${trace("oeil")}Voir l'inventaire</a></p>
     ${Object.entries(par).map(([piece, l]) => { const n = l.filter(b => preuves[b.id]).length; return `<details class="biens" data-biens="${esc(piece)}"${etat.pieces.has(d.id + piece) ? " open" : ""}><summary><b>${esc(piece)}</b> <span class="doux">${n} sur ${l.length} ${n > 1 ? "justifiés" : "justifié"}</span></summary>
       <table><tbody>${l.map(b => `<tr><td>${esc(b.libelle)}${preuves[b.id] ? `<div class="statut validee">${preuves[b.id].map(j => esc([j.nature, j.magasin, j.montant != null ? euros(j.montant) : ""].filter(Boolean).join(", "))).join("<br>")}</div>` : ""}</td><td class="droite-txt">${euros(b.valeur)}</td></tr>`).join("")}</tbody></table></details>`; }).join("")}</section>`;
+}
+/* ---------- historique ---------- */
+const TRACES = {
+  ok: `<path d="M5 12.5l4.5 4.5L19 7.5"/>`, recu: `<path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/>`, refaire: `<path d="M5 5v5h5M5.5 10a7.5 7.5 0 1 1-1 5"/>`,
+  alerte: `<path d="M12 6v7m0 4.5v.1"/>`, tel: `<path d="M4 6h16v12H4zM4 7l8 6 8-6"/>`, crayon: `<path d="M5 19l1-4L16 5l3 3L9 18z"/>`,
+  doc: `<path d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"/>`, plus: `<path d="M12 5v14M5 12h14"/>`, moins: `<path d="M5 12h14"/>`,
+  oeil: `<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>`, dossier: `<path d="M3 18.5v-13h6l2 2.5h10v10.5z"/>`,
+  cadenas: `<path d="M5.5 11h13v9.5h-13zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/>`, corbeille: `<path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9.5 7V4h5v3"/>`, x: `<path d="M18 6L6 18M6 6l12 12"/>`,
+  gauche: `<path d="M15 6l-6 6 6 6"/>`, droite: `<path d="M9 6l6 6-6 6"/>`, dehors: `<path d="M14 4h6v6M20 4L10 14M19 14v6H4V5h6"/>` };
+const trace = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${TRACES[n]}</svg>`;
+/* fin de la phrase enregistrée : [icône, couleur, une pièce, plusieurs pièces] */
+const SUITES = { "validée": ["ok", "vert", "Pièce validée", "pièces validées"], "reçue": ["recu", "bleu", "Pièce reçue", "pièces reçues"],
+  "envoyée par l'assuré": ["recu", "bleu", "Pièce envoyée", "pièces envoyées"], "à refaire": ["refaire", "rouge", "Pièce à refaire", "pièces à refaire"],
+  "remise en attente": ["refaire", "", "Pièce remise en attente", "pièces remises en attente"], "non nécessaire": ["moins", "", "Pièce non nécessaire", "pièces non nécessaires"],
+  "ajoutée à la liste": ["plus", "", "Pièce ajoutée à la liste", "pièces ajoutées à la liste"] };
+const GENRES = { contact: ["tel", "bleu"], rapport: ["doc", "vert"], reception: ["recu", "bleu"], piece: ["doc", ""] };
+const QUI = { vous: "Vous", assure: "L'assuré", auto: "Vérification automatique" };
+/* les dossiers plus anciens n'ont que la phrase : tout se déduit d'elle */
+function lireEvenement(e) {
+  const m = e.quoi.match(/^(.*) : (validée|reçue|envoyée par l'assuré|à refaire|remise en attente|non nécessaire|ajoutée à la liste)(?: \((.*)\))?$/s);
+  const lignes = [...(e.details || [])], x = { le: e.le, fichiers: e.fichiers || [], lignes };
+  if (m) { const s = SUITES[m[2]]; return { ...x, qui: m[2] === "envoyée par l'assuré" ? "assure" : "vous", suite: m[2], ico: s[0], couleur: s[1], pieces: [{ nom: m[1], motif: m[3], fichiers: x.fichiers }] }; }
+  const doute = e.quoi.match(/^(.*) : le document « (.*) » ressemble plutôt à : (.*)\. À vérifier\.$/s);
+  if (doute) return { ...x, qui: "auto", ico: "alerte", couleur: "orange", titre: "Document à vérifier", lignes: [`Attendu : ${doute[1]}`, `Semble être : ${doute[3]}`], fichiers: e.fichiers || [doute[2]] };
+  const [ico, couleur] = GENRES[e.type] || (/modifié|changée/.test(e.quoi) ? ["crayon", ""] : /clôturé|accepté/.test(e.quoi) ? ["ok", "vert"] : /refusé/.test(e.quoi) ? ["moins", "rouge"] : /rouvert/.test(e.quoi) ? ["refaire", ""] : ["plus", ""]);
+  return { ...x, qui: e.quoi.startsWith("Envoi de l'assuré") ? "assure" : "vous", ico, couleur, titre: e.quoi };
+}
+/* du plus récent au plus ancien ; les pièces traitées à la suite, de la même façon, ne font qu'une ligne */
+function lireHistorique(d) {
+  const l = [];
+  d.evenements.map((e, i) => [e, i]).filter(([e]) => e.type !== "lien").sort(([a, i], [b, j]) => b.le.localeCompare(a.le) || j - i).forEach(([brut]) => {
+    const e = lireEvenement(brut), p = l.at(-1);
+    if (e.suite && p?.suite === e.suite && p.qui === e.qui && p.le.slice(0, 10) === e.le.slice(0, 10)) { p.debut = e.le; p.pieces.push(...e.pieces); } else l.push(e);
+  });
+  return l;
+}
+const nomJour = iso => { const j = iso.slice(0, 10), il = n => { const x = new Date(); x.setDate(x.getDate() - n); return x.toLocaleDateString("sv"); };
+  return j === il(0) ? "Aujourd'hui" : j === il(1) ? "Hier" : new Date(j + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase()); };
+const heure = iso => iso.slice(11, 16).replace(":", " h ");
+function historiqueHtml(d, liste, court) {
+  const lienFichier = n => `<a href="/fichier?id=${d.id}&nom=${encodeURIComponent(n)}" target="_blank" rel="noopener">${esc(n)}</a>`;
+  const couper = (l, n, reste) => court && l.length > n + 1 ? [...l.slice(0, n), reste(l.length - n)] : l;
+  const ligne = e => {
+    const n = e.pieces?.length, s = SUITES[e.suite];
+    const plus = n ? couper(e.pieces.map(p => esc(p.nom) + (p.motif ? ` : ${esc(p.motif)}` : "") + (!court && p.fichiers.length ? `<br>${p.fichiers.map(lienFichier).join(", ")}` : "")), 3, r => `et ${r} autres`)
+      : [...couper(e.lignes.map(esc), 3, r => `et ${r} autres changements`), ...(court ? [] : e.fichiers.map(lienFichier))];
+    const h = e.debut && heure(e.debut) !== heure(e.le) ? `${heure(e.debut)} à ${heure(e.le)}` : heure(e.le);
+    return `<li><span class="rond ${e.couleur}" aria-hidden="true"><svg viewBox="0 0 24 24">${TRACES[e.ico]}</svg></span><div><div class="quoi">${n ? (n > 1 ? `${n} ${s[3]}` : s[2]) : esc(e.titre)}</div>
+      <div class="qui">${QUI[e.qui]}${h ? ` · ${h}` : ""}</div>${plus.length ? `<ul class="plus">${plus.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}</div></li>`;
+  };
+  const jours = []; liste.forEach(e => { const j = e.le.slice(0, 10); if (jours.at(-1)?.[0] !== j) jours.push([j, []]); jours.at(-1)[1].push(e); });
+  return `<div class="histo">${jours.map(([j, l]) => `<h3>${nomJour(j)}</h3><ol>${l.map(ligne).join("")}</ol>`).join("") || `<p class="doux">Rien pour l'instant.</p>`}</div>`;
+}
+function toutHistorique(d) {
+  const l = lireHistorique(d), choix = [["", "Tout"], ["assure", "L'assuré"], ["vous", "Vous"], ["auto", "Vérifications"]].filter(([c]) => !c || l.some(e => e.qui === c));
+  fenetre(`Historique du dossier de ${esc(d.nom)}`, `<div class="filtres serres">${choix.map(([c, t]) => `<button type="button" data-a="filtre-histo" data-qui="${c}" aria-pressed="${!c}">${t} (${c ? l.filter(e => e.qui === c).length : l.length})</button>`).join("")}</div><div id="histo-liste">${historiqueHtml(d, l)}</div>`, "", async () => {}, "Fermer");
+}
+function carteHistorique(d) {
+  const l = lireHistorique(d), vus = l.slice(0, 5);
+  const abrege = l.length > vus.length || l.some(e => e.fichiers.length || (e.pieces || e.lignes).length > 4);
+  return `<section class="carte"><h2>Historique</h2>${historiqueHtml(d, vus, true)}${abrege ? `<button class="btn petit" style="margin-top:12px" data-a="historique">Voir tout l'historique</button>` : ""}</section>`;
 }
 function rendreDossier(d) {
   const r = d.resume; document.title = `${d.nom} – Espace expert`;
   const ordre = { recue: 0, refusee: 1, manquante: 2, validee: 4, sans_objet: 5 }, rang = p => ordre[p.statut] + (p.statut === "manquante" && !p.obligatoire ? 1 : 0);
-  const groupes = [["À vérifier par vous", p => p.statut === "recue"], ["En attente", p => (p.statut === "manquante" || p.statut === "refusee") && p.obligatoire],
-    ["Utiles mais facultatives", p => (p.statut === "manquante" || p.statut === "refusee") && !p.obligatoire], ["Traitées", p => p.statut === "validee" || p.statut === "sans_objet"]];
+  const groupes = [["À vérifier par vous", "bleu", p => p.statut === "recue"], ["En attente", "orange", p => (p.statut === "manquante" || p.statut === "refusee") && p.obligatoire],
+    ["Utiles mais facultatives", "gris", p => (p.statut === "manquante" || p.statut === "refusee") && !p.obligatoire], ["Traitées", "vert", p => p.statut === "validee" || p.statut === "sans_objet"]];
   const info = (t, v) => v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : "";
   const inv = d.inventaire;
   $("#vue").innerHTML = `${demandesHtml([d])}${!d.email && r.etape !== "clos" ? `<section class="carte demande" role="alert"><div><b>${esc(d.nom)} ne peut rien vous envoyer pour l'instant</b><p>Il manque son adresse e-mail. Dès que vous l'ajoutez, il voit ce dossier dans « Mes factures » et peut y déposer ses documents.</p></div><button class="btn principal petit" data-a="modifier">Ajouter son adresse</button></section>` : ""}<a href="#">Tous les dossiers</a>
     <div class="titre" style="margin-top:10px"><div><h1>${esc(d.nom)}${d.exemple ? `<span class="ex">Exemple</span>` : ""}</h1><p class="doux">Incendie${d.date_sinistre ? ` du ${jour(d.date_sinistre)}` : ""}${d.numero ? ` · n° ${esc(d.numero)}` : ""}</p></div>
-      <div class="ligne">${r.etape === "clos" || r.etape === "complet" ? boutonRapport(d) : ""}${r.etape === "clos" ? `<button class="btn" data-a="rouvrir">Rouvrir le dossier</button>` : r.etape === "complet" ? `<button class="btn" data-a="clore">Clôturer le dossier</button>` : `<button class="btn${r.etape === "a_verifier" ? "" : " principal"}" data-a="message">${r.nb_contacts ? "Relancer l'assuré" : "Demander les pièces"}</button>`}${r.etape === "clos" ? "" : `<button class="btn" data-a="acces">Accès de l'assuré</button>`}<button class="btn" data-a="modifier">Modifier le dossier</button></div></div>
-    <div class="carte avance">${barre(r)}<span class="etape ${r.etape}">${ETAPES[r.etape]}</span><div class="legende">${legende(r)}${r.manquantes.length ? `, ${pl(r.manquantes.length, "manquante", "manquantes")}` : ""}</div><div>${signaux(r)}</div></div>
+      <div class="ligne">${r.etape === "clos" || r.etape === "complet" ? boutonRapport(d) : ""}${r.etape === "clos" || r.etape === "complet" ? "" : `<button class="btn${r.etape === "a_verifier" ? "" : " principal"}" data-a="message">${r.nb_contacts ? "Relancer l'assuré" : "Demander les pièces"}</button>`}${r.etape === "clos" ? "" : `<button class="btn" data-a="acces">Accès de l'assuré</button>`}<button class="btn" data-a="modifier">Modifier le dossier</button></div></div>
+    <section class="carte avance"><div class="titre"><h2>Avancement du dossier</h2><span class="etape ${r.etape}">${ETAPES[r.etape]}</span></div>
+      ${barre(r)}<div class="bilan"><div class="legende">${legende(r)}${r.manquantes.length ? `, ${pl(r.manquantes.length, "manquante", "manquantes")}` : ""}</div>${signaux(r)}</div>
+      <div class="outils"><button class="btn" data-a="explorer">${trace("dossier")}Voir les fichiers</button>${r.etape === "clos" ? `<button class="btn" data-a="rouvrir">${trace("refaire")}Rouvrir le dossier</button>` : `<button class="btn" data-a="clore">${trace("cadenas")}Clôturer le dossier</button>`}<button class="btn danger" data-a="supprimer">${trace("corbeille")}Supprimer le dossier</button></div></section>
     <div class="dossier"><div class="pile">
       <section class="carte"><div class="titre"><h2>Pièces du dossier</h2><button class="btn petit" data-a="piece">Ajouter une pièce à la liste</button></div>
-        ${d.pieces.some(p => p.fichiers.length) ? `<p class="petit-texte" style="margin-top:8px">Les pièces qui portent une marque d'IA (ChatGPT, Gemini…) sont signalées. <button class="lien" data-a="origine-aide">Ce que cela vérifie</button></p>` : ""}
-        ${groupes.map(([nom, f]) => { const l = d.pieces.filter(f); if (!l.length) return "";
+        ${d.pieces.some(p => p.fichiers.length) ? `<p class="petit-texte">Les pièces qui portent une marque d'IA (ChatGPT, Gemini…) sont signalées. <button class="lien" data-a="origine-aide">Ce que cela vérifie</button></p>` : ""}
+        ${groupes.map(([nom, couleur, f]) => { const l = d.pieces.filter(f); if (!l.length) return "";
           const par = {}; l.forEach(p => (par[p.de] ||= []).push(p));
-          return `<h3 style="margin-top:22px">${nom} (${l.length})</h3>${Object.entries(par).map(([de, ps]) => `${nom === "En attente" ? `<div class="groupe">À obtenir auprès de : <b>${esc(de)}</b></div>` : ""}${ps.sort((a, b) => rang(a) - rang(b)).map(p => rendrePiece(d, p)).join("")}`).join("")}`; }).join("")}</section>
+          return `<section class="lot ${couleur}"><h3>${nom}<span class="nb">${l.length}</span></h3>${Object.entries(par).map(([de, ps]) => `${nom === "En attente" ? `<div class="groupe">À obtenir auprès de : <b>${esc(de)}</b></div>` : ""}${ps.sort((a, b) => rang(a) - rang(b)).map(p => rendrePiece(d, p)).join("")}`).join("")}</section>`; }).join("")}</section>
       ${d.biens?.length ? biensHtml(d) : ""}
       <section class="carte" id="justificatifs"><h2>Justificatifs envoyés par l'assuré${d.justificatifs.length ? ` (${d.justificatifs.length})` : ""}</h2>
         ${inv && !d.biens?.length ? `<p style="margin-bottom:12px"><b>${inv.justifies} ${inv.justifies > 1 ? "biens justifiés" : "bien justifié"} sur ${inv.nb}</b> dans son inventaire, déclaré pour ${euros(inv.total)}.</p>` : ""}
-        ${d.justificatifs.length ? `<table class="justif"><thead><tr><th>Objet</th><th>Justificatif</th><th>Acheté le</th><th>Magasin</th><th class="droite-txt">Montant</th></tr></thead><tbody>${d.justificatifs.map(j => `<tr><td>${esc(j.objet || "Non précisé")}${j.origine && MARQUES[j.origine.niveau] ? `<br>${origineIA(j.origine, j.objet || j.nature)}` : ""}</td><td>${esc(j.nature)}</td><td>${jour(j.date) || "—"}</td><td>${esc(j.magasin || "—")}</td><td class="droite-txt">${euros(j.montant)}</td></tr>`).join("")}
-          <tr><td colspan="5" class="droite-txt"><b>Total : ${euros(r.total_justifie)}</b></td></tr></tbody></table><p class="petit-texte">Montants indiqués par l'assuré, à contrôler sur les justificatifs.</p>`
+        ${d.justificatifs.length ? `<table class="justif"><thead><tr><th>Objet</th><th>Justificatif</th><th>Acheté le</th><th>Magasin</th><th class="droite-txt">Montant</th><th>Voir</th></tr></thead><tbody>${d.justificatifs.map(j => `<tr><td>${esc(j.objet || "Non précisé")}${j.origine && MARQUES[j.origine.niveau] ? `<br>${origineIA(j.origine, j.objet || j.nature)}` : ""}</td><td>${esc(j.nature)}</td><td>${jour(j.date) || "—"}</td><td>${esc(j.magasin || "—")}</td><td class="droite-txt">${euros(j.montant)}</td><td class="voir-ligne">${j.pages?.length ? `<a class="fichier" href="${lienJustif(d, j)}" target="_blank" rel="noopener" title="Voir ce justificatif" aria-label="Voir le justificatif : ${esc(j.objet || j.nature)}">${trace("oeil")}</a>` : ""}</td></tr>`).join("")}
+          <tr><td colspan="5" class="droite-txt"><b>Total : ${euros(r.total_justifie)}</b></td><td></td></tr></tbody></table><p class="petit-texte">Montants indiqués par l'assuré, à contrôler sur les justificatifs.${!d.exemple && d.justificatifs.some(j => !j.pages?.length) ? " Pour voir une ligne sans œil, demandez à l'assuré de renvoyer ses justificatifs depuis « Mes factures »." : ""}</p>`
         : `<p class="doux">Rien pour l'instant. La liste se remplit quand l'assuré envoie ses justificatifs depuis « Mes factures ». S'il vous les envoie par e-mail, déposez le PDF ici.</p>`}
         <button class="btn petit" style="margin-top:14px" data-a="importer-ici">Importer un envoi d'assuré</button></section>
     </div><div class="pile">
       ${carteRapport(d)}
-      <section class="carte"><h2>Coordonnées</h2><dl>${info("« Mes factures »", !d.email ? `<button class="lien" data-a="modifier">Ajouter l'e-mail de l'assuré</button> pour qu'il accède à son dossier` : d.relie_le ? `Connecté depuis le ${jour(d.relie_le)}` : "Pas encore connecté")}${info("Téléphone", d.telephone && `<a href="tel:${esc(d.telephone.replace(/\s/g, ""))}">${esc(d.telephone)}</a>`)}${info("E-mail", d.email && `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>`)}${info("Adresse du sinistre", esc(d.adresse))}${info("Assureur", esc(d.assureur))}${info("Logement", (d.occupation === "locataire" ? "Locataire" : "Propriétaire") + (d.pret ? ", prêt en cours" : ""))}${info("Échéance", jour(d.date_limite))}${info("Notes", esc(d.notes).replace(/\n/g, "<br>"))}</dl></section>
-      <section class="carte"><h2>Historique</h2><ul class="histo">${d.evenements.slice().reverse().map(e => `<li class="evt-${e.type}"><time>${jour(e.le)}</time><b style="font-weight:${e.type === "contact" || e.type === "reception" ? 600 : 400}">${esc(e.quoi)}</b></li>`).join("")}</ul></section>
-      <div class="ligne"><button class="btn petit" data-a="explorer">Voir les fichiers</button>${r.etape !== "clos" && r.etape !== "complet" ? `<button class="btn petit" data-a="clore">Clôturer</button>` : ""}<button class="btn petit danger" data-a="supprimer">Supprimer</button></div>
+      <section class="carte"><h2>Coordonnées</h2><dl>${info("« Mes factures »", !d.email ? `<button class="lien" data-a="modifier">Ajouter l'e-mail de l'assuré</button> pour qu'il accède à son dossier` : "")}${info("Téléphone", d.telephone && `<a href="tel:${esc(d.telephone.replace(/\s/g, ""))}">${esc(d.telephone)}</a>`)}${info("E-mail", d.email && `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>`)}${info("Adresse du sinistre", esc(d.adresse))}${info("Assureur", esc(d.assureur))}${info("Logement", (d.occupation === "locataire" ? "Locataire" : "Propriétaire") + (d.pret ? ", prêt en cours" : ""))}${info("Échéance", jour(d.date_limite))}${info("Notes", esc(d.notes).replace(/\n/g, "<br>"))}</dl></section>
+      ${carteHistorique(d)}
     </div></div>`;
 }
 let dernier = null;
@@ -340,9 +438,35 @@ function formulaire(d, prerempli, envoi) {
       const infos = { ...Object.fromEntries(fd), pret: fd.has("pret") };
       if (envoi) return envoi(infos);
       const r = await appeler("/api/dossier", { ...infos, id: d?.id });
-      if (!d) { location.hash = `#/${r.id}`; direCree(r.id); }
+      if (!d) { location.hash = `#/${r.id}`; direCree(r.id); } else dire("Modifications enregistrées.");
     });
 }
+const lienJustif = (d, j) => `/justificatif?id=${d.id}&ligne=${j.id}`;
+function voir(url) {
+  const d = ouvert(), v = $("#voir"), q = new URL(url, location).searchParams, nom = q.get("nom");
+  if (q.get("ligne")) return voirJustif(d, q.get("ligne"));
+  const p = nom && d.pieces.find(x => x.fichiers.some(f => f.nom === nom)), l = p ? p.fichiers : [], i = l.findIndex(f => f.nom === nom);
+  const titre = p ? p.nom : !nom ? "Rapport d'expertise" : nom === d.inventaire_pdf ? "Inventaire des biens" : "Fichier du dossier";
+  const autre = (n, t, sens) => `<button type="button" class="btn" data-a="voir-autre" data-nom="${esc(l[n]?.nom)}"${l[n] ? "" : " disabled"}>${sens ? t + trace("droite") : trace("gauche") + t}</button>`;
+  const choix = p?.statut === "recue" && !$("#fen").open ? `<button class="btn" data-statut="refusee" data-code="${p.code}">À refaire</button><button class="btn principal" data-statut="validee" data-code="${p.code}">${trace("ok")}Valider la pièce</button>` : "";
+  v.innerHTML = `<div class="v-tete"><div><h2 id="voir-titre">${esc(titre)}</h2>${nom ? `<p>${esc(nom)}${l.length > 1 ? ` (fichier ${i + 1} sur ${l.length})` : ""}</p>` : ""}</div>
+      <a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${trace("dehors")}Ouvrir dans un onglet</a><button type="button" class="btn principal" data-a="fermer-voir" autofocus>${trace("x")}Fermer</button></div>
+    <div class="v-corps">${/\.(jpe?g|png)$/i.test(nom || "") ? `<img src="${esc(url)}" alt="${esc(nom)}">` : `<iframe src="${esc(url)}#navpanes=0" title="${esc(nom || titre)}"></iframe>`}</div>
+    ${l.length > 1 || choix ? `<div class="v-pied">${l.length > 1 ? autre(i - 1, "Précédent") + autre(i + 1, "Suivant", true) : ""}<div class="fin">${choix}</div></div>` : "<div></div>"}`;
+  if (!v.open) v.showModal();
+}
+/* les pages d'une seule ligne du tableau, extraites du PDF envoyé par l'assuré */
+function voirJustif(d, id) {
+  const v = $("#voir"), l = d.justificatifs.filter(j => j.pages?.length), i = l.findIndex(j => j.id === id), j = l[i], url = lienJustif(d, j);
+  const autre = (x, t, sens) => `<button type="button" class="btn" data-a="voir-ligne" data-ligne="${x ? x.id : ""}"${x ? "" : " disabled"}>${sens ? t + trace("droite") : trace("gauche") + t}</button>`;
+  v.innerHTML = `<div class="v-tete"><div><h2 id="voir-titre">${esc(j.objet || "Non précisé")}</h2><p>${esc([j.nature, j.magasin, jour(j.date), j.montant != null ? euros(j.montant) : "", pl(j.pages.length, "page", "pages")].filter(Boolean).join(" · "))}</p></div>
+      <a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${trace("dehors")}Ouvrir dans un onglet</a><button type="button" class="btn principal" data-a="fermer-voir" autofocus>${trace("x")}Fermer</button></div>
+    <div class="v-corps"><iframe src="${esc(url)}#navpanes=0" title="${esc(j.objet || j.nature)}"></iframe></div>
+    ${l.length > 1 ? `<div class="v-pied">${autre(l[i - 1], "Précédent")}${autre(l[i + 1], "Suivant", true)}<span class="doux">Justificatif ${i + 1} sur ${l.length}</span></div>` : "<div></div>"}`;
+  if (!v.open) v.showModal();
+}
+$("#voir").onclose = () => { $("#voir").innerHTML = ""; };
+$("#voir").onclick = e => { if (e.target.id === "voir") e.target.close(); };
 const AUPRES = { Banque: "à demander à votre banque", Notaire: "à demander à votre notaire", Artisan: "à demander à un artisan", Mairie: "à demander à votre mairie", Pompiers: "à demander aux pompiers", "Police ou gendarmerie": "à demander à la police ou à la gendarmerie" };
 const direCree = id => { const d = trouver(id); dire(`Dossier créé. ${d.nom} y accède en se connectant à « Mes factures » avec ${d.email}.`); };
 function fenetreAcces(d) {
@@ -446,22 +570,24 @@ const finDepot = () => { profondeur = 0; $("#depot").hidden = true; document.que
 addEventListener("dragleave", e => { if (fichiers(e) && --profondeur <= 0) finDepot(); });
 addEventListener("drop", e => {
   if (!fichiers(e)) return; e.preventDefault(); const p = pieceSous(e), f = e.dataTransfer.files[0]; finDepot();
-  if (f) p ? joindre(f, ouvert(), p.dataset.piece) : importer(f, ouvert()?.id);
+  if (f && !$("#voir").open) p ? joindre(f, ouvert(), p.dataset.piece) : importer(f, ouvert()?.id);
 });
 
 /* ---------- actions ---------- */
 const ACTIONS = {
+  historique: toutHistorique, "fermer-voir": () => $("#voir").close(), "voir-ligne": (d, b) => voirJustif(d, b.dataset.ligne), "voir-autre": (d, b) => voir(`/fichier?id=${d.id}&nom=${encodeURIComponent(b.dataset.nom)}`),
+  "filtre-histo": (d, b) => { b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#histo-liste").innerHTML = historiqueHtml(d, lireHistorique(d).filter(e => !b.dataset.qui || e.qui === b.dataset.qui)); },
   nouveau: () => formulaire(), modifier: d => formulaire(d), message, acces: fenetreAcces, rapport: genererRapport, relire,
   accepter: (d, b) => agir("/api/acces", { demande: b.dataset.demande, accepter: true }, "Accès accepté. L'assuré est connecté dans quelques secondes."),
   refuser: (d, b) => agir("/api/acces", { demande: b.dataset.demande, accepter: false }, "Accès refusé."),
  importer: () => choisir({}), "importer-ici": d => choisir({ d }),
   joindre: (d, b) => choisir({ d, code: b.dataset.code }), fermer: () => { document.body.append($("#annonce")); $("#fen").close(); },
-  clore: d => d.resume.manquantes.length || d.resume.a_verifier ? confirmer("Clôturer ce dossier ?", "Il reste des pièces manquantes ou à vérifier. Vous pourrez rouvrir le dossier plus tard.", "Clôturer", () => appeler("/api/clore", { id: d.id, clos: true })) : agir("/api/clore", { id: d.id, clos: true }, "Dossier clôturé."),
+  clore: d => d.resume.manquantes.length || d.resume.a_verifier ? confirmer("Clôturer ce dossier ?", "Il reste des pièces manquantes ou à vérifier. Vous pourrez rouvrir le dossier plus tard.", "Clôturer", async () => { await appeler("/api/clore", { id: d.id, clos: true }); dire("Dossier clôturé."); }) : agir("/api/clore", { id: d.id, clos: true }, "Dossier clôturé."),
   origine: (d, b) => fenetreOrigine(JSON.parse(b.dataset.origine), b.dataset.nom), "origine-aide": aideOrigine,
   "voir-justificatifs": () => $("#justificatifs .origine").scrollIntoView({ behavior: "smooth", block: "center" }),
-  rouvrir: d => agir("/api/clore", { id: d.id, clos: false }, "Dossier rouvert."), explorer: d => agir("/api/explorer", { id: d.id }),
-  supprimer: d => confirmer("Supprimer ce dossier ?", `Le dossier de ${esc(d.nom)} et ses fichiers iront dans la Corbeille de Windows.`, "Supprimer", async () => { await appeler("/api/supprimer", { id: d.id }); location.hash = "#"; }),
-  piece: d => fenetre("Ajouter une pièce à la liste", `<label>Nom de la pièce<input name="nom" required></label><label>À demander à<input name="de" value="Assuré" list="qui"></label><datalist id="qui"><option>Assuré<option>Assureur<option>Banque<option>Notaire<option>Artisan<option>Mairie</datalist>`, `<button class="btn principal">Ajouter</button>`, fd => appeler("/api/piece/ajouter", { id: d.id, ...Object.fromEntries(fd) })),
+  rouvrir: d => agir("/api/clore", { id: d.id, clos: false }, "Dossier rouvert."), explorer: d => agir("/api/explorer", { id: d.id }, "Le dossier s'ouvre dans une fenêtre Windows."),
+  supprimer: d => confirmer("Supprimer ce dossier ?", `Le dossier de ${esc(d.nom)} et ses fichiers iront dans la Corbeille de Windows.`, "Supprimer", async () => { await appeler("/api/supprimer", { id: d.id }); location.hash = "#"; dire("Le dossier est dans la Corbeille."); }),
+  piece: d => fenetre("Ajouter une pièce à la liste", `<label>Nom de la pièce<input name="nom" required></label><label>À demander à<input name="de" value="Assuré" list="qui"></label><datalist id="qui"><option>Assuré<option>Assureur<option>Banque<option>Notaire<option>Artisan<option>Mairie</datalist>`, `<button class="btn principal">Ajouter</button>`, async fd => { await appeler("/api/piece/ajouter", { id: d.id, ...Object.fromEntries(fd) }); dire(`« ${fd.get("nom")} » est dans la liste des pièces.`); }),
   exemples: () => agir("/api/exemples", { ajouter: true }),
   "retirer-exemples": () => confirmer("Retirer les exemples ?", "Seuls les dossiers marqués « Exemple » iront dans la Corbeille. Vos dossiers restent en place.", "Retirer les exemples", () => appeler("/api/exemples", {})),
   copier: async () => { try { await navigator.clipboard.writeText($("#msg").value); dire("Message copié."); } catch { $("#msg").select(); dire("Appuyez sur Ctrl+C pour copier.", true); } },
@@ -469,24 +595,26 @@ const ACTIONS = {
 };
 addEventListener("click", e => {
   document.querySelectorAll(".piece details[open]").forEach(x => { if (!x.contains(e.target)) x.open = false; });
+  const lien = e.target.closest('a[href^="/fichier"],a[href^="/rapport"],a[href^="/justificatif"]');
+  if (lien && !lien.closest("#voir") && !e.ctrlKey && !e.shiftKey && !e.metaKey) { e.preventDefault(); return voir(lien.getAttribute("href")); }
   const b = e.target.closest("[data-a],[data-statut],[data-filtre],[data-ouvrir]"); if (!b) return;
   const d = ouvert();
   if (b.dataset.a) return ACTIONS[b.dataset.a](d, b);
   if (b.dataset.filtre) { etat.filtre = b.dataset.filtre; etat.mots = ""; return rendreListe(); }
   if (b.dataset.ouvrir) { if (!e.target.closest("a")) location.hash = `#/${b.dataset.ouvrir}`; return; }
-  const { statut, code } = b.dataset;
-  if (statut === "refusee") return fenetre("Que faut-il refaire ?", `<label>Raison<input name="motif" placeholder="Par exemple : photo floue, page manquante"></label><p class="petit-texte">La raison apparaîtra dans le prochain message à l'assuré.</p>`, `<button class="btn principal">Enregistrer</button>`, fd => appeler("/api/piece", { id: d.id, code, statut, motif: fd.get("motif") }));
-  agir("/api/piece", { id: d.id, code, statut });
+  const { statut, code } = b.dataset, { nom } = d.pieces.find(p => p.code === code); $("#voir").close();
+  if (statut === "refusee") return fenetre("Que faut-il refaire ?", `<label>Raison<input name="motif" placeholder="Par exemple : photo floue, page manquante"></label><p class="petit-texte">La raison apparaîtra dans le prochain message à l'assuré.</p>`, `<button class="btn principal">Enregistrer</button>`, async fd => { await appeler("/api/piece", { id: d.id, code, statut, motif: fd.get("motif") }); dire(`« ${nom} » : à refaire. ${d.email ? "L'assuré le voit dans « Mes factures »." : ""}`); });
+  agir("/api/piece", { id: d.id, code, statut }, `« ${nom} » : ${{ validee: "validée", recue: "marquée comme reçue", sans_objet: "notée comme non nécessaire", manquante: "remise en attente" }[statut]}.`);
 });
 addEventListener("input", e => { if (e.target.id === "mots") { etat.mots = e.target.value; rendreLignes(); } });
 addEventListener("hashchange", rendre);
 addEventListener("toggle", e => { const p = e.target.dataset?.biens; if (p !== undefined && ouvert()) etat.pieces[e.target.open ? "add" : "delete"](ouvert().id + p); }, true);
 // ce que les assurés déposent apparaît sans recharger la page
 setInterval(async () => {
-  if (document.hidden || $("#fen").open || document.querySelector(".piece details[open]")) return;
+  if (document.hidden || document.querySelector("dialog[open]") || document.querySelector(".piece details[open]")) return;
   try {
     const r = await fetch("/api/donnees", { headers: { "X-Jeton": JETON } }); if (!r.ok) return;
-    const neuf = await r.json(); if (JSON.stringify(neuf) === JSON.stringify(data) || $("#fen").open) return;
+    const neuf = await r.json(); if (JSON.stringify(neuf) === JSON.stringify(data) || document.querySelector("dialog[open]")) return;
     const recu = neuf.dossiers.find(d => { const a = trouver(d.id); return a && d.evenements.length > a.evenements.length; });
     const focus = document.activeElement?.id === "mots";
     data = neuf; rendre();

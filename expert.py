@@ -147,6 +147,45 @@ def ajuster_pieces(dossier: dict, referentiel: list[dict]) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Historique : ce qui a changé, en clair
+# ---------------------------------------------------------------------------
+NOMS_CHAMPS = {"nom": "Nom", "email": "Adresse e-mail", "telephone": "Téléphone", "adresse": "Adresse du sinistre", "assureur": "Assureur",
+               "numero": "Numéro de sinistre", "date_sinistre": "Date de l'incendie", "date_limite": "Échéance",
+               "occupation": "Logement", "pret": "Prêt immobilier", "notes": "Notes"}
+
+
+def _en_clair(champ: str, v) -> str:
+    if champ == "occupation":
+        return "locataire" if v == "locataire" else "propriétaire"
+    if champ == "pret":
+        return "en cours" if v else "aucun"
+    if champ.startswith("date_") and v:
+        return dt.date.fromisoformat(v).strftime("%d/%m/%Y")
+    return f"{v[:117]}…" if len(v) > 118 else v
+
+
+def decrire_changements(avant: dict, apres: dict) -> list[str]:
+    lignes = []
+    for k, nom in NOMS_CHAMPS.items():
+        va, vb = avant.get(k) or "", apres.get(k) or ""
+        a, b = _en_clair(k, va), _en_clair(k, vb)
+        if va == vb:
+            continue
+        if k == "notes":  # trop long pour montrer l'avant et l'après
+            lignes.append("Notes modifiées" if a and b else "Notes ajoutées" if b else "Notes effacées")
+        else:
+            lignes.append(f"{nom} : {a or 'vide'} → {b or 'vide'}")
+    anciennes, nouvelles = ({p["code"]: p["nom"] for p in x["pieces"]} for x in (avant, apres))
+    lignes += [f"Pièce demandée en plus : {n}" for c, n in nouvelles.items() if c not in anciennes]
+    lignes += [f"Pièce retirée de la liste : {n}" for c, n in anciennes.items() if c not in nouvelles]
+    return lignes
+
+
+def _euros(v: float | None) -> str:
+    return "montant inconnu" if v is None else f"{v:,.2f}".replace(",", " ").replace(".", ",").removesuffix(",00") + " €"
+
+
+# ---------------------------------------------------------------------------
 # État d'avancement
 # ---------------------------------------------------------------------------
 def resumer(d: dict, aujourd_hui: dt.date | None = None) -> dict:
@@ -158,7 +197,7 @@ def resumer(d: dict, aujourd_hui: dt.date | None = None) -> dict:
     a_verifier = [p for p in d["pieces"] if p["statut"] == "recue"]
     chez_assure = [p for p in manquantes if p["de"] != "Assureur"]
     contacts = [e["le"] for e in d["evenements"] if e["type"] == "contact"]
-    mouvements = [e["le"] for e in d["evenements"] if e["type"] in ("contact", "reception", "lien")]
+    mouvements = [e["le"] for e in d["evenements"] if e["type"] in ("contact", "reception")] + [x for x in [d.get("relie_le")] if x]
     joint = bool(contacts or d.get("relie_le"))  # l'assuré sait ce qu'il doit fournir
     if d["clos_le"]:
         etape = "clos"
@@ -213,8 +252,92 @@ def lire_fiche(pdf: bytes) -> dict | None:
         return None
 
 
-def separer_envoi(pdf: bytes) -> tuple[bytes, bytes] | None:
-    """(factures, photos) : l'envoi de « Mes factures » est un seul PDF, alors que l'expert attend deux pièces.
+def _lots(lecteur) -> list[list[int]]:
+    """Pages regroupées par document d'origine : dans un PDF assemblé, seules les pages d'un même document partagent
+    des éléments (polices, images…). Un document peut être coupé en plusieurs lots, jamais deux documents réunis."""
+    from pypdf.generic import IndirectObject
+
+    def elements(page) -> set[int]:
+        vus, pile = set(), [page.raw_get(k) for k in ("/Resources", "/Contents") if k in page]
+        while pile:
+            o = pile.pop()
+            if isinstance(o, IndirectObject):
+                if o.idnum in vus:
+                    continue
+                vus.add(o.idnum)
+                o = o.get_object()
+            if isinstance(o, dict):
+                pile += [o.raw_get(k) for k in o if k not in ("/Parent", "/P")]
+            elif isinstance(o, list):
+                pile += list(o)
+        return vus
+
+    lots: list[tuple[list[int], set[int]]] = []
+    for n, page in enumerate(lecteur.pages):
+        pages, vus = [n], elements(page)
+        while any(vus & v for _, v in lots):  # une page intercalée peut ne rien partager : le lot reste d'un seul tenant
+            p, v = lots.pop()
+            pages, vus = p + pages, vus | v
+        lots.append((pages, vus))
+    return [p for p, _ in lots]
+
+
+def pages_par_ligne(pdf: bytes, connues: list[dict] = ()) -> dict[str, list[int]]:
+    """Pages de chaque justificatif dans un envoi de « Mes factures », par identifiant. Dans le doute, la ligne est omise.
+    connues : justificatifs du dossier, pour un PDF déjà séparé, qui n'a plus de fiche de suivi."""
+    try:
+        lecteur = PdfReader(BytesIO(pdf), strict=False)
+        nb = len(lecteur.pages)
+        if FICHIER_SUIVI in lecteur.attachments:
+            lignes = json.loads(lecteur.attachments[FICHIER_SUIVI][0].decode("utf-8"))["justificatifs"]
+            if all("pages" in l for l in lignes):
+                return {l["id"]: list(range(*l["pages"])) for l in lignes
+                        if l["pages"] and 0 <= l["pages"][0] < l["pages"][1] <= nb}
+            idents = [l["id"] for l in lignes]
+        else:
+            idents = None
+        premiere, garde = lecteur.pages[0].extract_text() or "", []
+        lots = _lots(lecteur)
+        if premiere.startswith("Justificatifs d'achat"):
+            garde = lots.pop(0)
+        if idents is None:
+            plat = lambda v: re.sub(r"\s+", " ", v)  # noqa: E731
+            if garde:  # lignes du tableau de la page de garde ; les photos sont dans l'autre PDF
+                textes, n = [], 1
+                for ligne in "\n".join(lecteur.pages[p].extract_text() or "" for p in garde).splitlines():
+                    if ligne.startswith(f"{n} "):
+                        textes.append(plat(ligne))
+                        n += 1
+                if len(textes) != len(lots):
+                    textes = [t for t in textes if " Photo de " not in t]
+            elif re.match(r"\s*N° \d+ — Photo", premiere):
+                lots = [[n] for n in range(nb)]  # une photo par page, avec sa légende
+                textes = [plat(p.extract_text() or "") for p in lecteur.pages]
+            else:
+                return {}
+
+            def qui(texte: str) -> str:
+                trouves = {j["id"] for j in connues if plat(j["objet"] or "—")[:18] in texte and j["nature"][:12] in texte
+                           and (not garde or j["montant"] is None or f"{j['montant']:,.2f}".replace(",", " ").replace(".", ",") in texte)}
+                return trouves.pop() if len(trouves) == 1 else ""
+            idents = [qui(t) for t in textes]
+        return {i: l for i, l in zip(idents, lots) if i} if len(idents) == len(lots) else {}
+    except Exception:  # PDF abîmé, ou modifié depuis
+        return {}
+
+
+def extraire_pages(fichier: Path, pages: list[int]) -> bytes | None:
+    try:
+        sortie, tampon = PdfWriter(), BytesIO()
+        sortie.append(PdfReader(str(fichier), strict=False), pages=list(pages))
+        sortie.write(tampon)
+        return tampon.getvalue()
+    except Exception:
+        return None
+
+
+def separer_envoi(pdf: bytes) -> tuple[bytes, bytes, list[int], list[int]] | None:
+    """(factures, photos, pages des factures, pages des photos) : l'envoi de « Mes factures » est un seul PDF, alors que l'expert attend deux pièces.
     None s'il n'y a pas les deux, ou si les pages des photos ne sont pas retrouvées."""
     try:
         lecteur = PdfReader(BytesIO(pdf), strict=False)
@@ -234,12 +357,13 @@ def separer_envoi(pdf: bytes) -> tuple[bytes, bytes] | None:
         if not photos or all(str(l["nature"]).startswith("Photo") for l in lignes):
             return None
         sorties = []
-        for choix in ([n for n in range(nb) if n not in photos], sorted(photos)):  # la page de garde reste avec les factures
+        parts = [n for n in range(nb) if n not in photos], sorted(photos)  # la page de garde reste avec les factures
+        for choix in parts:
             sortie, tampon = PdfWriter(), BytesIO()
             sortie.append(lecteur, pages=choix)
             sortie.write(tampon)
             sorties.append(tampon.getvalue())
-        return sorties[0], sorties[1]
+        return (*sorties, *parts)
     except Exception:
         return None
 
@@ -336,6 +460,10 @@ class EspaceExpert:
             if not v:
                 raise Refus(409, "Cette demande a expiré. L'assuré doit relancer la recherche dans « Mes factures ».")
             v["accord"] = corps.get("accepter") is True
+            chemin, d = self._trouver(v["id"])
+            self._noter(d, "note", "Accès depuis un autre ordinateur " + ("accepté" if v["accord"] else "refusé"),
+                        details=[f"Code affiché : {code_demande(corps['demande'])}"])
+            self._ecrire(chemin, d)
         return {}
 
     def _oublier_demandes(self) -> None:
@@ -444,7 +572,6 @@ class EspaceExpert:
         chemin, d = self.par_cle(cle)
         if not d.get("relie_le"):
             d["relie_le"] = maintenant()
-            self._noter(d, "lien", "L'assuré s'est connecté à « Mes factures »")
             self._ecrire(chemin, d)
         return self.vue_assure(d)
 
@@ -467,8 +594,13 @@ class EspaceExpert:
         return self.vue_assure(self.par_cle(cle)[1])
 
     @staticmethod
-    def _noter(d: dict, genre: str, quoi: str, le: str | None = None) -> None:
-        d["evenements"].append({"le": le or maintenant(), "type": genre, "quoi": quoi})
+    def _noter(d: dict, genre: str, quoi: str, details: list[str] = (), fichiers: list[str] = ()) -> None:
+        e = {"le": maintenant(), "type": genre, "quoi": quoi}
+        if details:
+            e["details"] = [*details[:30], *([f"et {len(details) - 30} autres"] if len(details) > 30 else [])]
+        if fichiers:
+            e["fichiers"] = list(fichiers)
+        d["evenements"].append(e)
 
     # -- dossiers ------------------------------------------------------------------
     def enregistrer(self, corps: dict) -> dict:
@@ -480,6 +612,7 @@ class EspaceExpert:
                  "justificatifs": [], "inventaire": None, "evenements": [], "occupation": "proprietaire",
                  "pret": False, "date_sinistre": "", "date_limite": "", **{k: "" for k in CHAMPS}}
             chemin = None
+        ancien = {**d, "pieces": list(d["pieces"])}
         for k, n in CHAMPS.items():
             if k in corps:
                 d[k] = _texte(corps[k], n).strip()
@@ -502,12 +635,15 @@ class EspaceExpert:
                 raise Refus(409, f"Cette adresse est déjà celle du dossier en cours de {autre['nom']}.")
             if avant and nettoyer_adresse(avant) != d["email"]:  # l'ancienne adresse perd l'accès
                 d.update(cle="", relie_le="")
-                self._noter(d, "note", "Adresse e-mail de l'assuré changée")
         d["cle"] = d.get("cle") or secrets.token_urlsafe(24)
         ajuster_pieces(d, lire_referentiel())
         if chemin is None:
             chemin = self.racine / f"{nom_de_fichier_sur(d['nom'])} ({d['id'][:4]})"
             self._noter(d, "note", "Dossier créé")
+        elif changements := decrire_changements(ancien, d):
+            if ancien.get("relie_le") and not d["relie_le"]:
+                changements.append("L'ancienne adresse e-mail n'a plus accès au dossier")
+            self._noter(d, "note", "Dossier modifié", changements)
         self._ecrire(chemin, d)
         return {"id": d["id"]}
 
@@ -667,15 +803,16 @@ class EspaceExpert:
                 entree["ia"] = avis
                 if avis.get("correspond") is False:
                     self._noter(d, "piece", f"{p['nom']} : le document « {fichier} » ressemble plutôt à : "
-                                            f"{avis['type_nom']} ({round(avis['confiance'] * 100)} %). À vérifier.")
+                                            f"{avis['type_nom']} ({round(avis['confiance'] * 100)} %). À vérifier.", fichiers=[fichier])
             p["fichiers"].append(entree)
         p.update(statut="recue", motif="", maj_le=maintenant())
 
     def joindre(self, donnees: bytes, nom: str, ident: str, code: str, quoi: str = "reçue") -> dict:
         chemin, d = self._trouver(ident)
         p = self._piece(d, code)
-        self._recevoir(d, code, self._ranger(chemin, donnees, nom), chemin)
-        self._noter(d, "reception", f"{p['nom']} : {quoi}")
+        fichier = self._ranger(chemin, donnees, nom)
+        self._recevoir(d, code, fichier, chemin)
+        self._noter(d, "reception", f"{p['nom']} : {quoi}", fichiers=[fichier])
         self._ecrire(chemin, d)
         return {"id": ident}
 
@@ -707,7 +844,8 @@ class EspaceExpert:
         for p in d["pieces"]:
             if p["code"] == "inventaire":
                 p["statut"] = "validee"  # déposé par l'expert lui-même
-        self._noter(d, "piece", f"Inventaire ajouté : {len(d['biens'])} biens")
+        self._noter(d, "piece", f"Inventaire ajouté : {len(d['biens'])} biens",
+                    [f"Valeur déclarée : {_euros(lu['total'])}"], [d["inventaire_pdf"]])
         self._ecrire(chemin, d)
         return {"id": ident, "nom": d["nom"], "cree": cree, "biens": len(d["biens"])}
 
@@ -741,13 +879,21 @@ class EspaceExpert:
             d[k] = d[k] or fiche[k]
         connus = {j["id"]: j for j in d["justificatifs"]}
         nouveaux = [j for j in fiche["justificatifs"] if j["id"] not in connus]
+        nom_de = lambda j: j["objet"] or j["nature"]  # noqa: E731
+        details = [f"Ajouté : {nom_de(j)}" + ("" if j["montant"] is None else f", {_euros(j['montant'])}") for j in nouveaux]
         for j in fiche["justificatifs"]:
             if j["id"] in connus:
+                a = connus[j["id"]]
+                if a["montant"] != j["montant"]:
+                    details.append(f"Montant corrigé pour {nom_de(j)} : {_euros(a['montant'])} → {_euros(j['montant'])}")
+                if a["objet"] != j["objet"]:
+                    details.append(f"Objet corrigé : {nom_de(a)} → {nom_de(j)}")
                 connus[j["id"]].update(j)  # objet ou montant corrigé par l'assuré
             else:
                 d["justificatifs"].append({**j, "recu_le": maintenant()})
         if complet:
             gardes = {j["id"] for j in fiche["justificatifs"]}
+            details += [f"Retiré : {nom_de(j)}" for j in d["justificatifs"] if j["id"] not in gardes]
             d["justificatifs"] = [j for j in d["justificatifs"] if j["id"] in gardes]
         if d.get("biens"):
             d["inventaire"]["justifies"] = self._justifies(d)
@@ -756,7 +902,8 @@ class EspaceExpert:
         photos = [j for j in nouveaux if j["nature"].startswith("Photo")]
         piece_photos = any(p["code"] == "photos" for p in d["pieces"])
         deux = separer_envoi(donnees) if piece_photos else None
-        recus = []
+        pages = pages_par_ligne(donnees)
+        recus, ranges = [], []
         if len(nouveaux) > len(photos) or photos and not piece_photos:
             recus.append(("justificatifs", *((deux[0], "Factures.pdf") if deux else (donnees, nom))))
         if photos and piece_photos:
@@ -765,11 +912,50 @@ class EspaceExpert:
             for p in d["pieces"]:
                 if complet and p["code"] == code:  # le nouvel envoi reprend tout : il remplace le précédent dans la liste
                     p["fichiers"] = [f for f in p["fichiers"] if (f.get("origine") or {}).get("niveau") != "lignes"]
-            self._recevoir(d, code, self._ranger(chemin, octets, titre))
-        self._noter(d, "reception", f"Envoi de l'assuré : {len(nouveaux)} nouveau{'x' if len(nouveaux) > 1 else ''} "
-                                    f"justificatif{'s' if len(nouveaux) > 1 else ''}")
+            ranges.append(self._ranger(chemin, octets, titre))
+            self._recevoir(d, code, ranges[-1])
+            choix = deux[2 if octets is deux[0] else 3] if deux else None  # place des pages dans le PDF séparé
+            self._situer(d, {i: l if choix is None else [choix.index(n) for n in l] for i, l in pages.items()
+                             if choix is None or set(l) <= set(choix)}, ranges[-1])
+        manquent = {j["id"] for j in d["justificatifs"] if not j.get("pages")} & set(pages)
+        if manquent:  # justificatif déjà connu, mais dont les pages n'avaient pas été retrouvées
+            self._situer(d, {i: pages[i] for i in manquent}, self._ranger(chemin, donnees, nom))
+        quoi = (f"{len(nouveaux)} nouveau{'x' if len(nouveaux) > 1 else ''} justificatif{'s' if len(nouveaux) > 1 else ''}"
+                if nouveaux else "liste mise à jour" if details else "rien de nouveau")
+        self._noter(d, "reception", f"Envoi de l'assuré : {quoi}", details, ranges)
         self._ecrire(chemin, d)
         return {"id": ident, "nom": d["nom"], "nouveaux": len(nouveaux)}
+
+    @staticmethod
+    def _situer(d: dict, pages: dict[str, list[int]], fichier: str) -> bool:
+        """Retient où se trouve chaque justificatif, pour n'en montrer que les pages."""
+        lignes = [j for j in d["justificatifs"] if pages.get(j["id"])]
+        for j in lignes:
+            j.update(fichier=fichier, pages=pages[j["id"]])
+        return bool(lignes)
+
+    def pdf_justificatif(self, ident: str, ligne: str) -> bytes | None:
+        with contextlib.suppress(Refus):
+            _, d = self._trouver(ident)
+            j = next((j for j in d["justificatifs"] if j["id"] == ligne and j.get("pages")), None)
+            f = self.fichier(ident, j["fichier"]) if j else None
+            return extraire_pages(f, j["pages"]) if f else None
+        return None
+
+    def situer_anciens(self) -> None:
+        """Envois reçus avant l'affichage ligne par ligne : les pages sont retrouvées une fois, en arrière-plan."""
+        for _, d in self._tous():
+            with self._verrou, contextlib.suppress(Refus, OSError):
+                chemin, d = self._trouver(d["id"])
+                change = False
+                for f in sorted((chemin / "pieces").glob("*.pdf"), key=lambda f: f.stat().st_mtime, reverse=True):
+                    manquent = [j for j in d["justificatifs"] if not j.get("pages")]
+                    if not manquent:
+                        break
+                    trouvees = pages_par_ligne(f.read_bytes(), d["justificatifs"])
+                    change |= self._situer(d, {j["id"]: trouvees.get(j["id"]) for j in manquent}, f.name)
+                if change:
+                    self._ecrire(chemin, d)
 
     def fichier(self, ident: str, nom: str) -> Path | None:
         try:
@@ -812,6 +998,7 @@ class EspaceExpert:
     def examiner_anciennes(self) -> None:
         """Pièces reçues avant l'ajout de l'indication sur l'origine : elles sont examinées une fois, en arrière-plan."""
         self.separer_anciens()
+        self.situer_anciens()
         for chemin, d in self._tous():
             trouves = {}
             for f in {f["nom"] for p in d["pieces"] if p["code"] != "inventaire" for f in p["fichiers"] if "origine" not in f}:
@@ -940,6 +1127,10 @@ class _GestionnaireExpert(_Gestionnaire):
             if f is None:
                 return self.send_error(404)
             return self._envoyer_octets(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "application/octet-stream")
+        if url.path == "/justificatif":
+            q = parse_qs(url.query)
+            pdf = self.tdb.pdf_justificatif(q.get("id", [""])[0], q.get("ligne", [""])[0])
+            return self.send_error(404) if pdf is None else self._envoyer_octets(200, pdf, "application/pdf")
         if url.path == "/rapport":
             pdf = self.tdb.pdf_rapport(parse_qs(url.query).get("id", [""])[0])
             return self.send_error(404) if pdf is None else self._envoyer_octets(200, pdf, "application/pdf")
