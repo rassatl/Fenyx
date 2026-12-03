@@ -61,6 +61,17 @@ Pour la scène 6, Tesseract doit être installé avec le français (voir le READ
 
 **À dire** : « L'expert reçoit les pièces, déjà rangées. Fényx a lu chaque document, même une photo ou un scan. Ici, la carte d'identité est reconnue. Mais à la place du RIB, Inès a envoyé un relevé de compte : l'expert est prévenu. C'est lui qui décide : il demande à refaire, et Inès le voit aussitôt. Fényx : moins de papiers, moins de relances, un dossier complet plus vite. »
 
+## Scène 7 (facultative) : l'expert génère le rapport (30 s) – bandeau vert
+
+Il faut Internet et une clé Gemini. Fais un essai avant de passer devant le jury.
+
+**À faire**
+1. Le dossier d'Inès est complet. Clique sur **Générer le rapport**, colle ta clé la première fois (hors caméra), puis **Générer le rapport**.
+2. Montre le texte proposé, corrige une phrase, puis clique sur **Créer le PDF**.
+3. Clique sur **Ouvrir le rapport**.
+
+**À dire** : « Le dossier est complet : Gemini rédige un projet de rapport. Les chiffres viennent de l'outil, pas de l'IA, et les données personnelles sont masquées avant l'envoi. L'expert relit, corrige, et le rapport est prêt. »
+
 ---
 
 ## À savoir
@@ -68,6 +79,6 @@ Pour la scène 6, Tesseract doit être installé avec le français (voir le READ
 - La mention « Démonstration : données fictives » reste affichée en bas à droite de chaque page : garde-la dans l'image.
 - La boîte Gmail est simulée. Le tri des factures, lui, est fait par le vrai programme.
 - La notification automatique du schéma n'existe pas encore : Inès doit savoir qu'elle peut se connecter (par exemple, l'expert l'appelle).
-- `Vidéo démo Fényx (1 minute).mp4` est la version courte, sans son, à commenter en direct.
+- `Vidéo démo Fényx (1 minute).mp4` est la version courte, sans son, à commenter en direct. Elle montre les factures, l'inventaire, la vérification par l'expert et le rapport, mais pas la création du dossier, la connexion ni l'envoi des pièces. Le texte du rapport est une vraie réponse de Gemini, enregistrée lors d'un essai et rejouée pendant le tournage.
 - Le pourcentage n'est pas une probabilité : c'est un indice de confiance, expliqué dans `CARNET_DE_BORD.md`.
 - La photo fournie est un dessin. Pour mieux faire, remplace `Photo du bureau brûlé.jpg` par une vraie photo portant le même nom.

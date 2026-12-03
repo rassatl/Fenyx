@@ -35,11 +35,12 @@ BADGE = ('<div style="position:fixed;right:24px;bottom:12px;z-index:9999;pointer
          'font:600 13px/1 Segoe UI,sans-serif;padding:8px 12px;border-radius:8px;opacity:.85">Démonstration : données fictives</div>'
          '<script>try{localStorage.setItem("mesfactures.bienvenue","true")}catch{}</script></body>')
 SCENES = {"2": "l'expert crée le dossier", "3": "le sinistré se connecte", "4": "les factures et la photo",
-          "5": "le sinistré envoie son dossier", "6": "l'expert vérifie et répond"}
+          "5": "le sinistré envoie son dossier", "6": "l'expert vérifie et répond", "7": "l'expert génère le rapport"}
 
 
-# --- rien ne sort de la démonstration : ni Gmail, ni Gemini, ni e-mail, ni Corbeille
-os.environ.pop("GEMINI_API_KEY", None)
+# --- rien ne sort de la démonstration : ni Gmail, ni e-mail, ni Corbeille
+# Seule exception : le rapport de la scène 7, rédigé par Gemini quand on clique (données fictives)
+CLE_GEMINI = os.environ.pop("GEMINI_API_KEY", "").strip()
 
 
 def supprimer(p: Path) -> bool:
@@ -72,7 +73,7 @@ class Demo:
         self.s._serveur = tdb._Serveur(("127.0.0.1", PORT_SINISTRE), type("G", (tdb._Gestionnaire,), {"tdb": self.s}))  # échoue si déjà ouvert
         self.vider()
         fictif.pieces_a_deposer(A_DEPOSER)
-        self.e = expert.EspaceExpert(DONNEES / "expert")
+        self.e = expert.EspaceExpert(DONNEES / "expert", CLE_GEMINI)
         threading.Thread(target=self.s._serveur.serve_forever, daemon=True).start()
         threading.Thread(target=lambda: self.e.lancer(False, (PORT_EXPERT,)), daemon=True).start()
         self.url_s, self.url_e = f"http://127.0.0.1:{PORT_SINISTRE}/", f"http://127.0.0.1:{PORT_EXPERT}/"
@@ -110,7 +111,7 @@ class Demo:
             if n >= 3:
                 ident = self.e.importer(INVENTAIRE.read_bytes(), INVENTAIRE.name, "nouveau", infos={
                     "email": fictif.ADRESSE, "numero": "DEMO-2026-01", "assureur": "Assurance Exemple",
-                    "date_sinistre": (dt.date.today() - dt.timedelta(days=6)).isoformat()})["id"]
+                    "date_sinistre": fictif.INCENDIE.isoformat()})["id"]
         if n == 2:
             return self.url_e
         if n == 3:
@@ -123,7 +124,21 @@ class Demo:
         if n < 6:
             return self.url_s + ("#dossier" if n == 5 else "")
         self.verifier(self.s.vers_expert("dossier"))
+        if n == 7:
+            self.completer(ident)
         return f"{self.url_e}#/{ident}"
+
+    def completer(self, ident: str) -> None:
+        """Fin du dossier : le bon RIB est arrivé, les dernières pièces aussi, et l'expert a tout validé."""
+        with self.e._verrou:
+            chemin, d = self.e._trouver(ident)
+            next(p for p in d["pieces"] if p["code"] == "rib")["fichiers"].clear()
+            self.e._ecrire(chemin, d)
+            for code, nom, pdf in [("rib", "RIB.pdf", (A_DEPOSER / "RIB.pdf").read_bytes()), *fictif.pieces_finales()]:
+                self.e.joindre(pdf, nom, ident, code)
+            for p in self.e._trouver(ident)[1]["pieces"]:
+                if p["statut"] == "recue":
+                    self.e.piece({"id": ident, "code": p["code"], "statut": "validee"})
 
     def remplir(self) -> None:
         """Fin de la scène 4 : factures récupérées et reliées, photo et pièces ajoutées."""

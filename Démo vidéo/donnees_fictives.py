@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 logging.getLogger("fontTools").setLevel(logging.ERROR)
 ADRESSE = "ines.m@example.com"
+INCENDIE = dt.date(2026, 11, 26)  # date écrite dans « Déclaration de sinistre.pdf »
 MENTION = "Document fictif créé pour une démonstration - sans valeur"
 
 # (il y a n jours, boutique, objet de l'e-mail, nom du PDF, titre, [(article, prix)])
@@ -238,11 +239,21 @@ def scan_releve(chemin: Path) -> None:
     im.rotate(0.6, resample=Image.Resampling.BICUBIC, fillcolor=250).filter(ImageFilter.GaussianBlur(0.5)).save(chemin, "PDF", resolution=150)
 
 
+def pieces_finales() -> list[tuple[str, str, bytes]]:
+    """Ce qui manque encore pour un dossier complet (scène 7) : (code de la pièce, nom du fichier, PDF)."""
+    return [(code, f"{titre}.pdf", _piece(titre, lignes)) for code, titre, lignes in (
+        ("mission", "Ordre de mission", ["Assurance Exemple", "Sinistre DEMO-2026-01", "Mission : évaluer les dommages aux biens mobiliers", "et à l'embellissement du logement."]),
+        ("contrat", "Conditions particulières", ["Contrat d'assurance habitation, locataire", "Garanties souscrites : incendie, dégâts des eaux, vol", "Plafond mobilier : 12 000,00 €", "Franchise : 150,00 €"]),
+        ("devis", "Devis de remise en état", [f"Établi le {INCENDIE + dt.timedelta(days=4):%d/%m/%Y}", "Peintures Exemple", "Nettoyage des suies : 420,00 €", "Peinture murs et plafond : 980,00 €", "Total TTC : 1 400,00 €"]),
+        ("bail", "Contrat de location", ["Bailleur : Agence Exemple", "Locataire : Inès M.", "Studio meublé de 18 m2", "Loyer mensuel : 395,00 €"]),
+        ("pompiers", "Attestation d'intervention", ["Sapeurs-pompiers - SDIS Exemple", f"Intervention du {INCENDIE:%d/%m/%Y} à 18 h 40", "Feu limité à un coin de la pièce principale.", "Origine probable : électrique. Aucun blessé."]),
+    )]
+
+
 def pieces_a_deposer(dossier: Path) -> None:
-    incendie = dt.date.today() - dt.timedelta(days=6)
     for nom, titre, lignes in (
         ("Déclaration de sinistre.pdf", "Déclaration de sinistre",
-         ["Assurée : Inès M.", f"Date de l'incendie : {incendie:%d/%m/%Y}", "Logement : studio, 86000 Poitiers", "Départ de feu électrique près du bureau."]),
+         ["Assurée : Inès M.", f"Date de l'incendie : {INCENDIE:%d/%m/%Y}", "Logement : studio, 86000 Poitiers", "Départ de feu électrique près du bureau."]),
         ("RIB.pdf", "Relevé d'identité bancaire", ["Titulaire : Inès M.", "Banque Exemple", "IBAN : FR00 0000 0000 0000 0000 0000 000"]),
     ):
         if not (dossier / nom).exists():
