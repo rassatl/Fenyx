@@ -129,11 +129,15 @@ class Demo:
         return f"{self.url_e}#/{ident}"
 
     def completer(self, ident: str) -> None:
-        """Fin du dossier : le bon RIB est arrivé, les dernières pièces aussi, et l'expert a tout validé."""
+        """Fin du dossier : le bon RIB est arrivé, les dernières pièces aussi, et l'expert a tout validé.
+        La photo marquée « créé par une IA » (facultative) est retirée du dossier."""
         with self.e._verrou:
             chemin, d = self.e._trouver(ident)
-            next(p for p in d["pieces"] if p["code"] == "rib")["fichiers"].clear()
+            for p in d["pieces"]:
+                if p["code"] in ("rib", "photos_avant"):
+                    p["fichiers"].clear()
             self.e._ecrire(chemin, d)
+            self.e.piece({"id": ident, "code": "photos_avant", "statut": "manquante"})
             for code, nom, pdf in [("rib", "RIB.pdf", (A_DEPOSER / "RIB.pdf").read_bytes()), *fictif.pieces_finales()]:
                 self.e.joindre(pdf, nom, ident, code)
             for p in self.e._trouver(ident)[1]["pieces"]:
@@ -161,7 +165,8 @@ class Demo:
         dossier = self.s.lire_dossier()
         dossier["elements"][-1]["objet"] = "Bureau et ordinateur brûlés"
         self.s.enregistrer_dossier({"dossier": dossier})
-        for code, nom in (("declaration", "Déclaration de sinistre.pdf"), ("identite", "Photo carte d'identité.jpg"), ("rib", "Scan banque.pdf")):
+        for code, nom in (("declaration", "Déclaration de sinistre.pdf"), ("identite", "Photo carte d'identité.jpg"), ("rib", "Scan banque.pdf"),
+                          ("photos_avant", "Bureau avant l'incendie.jpg")):
             self.verifier(self.s.vers_expert("piece", (A_DEPOSER / nom).read_bytes(), nom, code))
 
     @staticmethod

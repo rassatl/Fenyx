@@ -15,30 +15,35 @@ C'est un prototype étudiant : il tourne sur un ordinateur Windows, sans héberg
 
 ## Installer
 
-Il faut Windows et [Python](https://www.python.org/downloads/) (développé et testé avec la version 3.13).
+Il faut Windows et [Python](https://www.python.org/downloads/), version 3.10 ou plus récente (développé et testé avec la 3.13). Pendant l'installation de Python, cocher **Add python.exe to PATH**.
 
-1. Ouvrir un terminal dans ce dossier et installer les bibliothèques :
+1. Récupérer le projet : `git clone https://github.com/rassatl/Fenyx.git`, ou bouton vert **Code** puis **Download ZIP** sur GitHub (extraire le ZIP en entier).
+2. Dans le dossier, double-cliquer sur **`Installer Fényx.cmd`**. Il installe les bibliothèques et met les icônes **Mes factures** et **Espace expert** sur le Bureau. Si Windows affiche un avertissement, cliquer sur **Informations complémentaires**, puis **Exécuter quand même**.
 
-   ```powershell
-   python -m pip install pypdf pypdfium2 pillow fpdf2 segno pytesseract
-   ```
+Les icônes pointent vers ce dossier : s'il est déplacé, relancer `Installer Fényx.cmd`.
 
-   Pour lire les photos et les PDF scannés, installer aussi [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) en cochant la langue française. Sans lui, l'appli fonctionne, mais ne lit que les PDF qui contiennent du texte.
+Pour lire les photos et les PDF scannés, installer aussi [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) en cochant la langue française. Sans lui, l'appli fonctionne, mais ne lit que les PDF qui contiennent du texte.
 
-2. Créer les deux icônes sur le Bureau :
+**Sans les icônes**, dans un terminal ouvert dans ce dossier :
 
-   ```powershell
-   python telecharger_factures.py --raccourci
-   ```
+```powershell
+python -m pip install -r requirements.txt
+```
 
-   ```powershell
-   python expert.py --raccourci
-   ```
+```powershell
+python telecharger_factures.py --ouvrir
+```
+
+```powershell
+python expert.py
+```
+
+Chaque outil s'ouvre dans le navigateur. Utiliser un terminal par outil.
 
 ## Se connecter à « Mes factures »
 
 1. À la première ouverture, le sinistré indique son adresse Gmail. Elle est retenue sur l'ordinateur.
-2. À la première recherche, l'outil demande le **code d'accès Google** (16 lettres). Le bouton « Obtenir mon code sur Google » ouvre la bonne page avec le bon compte. La validation en deux étapes doit être activée.
+2. À la première recherche, l'outil demande le **code d'accès Google** (16 lettres). Le bouton « Obtenir mon code sur Google » ouvre la bonne page avec le bon compte. La validation en deux étapes doit être activée : sinon, Google affiche un robot cassé. La page Aide contient un guide en images.
 
 Le code n'est jamais enregistré : il faut le redonner après chaque fermeture. « Changer de compte », dans le menu, permet à une autre personne de se connecter. Chaque compte a son propre dossier de factures.
 
@@ -53,7 +58,7 @@ Ouvrir les outils avec les icônes **Mes factures** et **Espace expert**. Ils s'
 3. **Le sinistré** se connecte à « Mes factures » avec cette même adresse. Les pièces demandées et son inventaire s'affichent.
 4. Il lance la recherche dans ses e-mails. L'outil garde les factures et écarte les devis, contrats, billets, etc.
 5. Il confirme les factures proposées pour chaque bien et ajoute ses photos.
-6. Il envoie ses justificatifs et les autres pièces à l'expert.
+6. Il envoie ses justificatifs et les autres pièces à l'expert, qui reçoit les factures et les photos dans deux PDF séparés.
 7. **L'expert** valide chaque pièce ou demande à la refaire, avec la raison. Le sinistré voit la réponse.
 
 Sans expert, le sinistré peut aussi envoyer son dossier par e-mail ou le télécharger en un seul PDF.
@@ -84,6 +89,9 @@ Les données sont sur le Bureau, hors de ce dossier :
 
 - Le tri des factures, la lecture des montants et les rapprochements avec l'inventaire suivent des règles écrites dans le code. Ce sont des propositions : le sinistré confirme et vérifie les montants.
 - Les photos et les PDF scannés sont lus par reconnaissance de caractères (OCR, Tesseract), dans `ia_documents.py`. Quand le sinistré envoie une pièce, l'espace expert affiche le type de document reconnu et un niveau de confiance, et signale un document qui ne correspond pas à la pièce demandée. Mesure sur 10 documents de test et choix techniques : [CARNET_DE_BORD.md](CARNET_DE_BORD.md).
+- L'espace expert signale les pièces qui portent une **marque d'IA** (`origine_ia.py`) : étiquette d'origine C2PA ou IPTC, nom ou réglages d'un générateur d'images, étoile visible de Gemini, mention « généré par IA ». L'indication donne l'outil s'il est connu et une confiance élevée ou moyenne. C'est une information : elle ne bloque rien, l'assuré ne la voit pas et elle n'entre pas dans le rapport. Tout se fait sur l'ordinateur.
+- **Une pièce sans marque n'est pas forcément authentique.** Une capture d'écran, une messagerie ou un réenregistrement effacent l'étiquette, et le filigrane invisible de Google et d'OpenAI (SynthID) ne peut pas être lu par Fényx.
+- « Mes factures » réduit les photos avant l'envoi, ce qui efface les étiquettes. Une image JPEG ou PNG qui porte une marque d'IA est donc envoyée telle quelle, avec ses autres informations (date, parfois lieu de la prise de vue).
 - Un second avis de Gemini (Google) est prévu pour les documents incertains, seulement si la variable `GEMINI_API_KEY` est définie. La clé est gratuite sur aistudio.google.com. Sans clé, rien ne sort de l'ordinateur.
 - Quand toutes les pièces obligatoires sont validées, l'expert peut **générer un rapport**. Gemini rédige les textes, l'expert les relit et les corrige, puis l'outil crée le PDF. Les tableaux, les totaux et les contrôles sont calculés par le code, pas par l'IA. Un montant écrit par Gemini qui n'existe pas dans le dossier est signalé.
 - Le rapport est le seul moment où la description, la liste des biens, les justificatifs et le texte des documents utiles partent chez Google, après un clic de l'expert. Le nom, l'adresse, l'e-mail, le téléphone et les longs numéros sont masqués. La pièce d'identité, le RIB, les relevés et les photos ne sont pas envoyés. Un autre nom cité dans un document peut rester visible.
@@ -96,6 +104,7 @@ Les données sont sur le Bureau, hors de ce dossier :
 - Les deux outils communiquent sur le même ordinateur ou le même Wi-Fi. La liaison entre deux ordinateurs n'a pas encore été testée en conditions réelles.
 - Seul le modèle d'inventaire de la MAIF est lu.
 - La lecture des photos et des PDF scannés a été mesurée sur des documents fictifs propres, pas encore sur de vrais documents. L'écriture manuscrite n'est pas lue.
+- La détection des marques d'IA a été testée sur des fichiers fabriqués par nous, pas encore sur de vraies images de ChatGPT ou de Gemini. Les images WebP et HEIC perdent leur étiquette à l'envoi.
 - La liste des pièces à fournir doit être validée par un expert.
 - Un usage réel demanderait un hébergement sécurisé et un cadre RGPD.
 
@@ -103,6 +112,7 @@ Les données sont sur le Bureau, hors de ce dossier :
 
 | Fichier | Rôle |
 |---|---|
+| `Installer Fényx.cmd` | À double-cliquer une fois : bibliothèques (`requirements.txt`) et icônes du Bureau |
 | `telecharger_factures.py` | Lance « Mes factures » ; cherche et trie les factures de Gmail |
 | `tableau_de_bord.py` | Serveur de « Mes factures » : dossier, montants, PDF, envoi, téléphone, échanges avec l'expert |
 | `modele_tableau_de_bord.html` | Page de « Mes factures » |
@@ -113,9 +123,11 @@ Les données sont sur le Bureau, hors de ce dossier :
 | `inventaire.py` | Lit l'inventaire des biens et propose les factures correspondantes |
 | `categories.py` | Catégories de factures et mots qui servent à les reconnaître |
 | `ia_documents.py` | Brique d'IA : lecture des photos et PDF scannés (OCR), type de pièce, confiance, montant et date |
+| `origine_ia.py` | Marques laissées par une IA générative dans une pièce |
 | `rapport.py` | Rapport d'expertise : calculs, textes rédigés par Gemini, PDF |
 | `evaluer.py` | Mesure la brique d'IA sur le jeu de test |
 | `jeu_de_test\` | 10 documents fictifs, bonnes réponses et résultats |
+| `jeu_de_test\tester_origine.py` | Vérifie la détection des marques d'IA |
 | `CARNET_DE_BORD.md` | Choix techniques, résultats et erreurs de la brique d'IA |
 | `pieces_a_fournir.csv` | Les 18 pièces du dossier après un incendie |
 | `exemples_expert.py` | Dossiers d'exemple, à personnes inventées, de l'espace expert |

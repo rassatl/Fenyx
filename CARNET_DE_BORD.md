@@ -73,6 +73,31 @@ Le premier essai avec `gemini-flash-latest` a échoué (erreur 503, modèle surc
 
 La vraie mesure demandera 30 à 50 vrais documents anonymisés, fournis par un expert indépendant.
 
+## Repérer une pièce créée par une IA
+
+L'expert voit si une pièce porte une marque laissée par une IA. Nous cherchons des **marques**, nous n'essayons pas de deviner à partir de l'apparence de l'image.
+
+Pourquoi ce choix : les détecteurs qui jugent l'apparence se trompent plus souvent quand l'image a été compressée, ce qui est le cas de presque toutes les photos envoyées. Après un incendie, une fausse alerte ferait soupçonner une famille sinistrée à tort. Une marque, elle, se montre et s'explique.
+
+| Indice cherché | Confiance affichée |
+|---|---|
+| Étiquette C2PA ou IPTC « créé par une IA » ou « retouché avec une IA » | élevée |
+| Nom ou réglages d'un générateur (Midjourney, Stable Diffusion, ComfyUI…) | élevée |
+| Étoile de Gemini visible en bas à droite | moyenne |
+| Mention « généré par IA » ou reste de réponse de ChatGPT dans le texte | moyenne |
+
+La confiance n'est pas un pourcentage : nous n'avons pas de mesure sur de vrais dossiers qui permettrait d'en calculer un.
+
+Mesures (`python jeu_de_test/tester_origine.py`) :
+
+- 25 fichiers fabriqués : tous donnent le résultat attendu, y compris les pièges (photo certifiée d'un téléphone, facture d'un abonnement ChatGPT).
+- 16 documents ordinaires du jeu de test et de la démo : aucune alerte. La photo `Bureau avant l'incendie.jpg` de la démo, dont nous avons fabriqué l'étiquette, est bien signalée.
+- Étoile de Gemini : posée sur 78 images à deux niveaux de transparence, elle est retrouvée 124 fois sur 156. Les échecs viennent surtout des fonds blancs, où une étoile blanche ne se voit pas. Sur 546 images ou recadrages sans étoile, aucune fausse alerte.
+
+Ce que ces chiffres ne prouvent pas : les étiquettes et l'étoile ont été fabriquées par nous d'après les normes et des descriptions publiques. Il faut refaire l'essai avec de vraies images de ChatGPT et de Gemini.
+
+Erreur trouvée en route : « Mes factures » réenregistrait chaque photo avant l'envoi, ce qui effaçait l'étiquette. Les images marquées partent maintenant telles quelles, et l'analyse se fait sur le fichier d'origine.
+
 ## Plan B pour la démo
 
 Si l'OCR ne fonctionne pas sur l'ordinateur de démonstration, un membre de l'équipe joue la brique (« magicien d'Oz ») : il annonce le type de pièce et le montant pendant que l'autre dépose le document.

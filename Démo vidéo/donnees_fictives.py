@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import datetime as dt
+import io
 import logging
+import sys
 import time
 from email.message import EmailMessage
 from pathlib import Path
@@ -200,6 +202,30 @@ def photo(chemin: Path) -> None:
     im.filter(ImageFilter.GaussianBlur(1.2)).save(chemin, quality=90)
 
 
+def photo_avant(chemin: Path) -> None:
+    """Dessin du bureau intact, avec une étiquette « créé par ChatGPT » fabriquée ici : l'image ne vient pas d'une IA."""
+    im = Image.linear_gradient("L").resize((1600, 1200)).convert("RGB")
+    im = Image.blend(im, Image.new("RGB", im.size, "#e9dcc6"), 0.82)
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 880, 1600, 1200), fill="#b98d5f")
+    d.rectangle((130, 130, 480, 560), fill="#fdfdfb")
+    d.rectangle((155, 155, 455, 535), fill="#a9d3ee")
+    d.line([(305, 155), (305, 535)], fill="#fdfdfb", width=16)
+    d.rectangle((260, 760, 1340, 815), fill="#8a5a33")
+    d.rectangle((320, 815, 375, 1120), fill="#74492a")
+    d.rectangle((1225, 815, 1280, 1120), fill="#74492a")
+    d.rounded_rectangle((590, 430, 1020, 705), 14, fill="#2c2d30")
+    d.rectangle((610, 450, 1000, 685), fill="#3f7fc4")
+    d.polygon([(580, 705), (1030, 705), (1110, 762), (500, 762)], fill="#9a9ca1")
+    d.rectangle((1180, 660, 1270, 760), fill="#c2543d")
+    d.ellipse((1130, 470, 1320, 680), fill="#4f8a4c")
+    tampon = io.BytesIO()
+    im.filter(ImageFilter.GaussianBlur(1.2)).save(tampon, "JPEG", quality=90)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "jeu_de_test"))
+    import tester_origine as etiquettes
+    chemin.write_bytes(etiquettes.c2pa_jpeg(tampon.getvalue(), etiquettes.c2pa("trainedAlgorithmicMedia", "ChatGPT"), 150))
+
+
 def _police(taille: int, gras: bool = False) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype("arialbd.ttf" if gras else "arial.ttf", taille)
 
@@ -258,6 +284,7 @@ def pieces_a_deposer(dossier: Path) -> None:
     ):
         if not (dossier / nom).exists():
             (dossier / nom).write_bytes(_piece(titre, lignes))
-    for nom, fabriquer in (("Photo du bureau brûlé.jpg", photo), ("Photo carte d'identité.jpg", photo_carte), ("Scan banque.pdf", scan_releve)):
+    for nom, fabriquer in (("Photo du bureau brûlé.jpg", photo), ("Photo carte d'identité.jpg", photo_carte), ("Scan banque.pdf", scan_releve),
+                           ("Bureau avant l'incendie.jpg", photo_avant)):
         if not (dossier / nom).exists():
             fabriquer(dossier / nom)

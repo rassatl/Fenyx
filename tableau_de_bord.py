@@ -91,8 +91,9 @@ IGNORES = {"desktop.ini", "thumbs.db", NOM_HTML.lower()}
 
 try:
     import ia_documents  # brique d'IA : lecture des photos et des PDF scannés (OCR)
+    import origine_ia    # marques laissées par une IA générative, pour l'expert
 except Exception:  # l'appli fonctionne sans
-    ia_documents = None
+    ia_documents = origine_ia = None
 
 
 def lecture_ocr(chemin: Path) -> tuple[str, str | None]:
@@ -211,6 +212,7 @@ def infos_pdf(chemin: Path) -> dict:
                     except Exception:
                         pass
                 brut = "\n".join(textes)
+                infos["_texte"] = brut
                 infos["montant"] = detecter_montant(brut)
                 infos["texte"] = normaliser(brut)[:3000]
                 if moteur_inventaire:
@@ -221,7 +223,7 @@ def infos_pdf(chemin: Path) -> dict:
     if len(infos["texte"]) < 40:  # PDF scanné : pas de texte, on le lit comme une image
         brut, genre = lecture_ocr(chemin)
         if brut.strip():
-            infos["texte"], infos["ocr"] = normaliser(brut)[:3000], True
+            infos["texte"], infos["ocr"], infos["_texte"] = normaliser(brut)[:3000], True, brut
             if genre in ("justificatifs", "devis", "inconnu"):
                 infos["montant"] = detecter_montant(brut)
             if moteur_inventaire:
@@ -252,6 +254,7 @@ def infos_image(chemin: Path) -> dict:
         pass
     # photo d'une facture ou d'un ticket : l'OCR lit le texte et le montant
     brut, genre = lecture_ocr(chemin)
+    infos["_texte"] = brut
     if brut.strip() and genre != "photos":
         infos["texte"], infos["ocr"] = normaliser(brut)[:3000], True
         if genre in ("justificatifs", "devis"):
@@ -553,6 +556,16 @@ def _nature(el: dict, chemin: Path, ajoute: bool) -> str:
     return TYPES_DOCUMENT["facture"]
 
 
+def origine(chemin: Path) -> dict | None:
+    """Marques d'IA du fichier d'origine : le PDF du dossier ne garde pas les étiquettes des photos."""
+    if origine_ia is None:
+        return None
+    infos = infos_pdf(chemin) if chemin.suffix.lower() == ".pdf" else infos_image(chemin)
+    if "origine" not in infos:
+        infos["origine"] = origine_ia.examiner(chemin, infos.get("_texte", ""))
+    return infos["origine"]
+
+
 def fiche_suivi(racine: Path, dossier: dict, lignes: list[dict], adresse: str) -> bytes:
     """Ce que montre déjà la page de garde, sous une forme que l'espace expert sait lire, et l'état de l'inventaire."""
     def iso(date: str) -> str:
@@ -562,7 +575,8 @@ def fiche_suivi(racine: Path, dossier: dict, lignes: list[dict], adresse: str) -
     fiche = {"format": 1, "nom": dossier.get("nom"), "numero": dossier.get("numero"), "date_sinistre": dossier.get("date_sinistre"),
              "inventaire": None, "justificatifs": [
                  {"id": hashlib.sha256(l["chemin"].read_bytes()).hexdigest()[:16], "objet": vide(l["objet"]), "nature": l["nature"],
-                  "date": iso(l["date"]), "magasin": vide(l["magasin"]), "montant": l["montant"], "biens": l["biens"]} for l in lignes]}
+                  "date": iso(l["date"]), "magasin": vide(l["magasin"]), "montant": l["montant"], "biens": l["biens"],
+                  "origine": origine(l["chemin"]), "pages": l["pages"]} for l in lignes]}
     inventaire = chemin_inventaire(racine, adresse)
     if adresse and moteur_inventaire and inventaire.is_file():
         try:
@@ -603,6 +617,8 @@ def construire_pdf_dossier(racine: Path, dossier: dict, chemins: list[str] | Non
     if garde:
         sortie.append(PdfReader(BytesIO(garde)))
     for i, l in enumerate(lignes, 1):
+        debut = len(sortie.pages)
+        l["pages"] = []
         try:
             if l["chemin"].suffix.lower() == ".pdf":
                 lecteur = PdfReader(str(l["chemin"]), strict=False)
@@ -614,6 +630,7 @@ def construire_pdf_dossier(racine: Path, dossier: dict, chemins: list[str] | Non
             sortie.append(lecteur)
         except Exception:
             continue
+        l["pages"] = [debut, len(sortie.pages)]  # l'espace expert s'en sert pour séparer les factures et les photos
     sortie.add_attachment(FICHIER_SUIVI, fiche_suivi(racine, dossier, lignes, adresse))
     tampon = BytesIO()
     sortie.write(tampon)
@@ -1189,9 +1206,12 @@ class TableauDeBord:
         return 200, {"ok": True, "chemin": relatif, "dossier": dossier}
 
     # -- dossier de l'expert --------------------------------------------------------
+    _verrou_lien = threading.Lock()  # une lecture pendant l'écriture ferait croire que le dossier n'est plus relié
+
     def _lien_expert(self) -> dict | None:
         try:
-            l = json.loads((self.racine / FICHIER_LIEN).read_text(encoding="utf-8"))
+            with self._verrou_lien:
+                l = json.loads((self.racine / FICHIER_LIEN).read_text(encoding="utf-8"))
             return l if RE_LIEN.fullmatch(l["lien"]) else None
         except (OSError, ValueError, KeyError, TypeError):
             return None
@@ -1206,7 +1226,8 @@ class TableauDeBord:
 
     def _garder_lien(self, lien: str, etat: dict) -> dict:
         l = {"lien": lien, "etat": etat, "vu_le": dt.datetime.now().isoformat(timespec="seconds")}
-        ecrire_fichier_cache(self.racine / FICHIER_LIEN, json.dumps(l, ensure_ascii=False))
+        with self._verrou_lien:
+            ecrire_fichier_cache(self.racine / FICHIER_LIEN, json.dumps(l, ensure_ascii=False))
         return self._reponse_expert(l)
 
     def etat_expert(self) -> dict:
@@ -1563,18 +1584,21 @@ class TableauDeBord:
             if ouvrir_navigateur:
                 webbrowser.open("http://127.0.0.1:8765/")
             return
+        serveur = self.demarrer()  # avant la préparation, qui peut être longue : un second clic retrouve cet outil au lieu d'en ouvrir un autre
+        ecoute = threading.Thread(target=serveur.serve_forever, daemon=True)
+        ecoute.start()
+        url = f"http://127.0.0.1:{self.port}/"
         if self.adresse:
             print("Préparation de « Mes factures » (aperçus des documents)…")
             self.donnees()
-        serveur = self.demarrer()
-        url = f"http://127.0.0.1:{self.port}/"
         print(f"\nMes factures : {url}")
         print("Laissez cette fenêtre ouverte pendant l'utilisation. Ctrl+C pour arrêter.\n")
         threading.Thread(target=self._surveiller_inactivite, daemon=True).start()
         if ouvrir_navigateur:
             webbrowser.open(url)
         try:
-            serveur.serve_forever()
+            while ecoute.is_alive():
+                ecoute.join(1)
         except KeyboardInterrupt:
             print("\nMes factures est fermé.")
         finally:

@@ -1,0 +1,2 @@
+# Les fichiers à double-cliquer ne marchent de façon sûre qu'avec les fins de ligne de Windows
+*.cmd text eol=crlf

@@ -5,7 +5,8 @@ Pour chaque fichier (PDF ou photo), `analyser()` renvoie :
   - le type de pièce reconnu, parmi les codes de pieces_a_fournir.csv ;
   - un niveau de confiance entre 0 et 1, affiché à l'expert ;
   - le montant et la date lus dans le document, s'il y en a ;
-  - la façon dont le texte a été obtenu (texte du PDF ou lecture d'image).
+  - la façon dont le texte a été obtenu (texte du PDF ou lecture d'image) ;
+  - les marques laissées par une IA générative, s'il y en a (origine_ia.py).
 
 Comment ça marche :
   1. Texte : un PDF qui contient du texte est lu directement. Une photo ou un PDF
@@ -36,6 +37,8 @@ import unicodedata
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+import origine_ia
 
 # ---------------------------------------------------------------------------
 # Bibliothèques facultatives : l'appli continue de tourner sans elles
@@ -377,6 +380,7 @@ def analyser(chemin, attendu: str | None = None, second_avis: bool = True) -> di
         "type": code, "type_nom": NOMS.get(code, code), "confiance": confiance, "par": par, "source": source,
         "montant": lire_montant(texte) if code in ("justificatifs", "devis") else None,
         "date": lire_date(texte), "a_verifier": confiance < SEUIL_CONFIANCE,
+        "origine": origine_ia.examiner(chemin, texte),
     }
     if attendu:
         ok = code == attendu or code in EQUIVALENCES.get(attendu, set())
