@@ -48,7 +48,7 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import inventaire as moteur_inventaire
 from compte import FICHIER_COMPTE, nettoyer_adresse
-from tableau_de_bord import (APPEL_WIFI, FICHIER_SUIVI, PORT_WIFI, SIGNATURES, PdfReader, _Gestionnaire, _Serveur, _texte,
+from tableau_de_bord import (APPEL_WIFI, FICHIER_SUIVI, PORT_WIFI, SIGNATURES, PdfReader, PdfWriter, _Gestionnaire, _Serveur, _texte,
                              code_demande, ip_reseau_local,
                              nom_de_fichier_sur, normaliser, vers_corbeille)
 
@@ -76,9 +76,22 @@ def analyser_piece(fichier: Path, code: str) -> dict | None:
     try:
         import ia_documents
         r = ia_documents.analyser(fichier, attendu=code)
-        return {k: r[k] for k in ("type", "type_nom", "confiance", "par", "montant", "date", "a_verifier", "correspond") if k in r}
+        return {k: r[k] for k in ("type", "type_nom", "confiance", "par", "montant", "date", "a_verifier", "correspond", "origine") if k in r}
     except Exception:
         return None
+
+
+def examiner_origine(fichier: Path) -> dict:
+    """Marques d'IA d'un fichier, quand l'analyse complète n'a pas été faite."""
+    import origine_ia
+    if fichier.suffix.lower() == ".pdf" and lire_fiche(fichier.read_bytes()):
+        return {"niveau": "lignes"}  # envoi de « Mes factures » : l'indication est donnée justificatif par justificatif
+    try:
+        import ia_documents
+        texte = ia_documents.lire_texte(fichier)[0]
+    except Exception:
+        texte = ""
+    return origine_ia.examiner(fichier, texte)
 
 
 def maintenant() -> str:
@@ -178,6 +191,7 @@ def resumer(d: dict, aujourd_hui: dt.date | None = None) -> dict:
 def lire_fiche(pdf: bytes) -> dict | None:
     """Fiche de suivi écrite par « Mes factures » ; contenu venu de l'extérieur, donc entièrement filtré."""
     try:
+        import origine_ia
         jointes = PdfReader(BytesIO(pdf), strict=False).attachments
         brut = json.loads(jointes[FICHIER_SUIVI][0].decode("utf-8"))
         if not isinstance(brut, dict) or brut.get("format") != 1:
@@ -187,7 +201,8 @@ def lire_fiche(pdf: bytes) -> dict | None:
             if isinstance(l, dict) and re.fullmatch(r"[0-9a-f]{16}", str(l.get("id"))):
                 lignes.append({"id": l["id"], "objet": _texte(l.get("objet"), 200), "nature": _texte(l.get("nature"), 60),
                                "date": _date(l.get("date")), "magasin": _texte(l.get("magasin"), 120), "montant": _nombre(l.get("montant")),
-                               "biens": [_texte(b, 200) for b in (l.get("biens") or [])[:50] if isinstance(b, str)]})
+                               "biens": [_texte(b, 200) for b in (l.get("biens") or [])[:50] if isinstance(b, str)],
+                               "origine": origine_ia.nettoyer(l.get("origine"))})
         inv = brut.get("inventaire")
         if isinstance(inv, dict):
             inv = {k: _nombre(inv.get(k)) or 0 for k in ("nb", "total", "justifies")}
@@ -196,6 +211,37 @@ def lire_fiche(pdf: bytes) -> dict | None:
         return {"nom": _texte(brut.get("nom"), 120).strip(), "numero": _texte(brut.get("numero"), 80).strip(),
                 "date_sinistre": _date(brut.get("date_sinistre")), "justificatifs": lignes, "inventaire": inv}
     except Exception:  # PDF abîmé ou sans fiche
+        return None
+
+
+def separer_envoi(pdf: bytes) -> tuple[bytes, bytes] | None:
+    """(factures, photos) : l'envoi de « Mes factures » est un seul PDF, alors que l'expert attend deux pièces.
+    None s'il n'y a pas les deux, ou si les pages des photos ne sont pas retrouvées."""
+    try:
+        lecteur = PdfReader(BytesIO(pdf), strict=False)
+        lignes = json.loads(lecteur.attachments[FICHIER_SUIVI][0].decode("utf-8"))["justificatifs"]
+        nb, photos = len(lecteur.pages), set()
+        for i, l in enumerate(lignes, 1):
+            if not str(l["nature"]).startswith("Photo"):
+                continue
+            if "pages" in l:
+                pages = range(*l["pages"]) if l["pages"] else ()
+            else:  # envoi plus ancien : la page de la photo porte une légende
+                legende = re.compile(rf"\s*N° {i} — Photo")
+                pages = [n for n in range(nb) if legende.match(lecteur.pages[n].extract_text() or "")]
+            if len(pages) == 0 or not all(0 <= n < nb for n in pages):
+                return None
+            photos |= set(pages)
+        if not photos or all(str(l["nature"]).startswith("Photo") for l in lignes):
+            return None
+        sorties = []
+        for choix in ([n for n in range(nb) if n not in photos], sorted(photos)):  # la page de garde reste avec les factures
+            sortie, tampon = PdfWriter(), BytesIO()
+            sortie.append(lecteur, pages=choix)
+            sortie.write(tampon)
+            sorties.append(tampon.getvalue())
+        return sorties[0], sorties[1]
+    except Exception:
         return None
 
 
@@ -614,8 +660,11 @@ class EspaceExpert:
             return
         if fichier not in [f["nom"] for f in p["fichiers"]]:
             entree = {"nom": fichier, "le": maintenant()}
+            if code in ("justificatifs", "photos") and not chemin:
+                entree["origine"] = {"niveau": "lignes"}  # envoi de « Mes factures » : l'indication est dans le tableau des justificatifs
             avis = analyser_piece(chemin / "pieces" / fichier, code) if chemin else None
             if avis:
+                entree["origine"] = avis.pop("origine")
                 entree["ia"] = avis
                 if avis.get("correspond") is False:
                     self._noter(d, "piece", f"{p['nom']} : le document « {fichier} » ressemble plutôt à : "
@@ -705,14 +754,19 @@ class EspaceExpert:
             d["inventaire"]["justifies"] = self._justifies(d)
         elif fiche["inventaire"]:
             d["inventaire"] = {**fiche["inventaire"], "recu_le": maintenant()}
-        fichier = self._ranger(chemin, donnees, nom)
-        if nouveaux:
-            if any(not j["nature"].startswith("Photo") for j in nouveaux):
-                self._recevoir(d, "justificatifs", fichier)
-            if any(j["nature"].startswith("Photo") for j in nouveaux):
-                self._recevoir(d, "photos", fichier)
-                if not any(p["code"] == "photos" for p in d["pieces"]):
-                    self._recevoir(d, "justificatifs", fichier)
+        photos = [j for j in nouveaux if j["nature"].startswith("Photo")]
+        piece_photos = any(p["code"] == "photos" for p in d["pieces"])
+        deux = separer_envoi(donnees) if piece_photos else None
+        recus = []
+        if len(nouveaux) > len(photos) or photos and not piece_photos:
+            recus.append(("justificatifs", *((deux[0], "Factures.pdf") if deux else (donnees, nom))))
+        if photos and piece_photos:
+            recus.append(("photos", *((deux[1], "Photos.pdf") if deux else (donnees, nom))))
+        for code, octets, titre in recus:
+            for p in d["pieces"]:
+                if complet and p["code"] == code:  # le nouvel envoi reprend tout : il remplace le précédent dans la liste
+                    p["fichiers"] = [f for f in p["fichiers"] if (f.get("origine") or {}).get("niveau") != "lignes"]
+            self._recevoir(d, code, self._ranger(chemin, octets, titre))
         self._noter(d, "reception", f"Envoi de l'assuré : {len(nouveaux)} nouveau{'x' if len(nouveaux) > 1 else ''} "
                                     f"justificatif{'s' if len(nouveaux) > 1 else ''}")
         self._ecrire(chemin, d)
@@ -736,6 +790,41 @@ class EspaceExpert:
             from exemples_expert import creer_exemples
             creer_exemples(self)
         return {}
+
+    def separer_anciens(self) -> None:
+        """Envois reçus avant la séparation : le même PDF était rangé dans les factures et dans les photos."""
+        for _, d in self._tous():
+            with self._verrou, contextlib.suppress(Refus, OSError):
+                chemin, d = self._trouver(d["id"])
+                if not any(p["code"] == "photos" for p in d["pieces"]):
+                    continue
+                change = False
+                for p in d["pieces"]:
+                    partie = {"justificatifs": 0, "photos": 1}.get(p["code"])
+                    for f in p["fichiers"] if partie is not None else ():
+                        fichier = chemin / "pieces" / Path(f["nom"]).name
+                        deux = separer_envoi(fichier.read_bytes()) if fichier.suffix == ".pdf" and fichier.is_file() else None
+                        if deux:
+                            f.update(nom=self._ranger(chemin, deux[partie], ("Factures.pdf", "Photos.pdf")[partie]), origine={"niveau": "lignes"})
+                            change = True
+                if change:  # le PDF d'origine reste dans le dossier « pieces »
+                    self._ecrire(chemin, d)
+
+    def examiner_anciennes(self) -> None:
+        """Pièces reçues avant l'ajout de l'indication sur l'origine : elles sont examinées une fois, en arrière-plan."""
+        self.separer_anciens()
+        for chemin, d in self._tous():
+            trouves = {}
+            for f in {f["nom"] for p in d["pieces"] if p["code"] != "inventaire" for f in p["fichiers"] if "origine" not in f}:
+                with contextlib.suppress(Exception):
+                    trouves[f] = examiner_origine(chemin / "pieces" / Path(f).name)
+            if not trouves:
+                continue
+            with self._verrou, contextlib.suppress(Refus, OSError):
+                chemin, d = self._trouver(d["id"])  # le dossier a pu changer entre-temps
+                for f in (f for p in d["pieces"] for f in p["fichiers"] if "origine" not in f and f["nom"] in trouves):
+                    f["origine"] = trouves[f["nom"]]
+                self._ecrire(chemin, d)
 
     # -- démarrage -------------------------------------------------------------------
     def quitter(self, corps: dict | None = None) -> dict:
@@ -770,6 +859,7 @@ class EspaceExpert:
                 if time.monotonic() - self._derniere > 10 * 3600:
                     return self._serveur.shutdown()
         threading.Thread(target=surveiller, daemon=True).start()
+        threading.Thread(target=self.examiner_anciennes, daemon=True).start()
         try:
             self._serveur.serve_forever()
         except KeyboardInterrupt:

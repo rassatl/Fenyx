@@ -1,0 +1,7 @@
+pypdf
+pypdfium2
+pillow
+fpdf2
+segno
+pytesseract
+numpy

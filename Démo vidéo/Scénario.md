@@ -1,6 +1,6 @@
 # Vidéo démo Fényx : quoi cliquer, quoi dire
 
-Durée visée : environ 2 min 30.
+Durée visée : environ 2 min 40.
 
 **Avant de commencer** : double-clique sur `Lancer la démo.cmd` et laisse la fenêtre noire ouverte, hors de l'image. Dans cette fenêtre, tape le numéro d'une scène puis Entrée : les deux outils reviennent au début de cette scène, et la bonne page s'ouvre. Filme toujours la page qui vient de s'ouvrir et ferme les anciens onglets.
 
@@ -51,15 +51,16 @@ Pour la scène 6, Tesseract doit être installé avec le français (voir le READ
 
 **À dire** : « En un clic, tout part chez son expert. »
 
-## Scène 6 : l'IA lit les pièces, l'expert répond (35 s) – bandeau vert, puis bleu
+## Scène 6 : l'IA lit les pièces, l'expert répond (45 s) – bandeau vert, puis bleu
 
 **À faire**
 1. Montre la pièce d'identité : c'est une photo, et l'étiquette verte indique « Pièce d'identité (100 %) ». Clique sur **Valider**.
 2. Montre le RIB : l'étiquette rouge indique « Ressemble à : Relevé bancaire (100 %) ». Inès s'est trompée de document.
 3. Clique sur **À refaire**, écris « C'est un relevé de compte, pas un RIB », puis **Enregistrer**.
-4. Ouvre `http://127.0.0.1:8770/#dossier` : le RIB affiche « À renvoyer : C'est un relevé de compte, pas un RIB ».
+4. Descends jusqu'à « Photos des biens avant le sinistre » : l'étiquette violette indique « Créé par une IA : ChatGPT ». Clique dessus, montre l'explication, puis ferme.
+5. Ouvre `http://127.0.0.1:8770/#dossier` : le RIB affiche « À renvoyer : C'est un relevé de compte, pas un RIB ».
 
-**À dire** : « L'expert reçoit les pièces, déjà rangées. Fényx a lu chaque document, même une photo ou un scan. Ici, la carte d'identité est reconnue. Mais à la place du RIB, Inès a envoyé un relevé de compte : l'expert est prévenu. C'est lui qui décide : il demande à refaire, et Inès le voit aussitôt. Fényx : moins de papiers, moins de relances, un dossier complet plus vite. »
+**À dire** : « L'expert reçoit les pièces, déjà rangées. Fényx a lu chaque document, même une photo ou un scan. Ici, la carte d'identité est reconnue. Mais à la place du RIB, Inès a envoyé un relevé de compte : l'expert est prévenu. C'est lui qui décide : il demande à refaire, et Inès le voit aussitôt. Et si un fichier porte la marque d'une IA, comme cette photo, Fényx le signale. C'est une information, pas une accusation. Fényx : moins de papiers, moins de relances, un dossier complet plus vite. »
 
 ## Scène 7 (facultative) : l'expert génère le rapport (30 s) – bandeau vert
 
@@ -79,6 +80,7 @@ Il faut Internet et une clé Gemini. Fais un essai avant de passer devant le jur
 - La mention « Démonstration : données fictives » reste affichée en bas à droite de chaque page : garde-la dans l'image.
 - La boîte Gmail est simulée. Le tri des factures, lui, est fait par le vrai programme.
 - La notification automatique du schéma n'existe pas encore : Inès doit savoir qu'elle peut se connecter (par exemple, l'expert l'appelle).
-- `Vidéo démo Fényx (1 minute).mp4` est la version courte, sans son, à commenter en direct. Elle montre les factures, l'inventaire, la vérification par l'expert et le rapport, mais pas la création du dossier, la connexion ni l'envoi des pièces. Le texte du rapport est une vraie réponse de Gemini, enregistrée lors d'un essai et rejouée pendant le tournage.
+- `Vidéo démo Fényx (1 minute).mp4` est la version courte, sans son, à commenter en direct. Elle montre les factures, l'inventaire, la vérification par l'expert (avec la photo signalée « Créé par une IA ») et le rapport, mais pas la création du dossier, la connexion ni l'envoi des pièces. Le texte du rapport est une vraie réponse de Gemini, enregistrée lors d'un essai et rejouée pendant le tournage.
 - Le pourcentage n'est pas une probabilité : c'est un indice de confiance, expliqué dans `CARNET_DE_BORD.md`.
+- `Bureau avant l'incendie.jpg` est un dessin fait par le programme. Son étiquette « ChatGPT » a été fabriquée pour la démo : si le jury demande, dis-le. Fényx repère les marques laissées dans le fichier, pas toutes les images d'IA : une capture d'écran n'a plus de marque.
 - La photo fournie est un dessin. Pour mieux faire, remplace `Photo du bureau brûlé.jpg` par une vraie photo portant le même nom.

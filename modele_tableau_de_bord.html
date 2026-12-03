@@ -109,6 +109,9 @@ main{max-width:1000px;margin:0 auto;padding:44px 40px 80px}
 .encart{display:flex;gap:18px;align-items:center;margin-top:28px;background:var(--surface);border:1px dashed var(--bord-fort);border-radius:var(--rayon);padding:20px 24px}
 .encart .texte{flex:1}
 .encart p{color:var(--doux)}
+.encart.attention{border:2px solid var(--or);align-items:flex-start}
+.encart.attention p{margin-top:6px}
+.encart.attention .actions{margin-top:14px}
 
 /* ---------- factures ---------- */
 .recherche{margin-top:28px}
@@ -271,6 +274,25 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
 .etapes-code{margin:0;padding:0;list-style:none;counter-reset:e;display:grid;gap:12px}
 .etapes-code li{counter-increment:e;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
 .etapes-code li::before{content:counter(e);width:34px;height:34px;border-radius:50%;background:var(--accent-pale);color:var(--accent-fonce);display:grid;place-items:center;font-weight:700}
+.faq .guide{padding:0;gap:22px}
+.guide li>div{display:grid;gap:12px;min-width:0;padding-top:4px}
+.guide .actions{margin:0}
+.guide-titre{font-size:19px;margin-top:12px;color:var(--texte)}
+/* dessins simplifiés des pages de Google : l'endroit où agir est entouré */
+.ecran{max-width:440px;border:1px solid var(--bord-fort);border-radius:12px;overflow:hidden;background:#fff;color:#1f2937;font-size:15px}
+.ecran-barre{background:#eef1f5;padding:8px 14px;font-weight:600;color:#4b5563}
+.ecran-barre.fenyx{background:var(--accent);color:#fff}
+.ecran-page{display:grid;gap:14px;padding:16px 18px 20px;justify-items:start}
+.ecran-page>i{height:8px;border-radius:4px;background:#e2e6ec}
+.ecran-btn{background:#0b57d0;color:#fff;font-weight:600;border-radius:999px;padding:8px 18px}
+.ecran-champ{border:1.5px solid #8a94a3;border-radius:8px;padding:8px 12px;min-width:min(220px,100%)}
+.ecran-code{font:700 clamp(15px,4.4vw,20px)/1.3 Consolas,monospace;white-space:nowrap;background:#f3f5f8;border-radius:8px;padding:10px 14px}
+.ecran-page.ecran-duo{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.ecran-duo .ecran-champ{min-width:110px}
+.ecran-tel{display:grid;gap:4px;border:2px solid #4b5563;border-radius:14px;padding:14px 16px}
+.ecran-fleche{font-size:24px;color:#4b5563}
+.vise{outline:3px solid #e2461f;outline-offset:4px}
+.capture{max-width:100%;height:auto;border:1px solid var(--bord-fort);border-radius:12px}
 
 /* ---------- notifications ---------- */
 .toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:grid;gap:8px;z-index:90;width:min(520px,calc(100vw - 24px))}
@@ -405,14 +427,48 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
         <div class="faq">
           <details id="aide-code"><summary><span data-ico="lock"></span>Comment obtenir mon code d'accès Google ?</summary>
             <div class="reponse">
-              <p>Pour lire vos e-mails et envoyer votre dossier, l'outil a besoin d'un <b>code d'accès Google de 16 lettres</b>. Ce n'est pas votre mot de passe habituel : c'est un code spécial, que vous pouvez supprimer à tout moment.</p>
-              <ol class="etapes-code">
-                <li><span>Ouvrez la page <a href="https://myaccount.google.com/apppasswords" data-lien-code target="_blank" rel="noopener">Mots de passe des applications</a> de Google et connectez-vous<span data-si-compte> avec <b data-adresse></b></span>.</span></li>
-                <li><span>Si Google indique que l'option n'est pas disponible, activez d'abord la <a href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" rel="noopener">validation en deux étapes</a>, puis revenez à la page précédente.</span></li>
-                <li><span>Donnez un nom au code, par exemple « Mes factures », puis cliquez sur <b>Créer</b>.</span></li>
-                <li><span>Google affiche un code de 16 lettres. Copiez-le et collez-le dans le champ « Code d'accès Google » de cet outil.</span></li>
+              <p>Pour lire vos e-mails et envoyer votre dossier, l'outil a besoin d'un <b>code d'accès Google de 16 lettres</b>. Google l'appelle « mot de passe d'application ». Ce n'est pas votre mot de passe habituel, et vous pouvez le supprimer à tout moment.</p>
+              <p>Comptez cinq minutes, avec votre <b>téléphone</b> à côté de vous. Les images sont des dessins simplifiés : la page de Google peut être un peu différente.</p>
+
+              <h3 class="guide-titre">Première partie : activer la validation en deux étapes</h3>
+              <p>C'est une sécurité de Google, à activer une seule fois. <b>Sans elle, Google refuse de créer le code.</b> Elle est déjà activée ? Passez à la deuxième partie.</p>
+              <ol class="etapes-code guide">
+                <li><div><p>Ouvrez la page de Google et connectez-vous<span data-si-compte> avec <b data-adresse></b></span>.</p>
+                  <p><a class="btn" data-lien-deux target="_blank" rel="noopener"><span data-ico="lock"></span>Ouvrir la validation en deux étapes</a></p></div></li>
+                <li><div><p>Cliquez sur <b>Activer la validation en deux étapes</b>.</p>
+                  <div class="ecran" role="img" aria-label="Dessin de la page de Google : le bouton Activer la validation en deux étapes est entouré"><div class="ecran-barre">Compte Google</div><div class="ecran-page"><b>Validation en deux étapes</b><i style="width:88%"></i><i style="width:64%"></i><span class="ecran-btn vise">Activer la validation en deux étapes</span></div></div></div></li>
+                <li><div><p>Suivez les instructions de Google. Le plus simple est souvent d'indiquer votre <b>numéro de téléphone</b> : Google vous envoie un code, que vous recopiez.</p>
+                  <div class="ecran" role="img" aria-label="Dessin : un téléphone reçoit un code à six chiffres, à recopier sur la page de Google"><div class="ecran-barre">Compte Google</div><div class="ecran-page ecran-duo"><span class="ecran-tel"><small>Message de Google</small><b>123 456</b></span><span class="ecran-fleche">→</span><span class="ecran-champ vise">123 456</span></div></div></div></li>
+                <li><div><p>Attendez que la page indique que la validation en deux étapes est <b>activée</b>. Vous pouvez alors créer le code.</p></div></li>
               </ol>
-              <p>Le code n'est jamais enregistré sur l'ordinateur : il est redemandé à chaque ouverture de l'outil. Seule votre adresse e-mail est retenue.</p>
+
+              <h3 class="guide-titre">Deuxième partie : créer le code</h3>
+              <ol class="etapes-code guide">
+                <li><div><p>Ouvrez la page « Mots de passe des applications ». Google peut vous redemander votre mot de passe habituel : donnez-le à Google, jamais à cet outil.</p>
+                  <p><a class="btn" data-lien-code target="_blank" rel="noopener"><span data-ico="lock"></span>Obtenir mon code sur Google</a></p></div></li>
+                <li><div><p>Écrivez un nom, par exemple <b>Mes factures</b>, puis cliquez sur <b>Créer</b>.</p>
+                  <div class="ecran" role="img" aria-label="Dessin de la page de Google : le nom Mes factures est écrit, le bouton Créer est entouré"><div class="ecran-barre">Compte Google</div><div class="ecran-page"><b>Mots de passe des applications</b><i style="width:78%"></i><span class="ecran-champ">Mes factures</span><span class="ecran-btn vise">Créer</span></div></div></div></li>
+                <li><div><p>Google affiche un code de 16 lettres. <b>Copiez-le tout de suite</b> : il ne sera plus affiché ensuite. Les espaces ne comptent pas.</p>
+                  <div class="ecran" role="img" aria-label="Dessin : le code de 16 lettres affiché par Google est entouré"><div class="ecran-barre">Compte Google</div><div class="ecran-page"><b>Votre mot de passe d'application</b><span class="ecran-code vise">abcd efgh ijkl mnop</span><i style="width:70%"></i></div></div></div></li>
+                <li><div><p>Revenez ici et collez le code dans la fenêtre de recherche.</p>
+                  <div class="ecran" role="img" aria-label="Dessin de Mes factures : le champ où coller le code est entouré"><div class="ecran-barre fenyx">Mes factures</div><div class="ecran-page"><b>Collez ici les 16 lettres affichées par Google</b><span class="ecran-champ vise">•••• •••• •••• ••••</span></div></div>
+                  <p data-si-serveur><button type="button" class="btn btn-principal" data-action="chercher"><span data-ico="search"></span>J'ai mon code</button></p></div></li>
+              </ol>
+              <p>Le code n'est jamais enregistré sur l'ordinateur : il est redemandé à chaque ouverture de l'outil. Si vous ne l'avez plus, créez-en un nouveau. Si vous changez votre mot de passe Google, l'ancien code ne marche plus.</p>
+              <p><a href="#aide/aide-robot">Google affiche un robot cassé ?</a></p>
+            </div></details>
+          <details id="aide-robot"><summary><span data-ico="alert"></span>Google affiche un robot cassé, et pas de code</summary>
+            <div class="reponse">
+              <img class="capture" width="580" height="262" alt="Page de Google avec un robot cassé et le message : Le paramètre que vous recherchez n'est pas disponible pour votre compte." src="data:image/webp;base64,UklGRuYeAABXRUJQVlA4INoeAADwggCdASpEAgYBPmEwlUgkIyIhIlRI+IAMCWlu+DpY+3DDRoge5/n6GplACI7r1MifPeQMwqux8lez36NdwPzvmm2/2Xpp/Wf/0uTLS3+Mn1Pwx/HPnX7H+Wv9/9ljQH1Nah3xv7hfkfuA9tf8P4L/k/6X/pfUC/If5d/f/zU/wfxJ/Bf47tK9V/uH+89QL1W+g/5/+6/uv/fvPy/pfyb9xPqv/rvzL+gD+Qf0D/W/2395/iX/k/6rxMPtf+c/5nuA/yb+tf7b/O/43/yf6r6WP5n/zf4r/Xekr8//xX/g/zH5K/YN/LP6x/yf8B+Tvzy+yv91PZ4/ckRvLYXxS46x3UW9jPtRZgfZiY9Opqn6pvGW6KCLvC6WlolPefaPm1W9nV4pP/6ElcRHKe0YMQbTEza2iNAnULI1HwqZm4jlswDePAXGuLs8XsMKGR55pw73bjqYCgZn7WJoLuvXD/TgJ+UhC7pu7Qoo7blOP9s+wiaJj0zlVZg8H52EC4iHyYIwGBUL/oG3kXD8kGFL6SjAh/MsiCNm3/BYzmhjhGOxA7XyifDR82rnUGb8JoSvuuvGEznhEbGny9yJ3ONTUVXxq8I9qKk4HTelrPzeH7RKe8+0fNq51olPefaPm1cltq51olPebeikjHGh68U1XOtEp7z7R412j5tXOs4oD+2Udjht8ea0pxLtb1486Rj9tSs1qudaJT3n2j5tXOtEp6ToEyEAcz7YFvdAMFi1uuTkxmOEZvg6TqrofL7FC7St5tXOtEp7z7R82rnWiVBjD9uFxUQtdDkx+QiXmEjP451IUgQdNau8/n01zrRKe8+0fNq51olPefHFcVz+OmRCFFWGIdpcrQ9ZqK6WVWCQ9PMlbeX6IjBDvPtHzaudaJT3n2jZssaDTt7qohNVL/ddIQYIja0Q247U8is/G7QGtUNTXkGgr+IUJ/xB28869aJT3n2j5tXOtEp7z4dKNlX73GWqX2TMTHXSQ3bAlUbC89QW90xBxWCMSUn4w7Zy2dBZy3DR82rnWiU959o+bVzkSDRzmWxfFCFkAXSgWmkHOrBQ0MS6cEYId59o+bVzrRKe8+0fNotR7wyYMyxDR82rnWiU959oc8eHUiKUVevGY/B043hYeHy83ZpQKdRUoO6Pd2wGKKfiMn8QuJ7wkpNTNWabild8xabAf6PP20JDfo5Txq8FUJ3YA/jA61E9GLnWiZbCOGL2AqQ5LhC+0fNq51oekHUaCZcP63WRWMnDknDmeNnfL1nPqG1lqId/R1mMsLXHgAcLjjLS0SnvPtHzauQwyr1gRjoZdbGJZIkkzjcYZDIsYhNSqt/xn4M4u+MOPt+sg94PKM0wPMyv2RQVBG52XuoY8yoY3Pc2rnWiU959o+bVzrdWVI8NN18NHzaudUgA/v+bNQVNRdLscZbNaXsRl/gRG66H2GYG3fEQ7+hYX9pP/jqB6HqreGED85/1glfcbX/hkHlmwWJi4l2e4JXYDkMctpYDKYtMqTIE2Rr7zl6HcKvlA30wcBaF930EqIB9Dx5ZBww/bgut2TVmSfZGzz4eyaQ+EhpgoRfWyIAbmqEEK1HNSy14cRy9gvxeKWwHVa13SsgmufsTV+S0L9D16B+eVGyPEGm/GKRKlnwpaVRj9pxQf4u9z1beJkr+AswHFDrShYd1mo0aT2Xxqq7ZlB1h+Z+7PYQmih2yRXE+78/qqKi47zwZoDecHwCjgcOFI6QPFCHdJho3zNyFTjqLfM9EzBCNq7a1uEj/mZXU0yTkLeI5X3aAD9y4K/sTb13SlePPdOcZ+PF+H9YHgZMRIx4tLC+9ky/S5FnBChpYd/yOnUuwg2AFzatXJCUSrLtj6aKOl9dPeY+lW0B4SqPzELADk3Pl/Y389C1N1jPNZYpB/p2flsdEnWPUhl54MQlK3GJoGKc66AlxeLnVx29wMfrqUbJ/Dwo4Q45OfPp5KKn8PVcGpxOgiV9WZm9is2ydNNlAROJPdaPBcTTdK/VFHd+pXqE1OgqaRZ1z6kmRc2ytMEXMe31PRYWSZp/DBneml0/8GnYkV19zH7o27TqClfzjNLrpXeAGDfLKxbSRi1i5QLAR0ljlcy8meG8bC/JND5LcHEd4BjhLR8JlGnrVGnsifvHdJEBJANz7TTkpXu+NOps5sXDCqepC3cG/QuckaP5/jcT1RP4lgehgr3SHNgV8mdd5pDRkhkapkUdDcAR2V75wVN2Sf2J1MSETVtzzIiYMOn8gk9wDNz46l3zW4yZKH1mDsYwa9UvUwU9kwj/zIhPP9ccQiZlUqX4X9JiqXRAulejfLKqSX8cxiwIPhPAAI1byqaHyZC92fWtnScea62jzdfe2zXRUS8ZMQTD5BsA9wiCLjOvGgoGXR3p7UnYViV9c/kEvRdvyW2K3+M17Q0gR76Ob+P9FRJUG+nAlL7fxWemLaZVDdBLrIQ2zVX+qKuTNKjnbhDS8LklMJ97b1s0rU+bMLi91/myRIqh7LGBtoZvobldXdEsNIC5W4NQBs7llVd/6UVJngx9XcX6azkUgroR9blpDsdACejSAxJdL6amf3g9dlzNcB3NZb+MKHUNR8O5trpIOYECSLjV9hQ1PrCombXdVjxAuwfGW7+lIPFjnSOh5cqQdxc4uUojnQD47Tgqf7nzYrFQjw0i6SijzoL8LXs35fR5zBtZ0+OztnIv6vEW+TCag93ehf4HB31rzZZLB7j5JGm5DFdeWlJMeqDOoTFgLbAsGYAL00wh/WsFeposiQY5uP9pJdRNO0L6SMx1vSN2ntcEbI0lmTU6w4inuCxxDpVPzmE1CRv4dEvBVLoxg3hov0G9myPA6AmZyN296VK6ZMD5b+vOss7VdxC5Yu8urYquByoNwTK74TRlvLs2aEui25Wmqw1xMNOpYTDe7phppPtyDDmFt22gaLNHRlHFzGo88zBaALbTYgvIiZTI6mR0X/F9/vRRteCkapLl6f8VcEvcOblKPoWMSXyFSXcXfkxuUeUczL620e7x5ylVSZ4eqKs2mr+nzh9sU45X+IwO1qAgf61MexzdiaNYDA8rPs1kzIiBu6A2f4DTtqy6YxeEwHXZu5qZqx9Kw11vDixoNDj2hJ8f/9i0HPXOMFtBXLX/9sL+w0y/nhtE2y+FqkqKgiGPeHLXEsMMMXKwVlTx8t2czZXtYeI4GgPu2aOAmqXjbZFeDOnSUtaupk4NdlW7/vmwvzamR4pYGL4/RevP+3tyFqh64ZXSe+t2csj765XUAkm23dAeendqt6B1O3eWCN/k2KAN/8xmoFSP5JRd+xpZVYV/ROJP8+b24Oks3t3MSdSZieOx6YXEUS0VwlYwZlfRn8VFu2wjoY7pxu9AjRWRIxAz/19aENGSXSFCpgtdpKPXqeekjGMoZJOGyc9fHqsXdn3HMlOGhzn7jPosWpdVdKD0oFTzt3ZZ+B1tBOjk+X4TeihCDWYzXMfr0xM9/kV5RSnEzG0OwPGlPg81y1Xibn99Dvx6+1S4cgDxXz8lQSHhDXV7G7tsSGd51kLTmrkZ4xz/oh+EaELAOwCiTSXpNvp9zU6DC8Cthp4MRt8mQnfG0Bg4Ed4KwNc7YFAtje9Ya3GIDYppXvYVb8tZXuNSkNBU8sxUzNRoZ1es5SnsACxOYSUs1RZwWUe6W2lrkrQMqnZeTYcr6g7dqPtLa3O7XsJw0iUuNfMfrQsll8JJ/SSqEkbM09lp2hh3shV2cOklrk+PAzxLhiepVj+zDTiKYKboer//U09QnSPvK97+ECW/kQbiYwk9LZi6kZw9XzbbooojHyv51SJUJ1l8iqxkgn6RXpCU9ooxhZf4ns04aGwWd1GG4yWRYsbcobKrGCB8sLnxrPUC/C+wgj69XyGPaRc8PcVuF4j2H/LOy4Y/iJrtt5Ijl2V5BCDHclOJE8SSOa3Q+xAumwiPtSVM82UNGnEEg/nRfRUCWNjZGysdHlRxRHjgc/E80/06SSpE7fA0JITMR8ZDF96GzwWPhA79exjlRpqb10APYeoch1fJoESt0nojSV4b7S0FfiPOFhqtqv0MDJ1233xfcGHl4spPM3oeNu5hTgAJM94U1AJpYKgmDMtHBXGjpN5pxjQVq78jfXKpUOLx1T6DNst3nLU2Cq/F9ueM4ZiD2QT37gNbKD40ACTftKZhvWDctOAvTvS7+vB8E6U5WZQB5YjUYuRmVfdeocap0mdCf6gjuhace5s4ItgFk1peByGTSOq2cEWwCya0vA5DJpHVbOCLYGsygCb8Hu8zdCHqCBfReoYmKyC24vUIAc3EA3ooMPbBx1hXflbc5JKkHnGtWdWX4kDfRRmIEC5FHDO4uJ+AZPu+E28vRmbI2N55GKpM0LpJt0d3IBexu+AAACghm2LFX9pzu19SneNJI41klPuF2UJdNMAmfjlED9v2Ne3l1Kvk0YIoqNcXV8wyHcazNRGu7tQpqiAyVoXGM/J5S3jeTLc9YIrLQp5kHxLi8Pet/Lw6DNiSPE9XSVBwu4jDsfLHSNUOwr9g+8PBuFFLPxGJferaXKVbFVeqNXy1H6L3srZAis8IhTRByz296wJEPSH5iWtkf/S8dVVomhXq7hlqNS0/npZDzJxpQApnvh9lZFCR36iI0acg2I7hzuZ+A/ETPHzwGWNfwtUJ1uaXoIiTf+NxKG7EsXCwgAACp0In9s+vWASXQQvKflYBFX03jCUHhjvTAGooCvEO7ZaanGb1seB1v4RVkL/KWHnuh0kfPObrSmzH+p/bL4ZKwJVADhDiv5JiwqKLXPLLvzf0temLLGd5Ah+aatLo+MA6nqzdviYsRRX/KEheeJg8phGJhtyTHQ9QTFlZ36/BuuEWM2lAwYVEJHw5hSvbQdVDQhKUJusYdWZPBOPKsZWhCJrvI7GFs9EVOKuMW1wIng6hCGPhYvX/mCvIO6K7ZfBS+48wyjNABWh5IwLlJBVe0ZEYyL+eHd0H4EbWtxYG6GAXjfYU7nw1qaZKNAkAeaywhwpl3M6eAUPYCFdR0k5/BXGsRAm6TggB9/FN/ccvHyLTlK0l4MoEJQz9j011bQN/j8EjOBv/dsBFO2h2m6geysJJbi/HVA7spw8Av+oxserPa8U1whdunj6/7DIq5ESzISc05gdbf89KOx2sl3LPKClKz1pFJtkMQPJUrN+MN2BGJpBYOSkJ3qynhUS3i2Q/Zx3MElLuLD0jePu3ZDuE07xhxsK3EOJXjKMU4qaDJeIvhNgY7jd1Cvp6zKKzmYlYZrlMpQAKyFQ6lLeZoQPCe/ot3Lz+J50G7h1K5CbVW164i4KU71HAjlX1h99e/Z7ADPN6Rt8YzOMCUPaFepHgWFBhHBXv/bU0EJitNWXoxwtYjsPgs2mnFhXpPSgkqh4vGq7DhrlFnfYVkVf330zcSWjyZSH4HWZT7Dsvttt+svS/8ji/NQOeKLBCqLqf5UTJRYm8mtfQD2AaDUXXM/JYxEajpxpB9WtPYYWzaS3oco1reum9FUUOPNNVT6zXGYNqOWVx8SpLq+NzYoMJ0UQnWtFa2ysd8BtQuBVAX+fHczyDDVOnHcNuXHfKcoPcjboLTuEd9E2Vo8ZqzXMzcuxtit4jpU9tIRlfOGr/z5orX7jMOQLkT55HQLvAo5V6EO91HnjbiDQAFODfzwg2RLJTCK0yTNVxynq7xDrXFNUNRqJgX/+nWnFIa6OsyYWvu6Ggd7ny5+gIsComj50wlPYGgP2UunJmEn0FJwF1RkSvEbqm1mwDDH4Na7KOCDQ2l4fiE+wf9qCK5LpJYFLLhT7z2z6CV0kkvHuA/81aeF4bDhACuabfzEianVZztfzQDlDh87wVUiclwEqOqqbDjOpWJC8Y+RIot87/g7dPdPEFeqBrSf5syDxix8YKQD3DYWaeCKTxYxDxDjhKa9AqRY75VulVTsoc1EYvAZLLfR4rlvf2ceiVHdYt/C0cLHD6Q9PxKxjSDCXr5WK8WdB9a63G8kMbaBni7pI0EqgMVP3IJuklADPUPFlOeYv2Yy05AO35W4CzFU1dY4yAAuBAhooGlcb0W1cTxMqFka8jTMkE2WtJrvc3Py/1daVz53+mff7udYeQUXVOkOCq4Jj7lASRvV6aojkUlef1kwRvRPulU2iABcXHdveKECSyAW2TSPvDGKSVdgXmElGzoZU06JPQyX8eyOeDbvdH6IkXhB3qX/tAb+18gltyH7PWVEi3x89gt1AV0xTcC8WKBC4oBrj6/EEY+eAuxzR/NeLgkgXB+JdPA5QEaHj5DokF8WR5OpA81wklkFjorZJIblmk8p7UXh8+sUNeiTVVnMEYABPCXDT4WJjHCMWgnrPqe8fq0tOrNqkkMpFGhyCTi3jsCug2B3AF+rDqbiFTaYe0wBZ2eSv9Sh6YADFQ8IjaRMbdCrpudoAlBgitTeL8zBWkuLvNtDz6MZX1u1EV1lkVhCmVrcRKpy4G6/j4+VFKfG5CYUJ/1PIHcxbloPv9KiZsGb51a9wIZY5CQVZAyDap8/7Ea8MCiiPHHrHJRicIA4U1Xge/HvsKwESUVvpDck3ZxOWCIg86nGraxUoa8YUBL+VnUnDChHmfFUBq7trLLdn1s1fQ2y9+vp9gZxxLDylBhukJnOhtbRm5grnGOnbqeAAG0VSQSRHiRjbHPxuVCQGGr/dWlG7QGnrZDaRIWvxdDhpqfOCLcEvI4ijVeqhzpnFDZF7aTxKdTsToa042D0kn2q6NjFWIrh2BwBjqoo6aYVvpjbsVyo8+ps2gUCqwVRzd+yOykQ4TACBPE/MapmWP3P5cBevKhaRU6Eo52boxtG6Amr4T+ao/He6RJpashZm/f0t/sB11dmfGDcvQAAbIIGLO36d7luxeNqnaWXFGVCioh+rdSaxMgWJM9xRe8Ay8l9WBjewSESfuppKnOQUeyg5i1ImlUDHQEGDAcZZ6KM/J3YXHWGZI4uxK1Hl4LVkXOpsPykUfJtPVnSARu/3TYcpeEhL25pRMTszn9Qq3IXc0RgRd5VB8/BeHuZz5yWmkhObFvRFdZZdq4/pVS47pU/tC1lIHbvg7BX8SgBMqF7On/tO0GkLoccZ2XcSLSPCGeh2HddHuVAUV/XPX0JOh4EHCfsrA2OAqtHsfNMMk8nUyPq5Lmv1h5dQLsiUvD8AuN2qnqT5ysmS9bUbC+9ydKfmZ2tMirRBccAmMGM2lFjLf17c6eLOo3/Xep26ao1mkxklSdL10LM3MJ5TNQnzYL2LjiTrNi9YXL5QAAkIP+CcN4gQMhuYohePADGV/T1EsnAZG2zS/OQo/EA/m54/fM9M8oIdGD3fNNXYrzeY7Gm2MwvFlFFE0FPh8uuD6WHTVVMdm1ZfSCHNfmFNwC/6vdDO2yQauhH/WraQlYpZhI3uWf1fdncb/UrOdkZGm3eQ7/j2V/cCSAIkSZi4ApLfh4iEgxJ54pNoSyDDn5pUGtsdovyexqIHn3iDD2a6zt7SgGRLGCutjv3ODiO9gNF1vMTEIdjh9mTV3E3PX8fspELIT/xkBEFPQ1LBVEO+7x5/yd1nQqXIAAJm0T8qRiDIeStv0Okcyy3A1M2F19HxvMAAj1X6liZLqxTpfhPveDRPe5A9Yasxttw+28siwOHLhF/SQM6Ui8+ZvjcLemDZ4EaI+evffpJlEQA8/F16NhXJkkbV0TO3lHx+FsZjwHNvpJjhJ4yNK/cAxiJNNLppUqZ9xdYLBPnpLJoc9nn5SwncA7EPxkScTfFj6QwCd7JOvWp39TMy6C0qQkKs0uw2mSGyUFn2vcxIhxqS7XTZujEa7ROXTfilKIxiu+PnU9MNn75wpbWli90aauQ1zAIZkpVpBL1MWDYp64iXzYOe38sC8vDnUHuAacom713IOF12flDWG9Z9/W8GWRZG9yNOLD7IfLw/mRTzaRY7pWAEXmVFmoMmrXbuHpYPaRhILwqRya/htJ5L8jveauaR2zO3axJ+LYmKV+jkDhh9OP8PXUU6ewtCRzPNSaK3d/LN5mJDnQJIGh4WpgxXuuNQyMTAcwkU3XVc97GPwCsG+sVSpe/dd7jlNmUoe6gT/LmJZso4GMqjT56GEflOVal4pUEJSZuQHDXKDrUm3k57S6OvXs5BYozFFkxm/3E56+BjTqLgrmeYcXtDoqRBcoy7h/VXEuGZwwEFy6QhfSGhdH4OQ6/za16WMVr1yX5T1W+65JW87/qs+O7buPqn5fL3E3XmYpJkrcurdNky+pk/ttiSjlyuMitfkS7I2xvNJYwRV7xW23dpsc+k+EP7t2cwPS86g9f1rGWykX47sh/IYTX+1WuZAqCvdgHT1tzSzprAyMTfwNkdCwFtBUXEgc173UXdpH5t62cNxUOjfcQcOfDBdgf/wpc00LpVOPeWJ1qm/SkXkukz5WGBNgnOxTB4D6+ZRAMLG2II5A+nbVAeEr2aMfnue4TTgmk4BKRiO8KVNacLRm6UDwVC1u+WWwjfsRRtK3o4Hi1qqKHHoFvuuf6hoBr16xwgHlkthGMG5BNljFjY2zUQeJ9XLsXNpm4y0woT7r/F1UBXL0rmAJgqT8H+W6UjJoz8WGDcLvHrx428Vnwoo9dm/4rlJ0yElXYOn3wHFzsrmWSMYa5hm4kqVdZyZWSN+GvmFm78CyM+6p5n+V68H7X28vdgEARVPZD09dpee+m8EkIrrNPc8FEEIFyFvRXfkbDjIFWq1122Ljq1RrUtuMbRySeFXILUg1IcXwPjpp0464lKsPOsNKQA+AFmuxWtC7ugftCBkZeT7vPYvNGfK2pywyuDXxCJYpVzfKDXJO3Aqe89voM8Zvlz6IQOlGnFPWvFLnWSMZyRBSmlYy8sWdEmvwuzv7JamU1DCssHV2LTp5k1dDEiUzyRli3clcxOHqjwIzLz4WA8khc3ccJrXqojcHrKjjcNG+5H4w+YXOCsjAShfVqIKRYvWed0q4celysA010eRujDMmho8acEvyvf4LlB/dl1V4Ji1337YlKswCrWK1QwhlM6dm+jiiCUA2inz/+PEQFiTz33btOW/2KJUCNb1+Sga+BU7sXOjP58ykPtoLe+WgQxOLrdN71yCxP1WD+hlatN5ygYABMQouqzoaPVPttbq6Tjgds2WLBG1XG//C8riF0Vyh51gMV1JQrdzxMoAOhbhzDIJGhHNg4JDQapMb6+X/ldJXHMROT0YCRU6XIu2Kf9iUmnNaYoiljC3LjPqYzBhAn/gbTC6eSOGYstZoqS7wX4CdNDkFOdm3Bt+KAII4RUdvikvkbTvpk5SlEJ0uUOHu+DD+0mWZVpfyGw8Liw1ty4kHB2r31mfLMgZNcwMcwadr+EvmSEYrY5igHOZjLMvj5n7P2Tzn7CbHlA2tk4T9VNTfMJafiTPhMGbgpQ7McjahMsZGQ8GtYFbTZcjA4T1JCIUM5fJu7UnicXJ2BsGADi3yaT1JpJ/u1ZwIFhJwNUjhMLuhX6AQE9sGXpEeIgK0xC5OJJkj6CCS9qkksxe+tYijnYSFMpYrUgn4MegO7UZP3noMjV8KCzpPE/kS62500NWAF7+W6Hk6tEiHXZCdxelyOD9BcL/nW9FAKA4KcZWBikGwHLW9GHr1/Cmgt+VHrkU2yFZx1F08LNB+/lU4Yk32pV0v1DIFNontT/BOlZB1FxAM9DEXbIJViaXjOktHxPrj6GmMrnV3Lu/X+OWERfI8fIloeEX76lto8uSfFrxaT7q5TeBOIzKqT2Cyx8JTuvBDlPWvZ62mDjODkTMO9aqtxayNzH9rjUEr5hoc+l6qvgjVth8Zizs/wa488qSchjQclv6XLwN6m4fdiM1q4i9CgGxZpZ/T8gJGeKCJlV2Xp6fooyLhzsm385/DC8DXNbBs25wESbR36C8WEJNbi+FPt9ca/czQ+FPFeIJghiGwdCRDweuZat72vktyDC+TKcQpYXLJtcjAL8dM4j6be54Zc0K3z66TaDVBk63D6lNTKSa16So6i/1Gu8Eujzv8nvS4Qo1zxhw6jgUjA4StL7fNbl7W1giFh/Z9+yHV9cE4bUUAqSPzTdWnt3eaM5g5hYGxl89tJ7azyDWk7ZADR5GIM3wxCYXVQ3t9+5UEvqV7zfhwm1/9iJAhtbbgq9OTB9sXOocd0wULo3lcTH2TXSgm8w5t/yi2wk6zXc1kahp3O1epx8Oa4Sjdk6/ZGTuZJGuS36bbKKtbT3Qgwo1Xj1fwwG3bPJU20NcnGEJZcKkp/s1h7WYCuPe8yBajmjl4a+ncfOSOMvAm8Wo7KV/kiBLdA1zhcYNPfnlqXDfBODet0/EzCqGXm7fob65JvJIhSg3t3ZfGyxjLxWzUWJnDzMy0XjWdFiNAqaQ9TAcAzaYeXOcFGsbdyZPyoRBnVCF3xkhovdGQ9ibGyxOmJzuz+IC+TWIKez9gIGdJgg7PMN0QSEzojPiMbp8QNd990cQ5vf54rKfidvFHEwlj9ba/w2Oj/JKprRxHrx1fMnOJWKW/FvV6BeOo1M9sERhLRQ1S77H0tSUjVW8gdiChtRnWc9UhSYAAAAAHYEAAAA==">
+              <p>Ce n'est pas une panne : Google ne propose pas le code pour ce compte. Vérifiez dans cet ordre :</p>
+              <ol class="etapes-code guide">
+                <li><div><p><b>La validation en deux étapes n'est pas activée.</b> C'est la première chose à vérifier. Activez-la, puis rouvrez la page du code.</p>
+                  <p class="actions"><a class="btn btn-principal" data-lien-deux target="_blank" rel="noopener">Activer la validation en deux étapes</a><a class="btn" href="#aide/aide-code">Voir les étapes</a></p></div></li>
+                <li><div><p><b>Ce n'est pas le bon compte.</b> Cliquez sur le rond en haut à droite de la page de Google<span data-si-compte> : l'adresse doit être <b data-adresse></b></span>.</p></div></li>
+                <li><div><p><b>C'est une adresse d'école ou de travail.</b> L'organisation peut interdire ces codes. Demandez à la personne qui gère les adresses, ou utilisez une adresse Gmail personnelle.</p></div></li>
+                <li><div><p><b>Votre compte a une sécurité renforcée</b> («&nbsp;Protection Avancée&nbsp;», ou uniquement des clés de sécurité). Google n'y propose pas ces codes.</p></div></li>
+              </ol>
+              <p>Le code ne marche toujours pas ? Vous pouvez continuer sans lui : téléchargez vos factures depuis votre boîte mail, puis ajoutez-les vous-même dans <a href="#dossier">Mon dossier</a>.</p>
             </div></details>
           <details id="aide-introuvable"><summary><span data-ico="search"></span>Je ne trouve pas la facture d'un objet</summary>
             <div class="reponse">
@@ -462,7 +518,7 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
           <details id="aide-securite"><summary><span data-ico="shield"></span>Mes informations sont-elles en sécurité ?</summary>
             <div class="reponse"><ul>
               <li>Vos factures restent <b>sur cet ordinateur</b>, dans le dossier « <span data-nom-dossier>Factures</span> » du Bureau. Rien n'est envoyé ailleurs, sauf quand vous envoyez vous-même votre dossier.</li>
-              <li><b>Rien n'est supprimé</b> de votre boîte mail : l'outil ne fait que lire les e-mails et copier les factures.</li>
+              <li><b>Rien n'est supprimé ni modifié</b> dans votre boîte mail : la recherche ne fait que lire les e-mails et copier les factures.</li>
               <li>Le code d'accès Google n'est <b>jamais enregistré</b>. Vous pouvez le supprimer à tout moment sur la page de Google.</li>
             </ul></div></details>
         </div>
@@ -496,7 +552,8 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
     <div class="fen-tete"><h2 id="chercher-titre">Chercher mes factures dans mes e-mails</h2>
       <button class="btn-carre" type="button" data-action="fermer-dlg" aria-label="Fermer" data-ico="x"></button></div>
     <div class="fen-corps" id="chercher-reglages">
-      <p>L'outil parcourt votre boîte Gmail et garde uniquement les <b>factures</b> et les <b>tickets de caisse</b>. Rien n'est supprimé de votre boîte mail.</p>
+      <p>L'outil parcourt votre boîte Gmail et garde uniquement les <b>factures</b> et les <b>tickets de caisse</b>.</p>
+      <div class="info succes"><span data-ico="shield"></span><span><b>Vos factures sont stockées sur votre ordinateur</b>, dans le dossier «&nbsp;<span data-nom-dossier>Factures</span>&nbsp;» du Bureau.<br>La recherche ne fait rien d'autre que les récupérer : aucun e-mail n'est supprimé, modifié ni envoyé.</span></div>
       <div><h3 style="margin-bottom:10px">Depuis quand ?</h3>
         <div class="choix-periode" role="group" aria-label="Période">
           <button type="button" data-periode="12">1 an</button><button type="button" data-periode="24">2 ans</button>
@@ -511,10 +568,13 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
       <div class="champ bloc-code" id="c-champ-code" hidden>
         <p class="compte-code"><span data-ico="check"></span><span>Connecté avec <b data-adresse></b></span></p>
         <p>Il manque seulement le <b>code d'accès Google</b>, qui autorise l'outil à utiliser cette boîte mail.</p>
-        <p><a class="btn" data-lien-code target="_blank" rel="noopener"><span data-ico="lock"></span>Obtenir mon code sur Google</a></p>
+        <ol class="etapes-code">
+          <li><span>Activez la <a data-lien-deux target="_blank" rel="noopener">validation en deux étapes</a> de Google. Déjà fait ? Passez à la suite.</span></li>
+          <li><span><a class="btn" data-lien-code target="_blank" rel="noopener"><span data-ico="lock"></span>Obtenir mon code sur Google</a></span></li>
+        </ol>
         <label for="c-code">Collez ici les 16 lettres affichées par Google</label>
         <input id="c-code" type="password" autocomplete="off" placeholder="xxxx xxxx xxxx xxxx">
-        <div class="aide">Le code n'est pas enregistré. <a href="#aide/aide-code" data-action="fermer-dlg">Voir les étapes</a></div></div>
+        <div class="aide">Le code n'est pas enregistré.<br><a href="#aide/aide-code" data-action="fermer-dlg">Voir le guide en images</a><br><a href="#aide/aide-robot" data-action="fermer-dlg">Google affiche un robot cassé ?</a></div></div>
       <details class="bloc-plus"><summary>Options avancées</summary>
         <label class="option"><input type="checkbox" id="c-rescanner"><span><b>Relire aussi les e-mails déjà parcourus</b>Plus long. Aucune facture ne sera ajoutée en double.</span></label>
         <label class="option"><input type="checkbox" id="c-tout"><span><b>Examiner tous les documents PDF reçus</b>Même ceux dont l'e-mail ne parle pas de facture. Plus long.</span></label>
@@ -553,10 +613,13 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
       <div class="champ bloc-code" id="e-champ-code" hidden>
         <p class="compte-code"><span data-ico="check"></span><span>Connecté avec <b data-adresse></b></span></p>
         <p>Il manque seulement le <b>code d'accès Google</b>, qui autorise l'outil à utiliser cette boîte mail.</p>
-        <p><a class="btn" data-lien-code target="_blank" rel="noopener"><span data-ico="lock"></span>Obtenir mon code sur Google</a></p>
+        <ol class="etapes-code">
+          <li><span>Activez la <a data-lien-deux target="_blank" rel="noopener">validation en deux étapes</a> de Google. Déjà fait ? Passez à la suite.</span></li>
+          <li><span><a class="btn" data-lien-code target="_blank" rel="noopener"><span data-ico="lock"></span>Obtenir mon code sur Google</a></span></li>
+        </ol>
         <label for="e-code">Collez ici les 16 lettres affichées par Google</label>
         <input id="e-code" type="password" autocomplete="off" placeholder="xxxx xxxx xxxx xxxx">
-        <div class="aide">Le code n'est pas enregistré. <a href="#aide/aide-code" data-action="fermer-dlg">Voir les étapes</a></div></div>
+        <div class="aide">Le code n'est pas enregistré.<br><a href="#aide/aide-code" data-action="fermer-dlg">Voir le guide en images</a><br><a href="#aide/aide-robot" data-action="fermer-dlg">Google affiche un robot cassé ?</a></div></div>
       <div class="alerte" id="e-erreur" role="alert" hidden></div>
     </div>
     <div class="fen-corps" id="envoyer-ok" hidden>
@@ -585,11 +648,11 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
     <div class="fen-corps">
       <p style="color:var(--texte)">Après un incendie, votre assureur vous demandera de prouver ce que vous possédiez et ce que cela valait. Cet outil vous aide en trois étapes :</p>
       <ol class="etapes-code">
-        <li><span><b>Retrouver vos factures</b> dans vos e-mails.</span></li>
+        <li><span><b>Retrouver vos factures</b> dans vos <span style="white-space:nowrap">e-mails</span>.</span></li>
         <li><span><b>Choisir</b> celles des objets abîmés ou détruits.</span></li>
         <li><span><b>Les envoyer</b> à votre assurance en un seul dossier.</span></li>
       </ol>
-      <div class="info succes"><span data-ico="shield"></span><span>Tout reste sur cet ordinateur. Vous pouvez fermer et revenir plus tard : rien n'est perdu.</span></div>
+      <div class="info succes"><span data-ico="shield"></span><span><b>Vos factures sont stockées sur votre ordinateur.</b> L'outil lit vos <span style="white-space:nowrap">e-mails</span> seulement pour les récupérer, et rien n'est envoyé sans votre accord.</span></div>
     </div>
     <div class="fen-pied"><button class="btn btn-principal" type="button" data-action="commencer">Commencer</button></div>
   </div>
@@ -972,12 +1035,14 @@ function rendreNav() {
   $$("[data-adresse]").forEach(el => { el.textContent = data.adresse; });
   $$("[data-si-compte]").forEach(el => { el.hidden = !data.adresse; });
   $$("[data-nom-dossier]").forEach(el => { el.textContent = nomDossier(); });
-  $$("[data-lien-code]").forEach(el => { el.href = lienCode(); });
+  $$("[data-lien-code]").forEach(el => { el.href = lienGoogle(PAGE_CODES); });
+  $$("[data-lien-deux]").forEach(el => { el.href = lienGoogle(PAGE_DEUX_ETAPES); });
+  $$("[data-si-serveur]").forEach(el => { el.hidden = !SERVEUR; });
 }
 const nomDossier = () => (data.racine || "").split(/[\\/]/).filter(Boolean).pop() || "Factures";
-const PAGE_CODES = "https://myaccount.google.com/apppasswords";
-/* ouvre la page des codes avec le bon compte Google, même si plusieurs sont ouverts dans le navigateur */
-const lienCode = () => data.adresse ? `https://accounts.google.com/AccountChooser?Email=${encodeURIComponent(data.adresse)}&continue=${encodeURIComponent(PAGE_CODES)}` : PAGE_CODES;
+const PAGE_CODES = "https://myaccount.google.com/apppasswords", PAGE_DEUX_ETAPES = "https://myaccount.google.com/signinoptions/two-step-verification";
+/* ouvre la page demandée avec le bon compte Google, même si plusieurs sont ouverts dans le navigateur */
+const lienGoogle = page => data.adresse ? `https://accounts.google.com/AccountChooser?Email=${encodeURIComponent(data.adresse)}&continue=${encodeURIComponent(page)}` : page;
 /* vide : pas de code à donner, ou code plausible ; sinon le message à afficher */
 function verifierCode(champ) {
   const code = $(champ).value.replace(/\s/g, "");
@@ -992,7 +1057,7 @@ function rendreAccueil() {
   const aVerifier = data.inventaire ? bilanBiens().propose : 0;
   const etapes = [
     { faite: n > 0, titre: "Retrouver mes factures",
-      texte: "L'outil cherche dans vos e-mails les factures et les tickets de caisse, et les range pour vous.",
+      texte: "L'outil cherche les factures et les tickets de caisse dans vos e-mails, et les enregistre <b>sur votre ordinateur</b>. Il ne fait rien d'autre dans votre boîte mail : rien n'est supprimé, modifié ni envoyé.",
       statut: n ? `${pluriel(n, "facture retrouvée", "factures retrouvées")}${s ? ` · dernière recherche le ${jourDe(s.le)}` : ""}` : "Pas encore fait",
       bouton: p => `<button type="button" class="btn ${p}" data-action="chercher">${ico("search")}Chercher dans mes e-mails</button>` },
     { faite: nbD > 0, titre: "Choisir les factures utiles",
@@ -1022,8 +1087,8 @@ function rendreAccueil() {
     ${data.inventaire === null && n ? `<div class="encart pour-tous">${ico("liste", 28)}<div class="texte"><h3>Vous aviez fait l'inventaire de vos biens ?</h3><p>Ajoutez-le : l'outil vous proposera les factures qui correspondent à chaque objet.</p></div>
       <a class="btn" href="#inventaire">Ajouter mon inventaire</a></div>` : ""}
     <ul class="rassurances">
-      <li>${ico("shield")}<span>Tout reste sur cet ordinateur.</span></li>
-      <li>${ico("check")}<span>Rien n'est supprimé de votre boîte mail.</span></li>
+      <li>${ico("shield")}<span>Vos factures sont stockées sur votre ordinateur.</span></li>
+      <li>${ico("check")}<span>Rien n'est envoyé sans votre accord.</span></li>
       <li>${ico("check")}<span>Vous pouvez fermer et revenir plus tard.</span></li>
     </ul>
     ${SUR_ORDI ? `<div class="encart">${ico("phone", 28)}<div class="texte"><h3>Vous préférez votre téléphone ?</h3><p>Consultez vos factures et votre dossier depuis votre téléphone, sur le même Wi-Fi.</p></div>
@@ -1180,7 +1245,7 @@ function naviguer(sens) {
 }
 
 /* ===================== dossier de l'expert ===================== */
-let expert = { relie: false };
+let expert = { relie: null };  // null : pas encore demandé, false : aucun dossier trouvé
 const ETATS_PIECE = { manquante: "À envoyer", refusee: "À renvoyer", recue: "Envoyée, votre expert la vérifie", validee: "Validée par votre expert" };
 const AUPRES = { Banque: "à demander à votre banque", Notaire: "à demander à votre notaire", Artisan: "à demander à un artisan", Mairie: "à demander à votre mairie", Pompiers: "à demander aux pompiers", "Police ou gendarmerie": "à demander à la police ou à la gendarmerie" };
 const piecesAttendues = () => expert.relie && !expert.etat.clos ? expert.etat.pieces.filter(p => p.obligatoire && ["manquante", "refusee"].includes(p.statut)) : [];
@@ -1191,7 +1256,7 @@ async function chargerExpert() {
 }
 let minuterieAccord;
 async function recevoirExpert(neuf) {
-  const cle = e => JSON.stringify([e.relie, e.etat, e.erreur, e.attente, e.autre_inventaire]), avant = cle(expert);
+  const cle = e => JSON.stringify([e.relie, e.absent, e.etat, e.erreur, e.attente, e.autre_inventaire]), avant = cle(expert);
   const accepte = expert.attente && neuf.relie && !expert.relie;
   expert = neuf;
   if (cle(expert) !== avant) montrerExpert();
@@ -1202,8 +1267,36 @@ async function recevoirExpert(neuf) {
 function montrerExpert() {
   const z = $("#carte-expert"); if (z && !z.contains(document.activeElement)) z.innerHTML = carteExpert();
   const a = $("#accueil-expert"); if (a) a.innerHTML = accueilExpert();
+  const b = $("#envoi-expert"); if (b && !b.contains(document.activeElement)) b.innerHTML = envoiExpert();
+}
+/* l'expert a clôturé : dire pourquoi plus rien ne part, et quoi lui demander */
+const dossierClos = () => `Votre expert a clôturé le dossier au nom de <b>${esc(expert.etat.nom)}</b> : il n'accepte plus de documents. Demandez-lui de le rouvrir, ou d'ouvrir un dossier avec votre adresse <b>${esc(data.adresse)}</b>.`;
+/* à côté des objets : le bouton d'envoi, ou la raison pour laquelle il n'y est pas */
+function envoiExpert() {
+  if (!SERVEUR || expert.relie === null || !elementsValides().length) return "";
+  const info = t => `<div class="info attention" style="margin-top:16px">${ico("alert")}<span>${t}</span></div>`;
+  if (!expert.relie) return info(`Vous ne pouvez pas encore les envoyer à votre expert : aucun dossier n'a été trouvé avec votre adresse <b>${esc(data.adresse)}</b>. Demandez-lui de créer votre dossier avec cette adresse.`);
+  if (expert.etat.clos) return info(dossierClos());
+  const p = expert.etat.pieces.find(x => x.code === "justificatifs");
+  if (p?.statut === "validee") return `<p style="color:var(--succes);font-weight:600;margin-top:12px">Votre expert a validé vos justificatifs.</p>`;
+  const deja = elementsValides().every(e => e.envoye_le);
+  return `<div class="actions" style="margin-top:16px"><button type="button" class="btn${deja ? "" : " btn-principal"}" data-action="dossier-expert">${ico("send")}${deja ? "Envoyer à nouveau à mon expert" : "Envoyer à mon expert"}</button></div>`;
+}
+/* connecté, mais aucun dossier chez l'expert : dire pourquoi et quoi faire */
+function sansDossier() {
+  const a = `<b>${esc(data.adresse)}</b>`;
+  if (expert.erreur) return { titre: "Votre dossier n'est pas encore ouvert chez votre expert", texte: esc(expert.erreur) };
+  if (expert.absent) return { titre: "Votre dossier n'est pas encore ouvert chez votre expert", texte: `Aucun dossier n'existe avec l'adresse ${a}. Demandez à votre expert de le créer, ou de vérifier l'adresse e-mail qu'il a indiquée. Il s'ouvrira ensuite ici tout seul.` };
+  return { titre: "Aucun dossier trouvé chez votre expert", texte: `Demandez à votre expert s'il a bien créé votre dossier avec l'adresse ${a}. S'il utilise un autre ordinateur que celui-ci, il faut le rechercher sur le Wi-Fi.` };
 }
 function accueilExpert() {
+  if (!SERVEUR || expert.relie === null) return "";
+  if (!expert.relie) {
+    const s = expert.attente ? { titre: "Votre expert doit accepter votre demande", texte: `Donnez-lui ce code : <b>${expert.attente}</b>. Votre dossier s'ouvrira ensuite tout seul.` } : sansDossier();
+    return `<div class="encart pour-tous attention" role="status">${ico("alert", 28)}<div class="texte"><h3>${s.titre}</h3><p>${s.texte}</p><p>En attendant, vous pouvez déjà chercher vos factures et préparer votre dossier.</p>
+      <div class="actions">${SUR_ORDI && !expert.attente ? `<a class="btn" href="#dossier">Mon expert utilise un autre ordinateur</a>` : ""}${changerCompte && !expert.attente ? `<button type="button" class="btn" data-action="changer-compte">Utiliser une autre adresse</button>` : ""}</div></div></div>`;
+  }
+  if (expert.relie && expert.etat.clos) return `<div class="encart pour-tous"><div class="texte"><h3>Votre dossier est clôturé</h3><p>${dossierClos()}</p></div><a class="btn" href="#dossier">Voir mon dossier</a></div>`;
   const n = piecesAttendues().length;
   return expert.relie ? `<div class="encart pour-tous"><div class="texte"><h3>${n ? `Votre expert attend ${pluriel(n, "pièce", "pièces")}` : "Vous avez envoyé tout ce que votre expert a demandé"}</h3><p>${n ? esc(piecesAttendues().slice(0, 3).map(p => p.nom).join(", ")) + (n > 3 ? "…" : "") : "Il vous préviendra s'il a besoin d'autre chose."}</p></div><a class="btn${n ? " btn-principal" : ""}" href="#dossier">${n ? "Envoyer les pièces" : "Voir mon dossier"}</a></div>` : "";
 }
@@ -1218,7 +1311,8 @@ function rechercheWifi(libelle) {
 function carteExpert() {
   if (!SERVEUR) return "";
   if (!expert.relie) return `<section class="carte"><h2>Le dossier de votre expert</h2>
-      <p style="color:var(--doux);margin-top:6px">Quand votre expert crée votre dossier avec l'adresse <b>${esc(data.adresse)}</b>, les pièces qu'il demande s'affichent ici${expert.attente ? "." : " toutes seules."}</p>${rechercheWifi("Mon expert utilise un autre ordinateur")}</section>`;
+      ${expert.relie === null || expert.attente || expert.erreur ? "" : `<div class="info attention" style="margin-top:14px">${ico("alert")}<span><b>${sansDossier().titre}.</b> ${sansDossier().texte}</span></div>`}
+      <p style="color:var(--doux);margin-top:14px">Dès que votre dossier est ouvert, les pièces que votre expert demande s'affichent ici.</p>${rechercheWifi("Mon expert utilise un autre ordinateur")}</section>`;
   const e = expert.etat, ordre = { refusee: 0, manquante: 1, recue: 3, validee: 4 }, rang = p => ordre[p.statut] + (p.statut === "manquante" && !p.obligatoire ? 1 : 0);
   const ligne = p => {
     const ouverte = ["manquante", "refusee"].includes(p.statut), couleur = { validee: "var(--succes)", recue: "var(--accent)", refusee: "var(--alerte)" }[p.statut] || "var(--pale)";
@@ -1231,7 +1325,7 @@ function carteExpert() {
   };
   const n = piecesAttendues().length;
   return `<section class="carte" style="border:2px solid var(--accent)"><h2>Demandé par votre expert</h2>
-    <p style="color:var(--doux);margin-top:6px">Dossier ${e.numero ? `n° ${esc(e.numero)} ` : ""}au nom de ${esc(e.nom)} : ${e.clos ? "votre expert a clôturé ce dossier." : n ? `il manque ${pluriel(n, "pièce", "pièces")}. Vous pouvez les envoyer en plusieurs fois.` : "vous avez envoyé tout ce qui est obligatoire."}</p>
+    <p style="color:var(--doux);margin-top:6px">Dossier ${e.numero ? `n° ${esc(e.numero)} ` : ""}au nom de ${esc(e.nom)} : ${e.clos ? `votre expert l'a clôturé.</p><div class="info attention" style="margin-top:14px">${ico("alert")}<span>${dossierClos()}</span></div><p>` : n ? `il manque ${pluriel(n, "pièce", "pièces")}. Vous pouvez les envoyer en plusieurs fois.` : "vous avez envoyé tout ce qui est obligatoire."}</p>
     ${expert.erreur ? `<div class="info attention" style="margin-top:14px">${ico("alert")}<span>${esc(expert.erreur)} Liste vue le ${esc(jourDe(expert.vu_le))}.</span></div>` : ""}
     ${expert.erreur && expert.wifi ? rechercheWifi("Chercher à nouveau mon expert sur le Wi-Fi") : `<div class="alerte" id="x-erreur" role="alert" style="margin-top:14px" hidden></div>`}
     ${expert.autre_inventaire && !e.clos ? `<div class="info" style="margin-top:14px">${ico("liste")}<span>Votre expert a ${data.inventaire ? "un autre inventaire que le vôtre" : "un inventaire de vos biens"}. <button type="button" class="btn-lien" style="min-height:0;padding:0" data-action="inventaire-expert">Utiliser le sien</button></span></div>` : ""}
@@ -1304,6 +1398,7 @@ function rendreDossier() {
       </section>
       <section class="carte" aria-labelledby="t-objets">
         <div class="tete-carte"><h2 id="t-objets">Objets et justificatifs${els.length ? ` (${els.length})` : ""}</h2>${els.length ? `<a class="btn btn-petit" href="#factures">${ico("plus", 18)}Ajouter une facture</a>` : ""}</div>
+        <div id="envoi-expert">${envoiExpert()}</div>
         ${els.length ? `<ol class="elements">${els.map((el, n) => {
           const f = parChemin.get(el.chemin), detecte = f.montant, type = typeDe(f, el);
           return `<li class="element">
@@ -1332,7 +1427,7 @@ function rendreDossier() {
             <a class="btn btn-principal" href="#factures">${ico("doc")}Choisir mes factures</a></div>`}
       </section>
       ${els.length ? `<section class="carte actions-dossier" aria-labelledby="t-envoi">
-        <h2 id="t-envoi">Envoyer à votre assurance</h2>
+        <h2 id="t-envoi">Envoyer par e-mail à votre assurance</h2>
         <p style="color:var(--doux);margin-top:6px">L'assurance reçoit un seul fichier PDF : la liste des objets avec leurs montants, puis toutes les factures, photos et documents.</p>
         <div class="actions" style="margin-top:18px">
           <button type="button" class="btn btn-principal" data-action="envoyer">${ico("send")}Envoyer à mon assurance</button>
@@ -1391,18 +1486,27 @@ async function reduirePhoto(fichier) {
   if (!blob) throw new Error(`La photo « ${fichier.name} » n'a pas pu être préparée.`);
   return blob;
 }
+/* Une image qui porte une marque d'IA est envoyée telle quelle : la réduire effacerait la marque, que l'expert doit pouvoir voir. */
+async function porteMarque(fichier) {
+  if (!/\.(jpe?g|png)$/i.test(fichier.name || "") || fichier.size > 25 * 1048576) return false;
+  const brut = new TextDecoder("latin1").decode(await fichier.arrayBuffer());
+  if (!/^(\xFF\xD8\xFF|ÿØÿ|\x89PNG|‰PNG)/.test(brut)) return false;
+  return /rainedAlgorithmicMedia|compositeSynthetic|(Made|Edited|Imagined) with (Google )?AI|AIGC\W.{0,60}?Label|Steps: \d+, Sampler:|"class_type"|Midjourney|DALL.{1,2}E|Stable Diffusion|NovelAI|InvokeAI|Adobe Firefly/i.test(brut);
+}
 async function envoyerFichier(fichier, route = "/api/ajouter") {
   let nom = fichier.name || "photo.jpg", corps = fichier;
   const estPdf = fichier.type === "application/pdf" || /\.pdf$/i.test(nom);
   if (!estPdf) {
     if (!(fichier.type || "").startsWith("image/") && !/\.(jpe?g|png|heic|heif|webp|gif|bmp)$/i.test(nom))
       throw new Error(`« ${nom} » n'est ni une photo ni un document PDF.`);
-    corps = await reduirePhoto(fichier);
-    nom = nom.replace(/\.[^.]+$/, "") + ".jpg";
+    if (!await porteMarque(fichier)) {
+      corps = await reduirePhoto(fichier);
+      nom = nom.replace(/\.[^.]+$/, "") + ".jpg";
+    }
   }
   if (corps.size > 25 * 1048576) throw new Error(`« ${nom} » est trop lourd (25 Mo maximum).`);
   const r = await fetch(route, { method: "POST", body: corps,
-    headers: { "X-Jeton": JETON, "X-Nom-Fichier": encodeURIComponent(nom), "Content-Type": estPdf ? "application/pdf" : "image/jpeg" } });
+    headers: { "X-Jeton": JETON, "X-Nom-Fichier": encodeURIComponent(nom), "Content-Type": estPdf ? "application/pdf" : corps.type || "image/jpeg" } });
   let j = {}; try { j = await r.json(); } catch {}
   if (!r.ok) throw new Error(j.erreur ? `« ${nom} » : ${j.erreur}` : `« ${nom} » n'a pas pu être ajouté.`);
   return j;
@@ -1716,7 +1820,7 @@ document.addEventListener("click", async ev => {
       break;
     case "desactiver-telephone": try { await api("/api/telephone", { activer: false }); } catch {} rendreTelephone({ actif: false }); toast("L'accès depuis le téléphone est arrêté."); break;
     case "changer-compte":
-      if (!confirm(`Changer de compte ?\n\nLes factures et le dossier de ${data.adresse} restent sur cet ordinateur. Vous les retrouverez en vous reconnectant avec cette adresse.`)) break;
+      if (!confirm(`Changer de compte ?\n\nLes factures et le dossier de ${data.adresse} restent sur cet ordinateur. ${expert.relie ? "Vous les retrouverez en vous reconnectant avec cette adresse." : "Attention : vous ne pourrez vous reconnecter avec cette adresse que lorsque votre expert aura créé votre dossier."}`)) break;
       try { await sauverMaintenant(); await api("/api/deconnexion", {}); location.replace("/"); } catch (e) { toast(e.message, true); }
       break;
     case "quitter":
@@ -1786,7 +1890,7 @@ setInterval(() => { if (!document.hidden) chargerExpert(); }, 20000);
   appliquerRoute();
   if (SERVEUR) {
     chargerExpert();
-    api("/api/etat").then(e => { codeConnu = !!e.mot_de_passe_connu; changerCompte = !!e.changer_compte; rendreNav(); rendreAide(); }).catch(() => {});
+    api("/api/etat").then(e => { codeConnu = !!e.mot_de_passe_connu; changerCompte = !!e.changer_compte; rendreNav(); rendreAide(); montrerExpert(); }).catch(() => {});
     api("/api/synchro").then(e => { recherche.etat = e; if (e.en_cours) { recherche.enCoursVu = true; suivreRecherche(); } }).catch(() => {});
   }
   if (!stock.lire("bienvenue", false)) $("#dlg-bienvenue").showModal();

@@ -14,6 +14,10 @@
 .connexion .champ input{min-height:56px;font-size:18px}
 .connexion .champ input[aria-invalid=true]{border-color:var(--alerte)}
 .connexion .btn-principal{width:100%;min-height:54px}
+.connexion form .btn{width:100%}
+.connexion form [hidden]{display:none}
+.connexion form p{margin-top:6px;overflow-wrap:anywhere}
+.connexion .code{display:block;font-size:30px;letter-spacing:4px;margin:8px 0}
 .connexion .doux{color:var(--doux);margin-top:8px}
 .connexion .pied{color:var(--doux);font-size:15px;margin:18px 6px 0;text-align:center}
 </style>
@@ -23,15 +27,20 @@
   <div class="marque"><div class="logo"></div><div><b>Mes factures</b><span>Justificatifs pour l'assurance</span></div></div>
   <section class="carte">
     <h1>Connectez-vous avec votre <span style="white-space:nowrap">e-mail</span></h1>
-    <p class="doux">Utilisez l'adresse que vous avez donnée à votre expert : votre dossier s'ouvrira tout seul. Elle sera retenue sur cet ordinateur.</p>
+    <p class="doux">Utilisez l'adresse que vous avez donnée à votre expert. <b>Il doit d'abord avoir créé votre dossier.</b> Votre adresse sera retenue sur cet ordinateur.</p>
     <form id="form" novalidate>
       <div class="champ"><label for="adresse">Votre adresse Gmail</label>
         <input id="adresse" type="email" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="off" placeholder="prenom.nom@gmail.com" value="__PROPOSITION__" aria-describedby="conseil erreur"></div>
       <div class="info attention" id="conseil" aria-live="polite" hidden><span></span></div>
       <div class="alerte" id="erreur" role="alert" hidden></div>
+      <div class="info attention" id="manque" role="alert" hidden><div><b id="manque-titre"></b><p id="manque-texte"></p></div></div>
+      <div class="info" id="attente" role="status" hidden><div><b>Demande envoyée.</b> Votre expert doit l'accepter sur son ordinateur. Donnez-lui ce code :<b class="code" id="code"></b>Cette page s'ouvrira ensuite toute seule. S'il ne voit rien, vérifiez avec lui l'adresse e-mail qu'il a indiquée.</div></div>
       <button class="btn btn-principal" id="bouton">Continuer</button>
+      <button type="button" class="btn" id="wifi" hidden>Mon expert utilise un autre ordinateur</button>
+      <button type="button" class="btn-lien" id="annuler" hidden>Annuler la demande</button>
     </form>
   </section>
+  <p class="pied"><b>Vos factures seront stockées sur votre ordinateur.</b> L'outil lit vos <span style="white-space:nowrap">e-mails</span> seulement pour les récupérer.</p>
   <p class="pied">Aucun mot de passe n'est demandé ici. Google vous donnera un code plus tard, au moment de chercher vos factures.</p>
 </main>
 <script>
@@ -54,22 +63,59 @@ function conseiller() {
   }
 }
 const erreur = m => { $("#erreur").textContent = m; $("#erreur").hidden = !m; champ.setAttribute("aria-invalid", !!m); };
-champ.addEventListener("input", () => { erreur(""); conseiller(); });
+const montrer = (id, oui) => { $(id).hidden = !oui; };
+function sansDossier(manque, adresse) {
+  montrer("#manque", manque); montrer("#wifi", manque); $("#bouton").textContent = manque ? "Réessayer" : "Continuer";
+  if (!manque) return;
+  $("#manque-titre").textContent = manque === "absent" ? "Votre expert n'a pas de dossier à cette adresse" : "Votre dossier n'a pas été trouvé";
+  $("#manque-texte").textContent = manque === "absent"
+    ? `Vous ne pouvez pas encore vous connecter. Demandez à votre expert de créer votre dossier avec l'adresse ${adresse}, ou de vérifier celle qu'il a indiquée. Réessayez ensuite.`
+    : "Vous ne pouvez pas encore vous connecter : l'espace de votre expert n'est pas ouvert sur cet ordinateur. S'il utilise un autre ordinateur, connectez-vous au même Wi-Fi que lui, puis recherchez-le.";
+}
+const appel = async corps => {
+  const r = await fetch("/api/connexion", { method: corps ? "POST" : "GET", headers: { "Content-Type": "application/json", "X-Jeton": JETON }, body: corps && JSON.stringify(corps) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 403 || j.connecte || j.ok) { location.reload(); return null; }  // 403 : connexion faite ou défaite dans un autre onglet
+  return j;
+};
+const FERME = "L'outil est fermé. Rouvrez-le avec l'icône « Mes factures » du Bureau.";
+let minuterie;
+/* une demande est partie par le Wi-Fi : la page attend la réponse de l'expert */
+function suivre(j) {
+  clearTimeout(minuterie);
+  montrer("#attente", j.attente); montrer("#annuler", j.attente); montrer("#bouton", !j.attente); champ.readOnly = !!j.attente;
+  if (j.attente) {
+    $("#code").textContent = j.attente; sansDossier(""); erreur("");
+    minuterie = setTimeout(async () => { try { const n = await appel(); if (n) suivre(n); } catch { suivre({}); erreur(FERME); } }, 2000);
+  } else if (j.erreur) { sansDossier(""); erreur(j.erreur); montrer("#wifi", true); }
+}
+$("#wifi").addEventListener("click", async () => {
+  const b = $("#wifi"), texte = b.textContent;
+  b.disabled = $("#bouton").disabled = true; b.textContent = "Recherche sur le Wi-Fi…"; erreur("");
+  try { const j = await appel({ adresse: champ.value.trim(), wifi: true }); if (j) suivre(j); } catch { erreur(FERME); }
+  b.disabled = $("#bouton").disabled = false; b.textContent = texte;
+});
+$("#annuler").addEventListener("click", async () => {
+  clearTimeout(minuterie);
+  try { const j = await appel({ annuler: true }); if (j) { suivre(j); champ.focus(); } } catch { erreur(FERME); }
+});
+champ.addEventListener("input", () => { erreur(""); sansDossier(""); conseiller(); });
 $("#form").addEventListener("submit", async ev => {
   ev.preventDefault();
   const adresse = champ.value.trim(), bouton = $("#bouton");
   if (!adresse) { erreur("Indiquez votre adresse e-mail."); champ.focus(); return; }
-  bouton.disabled = true; bouton.textContent = "Ouverture de vos factures…"; erreur("");
+  bouton.disabled = true; erreur(""); sansDossier(""); bouton.textContent = "Recherche de votre dossier…";
   try {
-    const r = await fetch("/api/connexion", { method: "POST", headers: { "Content-Type": "application/json", "X-Jeton": JETON }, body: JSON.stringify({ adresse }) });
-    const j = await r.json().catch(() => ({}));
-    if (r.ok || r.status === 403) { location.reload(); return; }  // 403 : connexion faite ou défaite dans un autre onglet
-    erreur(j.erreur || "La connexion n'a pas fonctionné. Réessayez.");
-  } catch { erreur("L'outil est fermé. Rouvrez-le avec l'icône « Mes factures » du Bureau."); }
-  bouton.disabled = false; bouton.textContent = "Continuer"; champ.focus();
+    const j = await appel({ adresse });
+    if (!j) return;
+    sansDossier(j.manque, adresse);
+    if (!j.manque) erreur(j.erreur || "La connexion n'a pas fonctionné. Réessayez.");
+  } catch { sansDossier(""); erreur(FERME); }
+  bouton.disabled = false; champ.focus();
 });
 conseiller();
 champ.focus(); champ.select();
+appel().then(j => { if (j && j.attente) suivre(j); }).catch(() => {});  // page rechargée pendant une demande
 </script>
 </body>
 </html>

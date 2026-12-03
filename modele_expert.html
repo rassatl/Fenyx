@@ -82,6 +82,8 @@ tr:last-child td{border-bottom:0}
 .fichiers{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:15px;overflow-wrap:anywhere}
 .ia{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap}
 .ia.ok{background:var(--succes-pale);color:var(--succes)}.ia.doute{background:var(--or-pale);color:var(--note)}.ia.non{background:var(--alerte-pale);color:var(--alerte)}
+.origine{display:inline-block;border:1.5px solid #b9a4e6;background:#f1ebfd;color:#4a2494;border-radius:999px;padding:1px 10px;font-size:15px;font-weight:600;text-align:left;line-height:1.4}.origine:hover{background:#e6dbfb}
+.fichiers .origine{margin-left:8px}td .origine{margin-top:5px;border-radius:9px}
 .alerte-ia{background:var(--or-pale);color:var(--note);border-radius:9px;padding:10px 14px}
 .piece details{position:relative}.piece summary{list-style:none}.piece summary::-webkit-details-marker{display:none}
 .menu{position:absolute;right:0;top:40px;z-index:5;background:var(--surface);border:1px solid var(--bord-fort);border-radius:10px;padding:6px;display:grid;min-width:210px;box-shadow:0 8px 24px rgba(12,32,70,.16)}
@@ -202,7 +204,7 @@ function rendreLignes() {
     `<div class="tableau"><table class="suivi"><thead><tr><th>Assuré</th><th>Avancement</th><th>Pièces</th><th>Il manque</th><th>Dernier contact</th></tr></thead><tbody>${liste.map(d => {
       const r = d.resume, m = r.manquantes;
       return `<tr data-ouvrir="${d.id}"><td><a class="nom" href="#/${d.id}">${esc(d.nom)}</a>${d.exemple ? `<span class="ex">Exemple</span>` : ""}<div class="doux">Incendie${d.date_sinistre ? ` du ${jour(d.date_sinistre)}` : ""}</div><div class="petit-texte">${esc([d.assureur, d.numero].filter(Boolean).join(" · "))}</div></td>
-        <td><span class="etape ${r.etape}">${ETAPES[r.etape]}</span>${signaux(r)}</td>
+        <td><span class="etape ${r.etape}">${ETAPES[r.etape]}</span>${!d.email && r.etape !== "clos" ? `<span class="signal">Adresse e-mail manquante</span>` : ""}${signaux(r)}</td>
         <td>${barre(r)}<div class="legende">${legende(r)}</div></td>
         <td class="manque">${r.etape === "clos" ? "" : m.length ? `${esc(m.slice(0, 2).join(", "))}${m.length > 2 ? ` <span class="doux">et ${pl(m.length - 2, "autre", "autres")}</span>` : ""}` : r.a_verifier ? "Rien, mais des pièces sont à vérifier" : "Rien"}</td>
         <td>${r.dernier_contact ? `${jour(r.dernier_contact)}<div class="petit-texte">${pl(r.nb_contacts, "message", "messages")} au total</div>` : `<span class="doux">Jamais</span>`}</td></tr>`;
@@ -259,7 +261,7 @@ function rendrePiece(d, p) {
   return `<div class="piece" data-piece="${p.code}"><div><b>${esc(p.nom)}</b> <span class="petit-texte">${p.obligatoire ? "" : "facultative"}</span>
       <div class="statut ${p.statut}">${STATUTS[p.statut]}${p.maj_le && p.statut !== "manquante" ? ` · ${jour(p.maj_le)}` : ""}${p.motif ? ` : ${esc(p.motif)}` : ""}</div>
       ${p.aide && (p.statut === "manquante" || p.statut === "refusee") ? `<div class="petit-texte">${esc(p.aide)}</div>` : ""}
-      ${p.fichiers.length ? `<div class="fichiers">${p.fichiers.map(f => `<span><a href="/fichier?id=${d.id}&nom=${encodeURIComponent(f.nom)}" target="_blank" rel="noopener">${esc(f.nom)}</a>${avisIA(f.ia)}</span>`).join("")}</div>` : ""}</div>
+      ${p.fichiers.length ? `<div class="fichiers">${p.fichiers.map(f => `<span><a href="/fichier?id=${d.id}&nom=${encodeURIComponent(f.nom)}" target="_blank" rel="noopener">${esc(f.nom)}</a>${avisIA(f.ia)}${origineIA(f.origine, f.nom)}</span>`).join("")}${marquesEnvoi(d, p)}</div>` : ""}</div>
     <div class="btns">${principal}<details><summary class="btn petit" aria-label="Autres actions pour ${esc(p.nom)}">Modifier</summary><div class="menu">${p.statut === "manquante" || p.statut === "refusee" ? "" : `<button data-a="joindre" data-code="${p.code}">Ajouter un fichier</button>`}${menu.map(([s, t]) => `<button data-statut="${s}" data-code="${p.code}">${t}</button>`).join("")}</div></details></div></div>`;
 }
 function biensHtml(d) {
@@ -277,19 +279,20 @@ function rendreDossier(d) {
     ["Utiles mais facultatives", p => (p.statut === "manquante" || p.statut === "refusee") && !p.obligatoire], ["Traitées", p => p.statut === "validee" || p.statut === "sans_objet"]];
   const info = (t, v) => v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : "";
   const inv = d.inventaire;
-  $("#vue").innerHTML = `${demandesHtml([d])}<a href="#">Tous les dossiers</a>
+  $("#vue").innerHTML = `${demandesHtml([d])}${!d.email && r.etape !== "clos" ? `<section class="carte demande" role="alert"><div><b>${esc(d.nom)} ne peut rien vous envoyer pour l'instant</b><p>Il manque son adresse e-mail. Dès que vous l'ajoutez, il voit ce dossier dans « Mes factures » et peut y déposer ses documents.</p></div><button class="btn principal petit" data-a="modifier">Ajouter son adresse</button></section>` : ""}<a href="#">Tous les dossiers</a>
     <div class="titre" style="margin-top:10px"><div><h1>${esc(d.nom)}${d.exemple ? `<span class="ex">Exemple</span>` : ""}</h1><p class="doux">Incendie${d.date_sinistre ? ` du ${jour(d.date_sinistre)}` : ""}${d.numero ? ` · n° ${esc(d.numero)}` : ""}</p></div>
       <div class="ligne">${r.etape === "clos" || r.etape === "complet" ? boutonRapport(d) : ""}${r.etape === "clos" ? `<button class="btn" data-a="rouvrir">Rouvrir le dossier</button>` : r.etape === "complet" ? `<button class="btn" data-a="clore">Clôturer le dossier</button>` : `<button class="btn${r.etape === "a_verifier" ? "" : " principal"}" data-a="message">${r.nb_contacts ? "Relancer l'assuré" : "Demander les pièces"}</button>`}${r.etape === "clos" ? "" : `<button class="btn" data-a="acces">Accès de l'assuré</button>`}<button class="btn" data-a="modifier">Modifier le dossier</button></div></div>
     <div class="carte avance">${barre(r)}<span class="etape ${r.etape}">${ETAPES[r.etape]}</span><div class="legende">${legende(r)}${r.manquantes.length ? `, ${pl(r.manquantes.length, "manquante", "manquantes")}` : ""}</div><div>${signaux(r)}</div></div>
     <div class="dossier"><div class="pile">
       <section class="carte"><div class="titre"><h2>Pièces du dossier</h2><button class="btn petit" data-a="piece">Ajouter une pièce à la liste</button></div>
+        ${d.pieces.some(p => p.fichiers.length) ? `<p class="petit-texte" style="margin-top:8px">Les pièces qui portent une marque d'IA (ChatGPT, Gemini…) sont signalées. <button class="lien" data-a="origine-aide">Ce que cela vérifie</button></p>` : ""}
         ${groupes.map(([nom, f]) => { const l = d.pieces.filter(f); if (!l.length) return "";
           const par = {}; l.forEach(p => (par[p.de] ||= []).push(p));
           return `<h3 style="margin-top:22px">${nom} (${l.length})</h3>${Object.entries(par).map(([de, ps]) => `${nom === "En attente" ? `<div class="groupe">À obtenir auprès de : <b>${esc(de)}</b></div>` : ""}${ps.sort((a, b) => rang(a) - rang(b)).map(p => rendrePiece(d, p)).join("")}`).join("")}`; }).join("")}</section>
       ${d.biens?.length ? biensHtml(d) : ""}
-      <section class="carte"><h2>Justificatifs envoyés par l'assuré${d.justificatifs.length ? ` (${d.justificatifs.length})` : ""}</h2>
+      <section class="carte" id="justificatifs"><h2>Justificatifs envoyés par l'assuré${d.justificatifs.length ? ` (${d.justificatifs.length})` : ""}</h2>
         ${inv && !d.biens?.length ? `<p style="margin-bottom:12px"><b>${inv.justifies} ${inv.justifies > 1 ? "biens justifiés" : "bien justifié"} sur ${inv.nb}</b> dans son inventaire, déclaré pour ${euros(inv.total)}.</p>` : ""}
-        ${d.justificatifs.length ? `<table class="justif"><thead><tr><th>Objet</th><th>Justificatif</th><th>Acheté le</th><th>Magasin</th><th class="droite-txt">Montant</th></tr></thead><tbody>${d.justificatifs.map(j => `<tr><td>${esc(j.objet || "Non précisé")}</td><td>${esc(j.nature)}</td><td>${jour(j.date) || "—"}</td><td>${esc(j.magasin || "—")}</td><td class="droite-txt">${euros(j.montant)}</td></tr>`).join("")}
+        ${d.justificatifs.length ? `<table class="justif"><thead><tr><th>Objet</th><th>Justificatif</th><th>Acheté le</th><th>Magasin</th><th class="droite-txt">Montant</th></tr></thead><tbody>${d.justificatifs.map(j => `<tr><td>${esc(j.objet || "Non précisé")}${j.origine && MARQUES[j.origine.niveau] ? `<br>${origineIA(j.origine, j.objet || j.nature)}` : ""}</td><td>${esc(j.nature)}</td><td>${jour(j.date) || "—"}</td><td>${esc(j.magasin || "—")}</td><td class="droite-txt">${euros(j.montant)}</td></tr>`).join("")}
           <tr><td colspan="5" class="droite-txt"><b>Total : ${euros(r.total_justifie)}</b></td></tr></tbody></table><p class="petit-texte">Montants indiqués par l'assuré, à contrôler sur les justificatifs.</p>`
         : `<p class="doux">Rien pour l'instant. La liste se remplit quand l'assuré envoie ses justificatifs depuis « Mes factures ». S'il vous les envoie par e-mail, déposez le PDF ici.</p>`}
         <button class="btn petit" style="margin-top:14px" data-a="importer-ici">Importer un envoi d'assuré</button></section>
@@ -382,6 +385,26 @@ function avisIA(a) {
   return `<span class="ia ok" title="${esc(titre)}">✓ ${esc(a.type_nom)} (${pct} %)${plus ? " · " + esc(plus) : ""}</span>`;
 }
 
+/* ---------- marques laissées par une IA générative : une information, jamais une décision ---------- */
+const MARQUES = { genere: ["Créé par une IA", "Contient une image créée par une IA"], modifie: ["Retouché avec une IA", "Contient une image retouchée avec une IA"], possible: ["Peut-être créé par une IA", "Peut-être créé par une IA"] };
+const direMarque = o => MARQUES[o.niveau][o.partiel ? 1 : 0] + (o.outil ? ` : ${o.outil}` : "");
+const origineIA = (o, nom) => o && MARQUES[o.niveau] ? `<button class="origine" data-a="origine" data-origine="${esc(JSON.stringify(o))}" data-nom="${esc(nom)}">${esc(direMarque(o))} (confiance ${esc(o.confiance)})</button>` : "";
+/* les factures et les photos envoyées arrivent en deux PDF : le détail est dans le tableau des justificatifs */
+function marquesEnvoi(d, p) {
+  const photo = j => j.nature.startsWith("Photo"), avecPhotos = d.pieces.some(x => x.code === "photos");
+  const l = d.justificatifs.filter(j => j.origine && MARQUES[j.origine.niveau] && (p.code === "photos" ? photo(j) : p.code === "justificatifs" && !(avecPhotos && photo(j))));
+  return l.length ? `<button class="origine" data-a="voir-justificatifs">${pl(l.length, "justificatif porte", "justificatifs portent")} une marque d'IA</button>` : "";
+}
+const VERIFIER_AILLEURS = `<div><b>Vérifier le filigrane invisible</b><p>Les images de Google et d'OpenAI peuvent aussi porter un filigrane invisible, que Fényx ne sait pas lire. Vous pouvez déposer l'image sur <a href="https://synthid.com/" target="_blank" rel="noopener">synthid.com</a> (Google) ou <a href="https://openai.com/verify" target="_blank" rel="noopener">openai.com/verify</a>. Le document sort alors de votre ordinateur : ne le faites pas avec une pièce d'identité ou un RIB.</p></div>`;
+function fenetreOrigine(o, nom) {
+  fenetre(esc(direMarque(o)), `<p class="doux" style="overflow-wrap:anywhere">${esc(nom)}</p>
+    <div><b>Ce qui a été trouvé</b><ul style="margin:4px 0 0;padding-left:22px">${o.indices.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>
+    <div><b>Confiance ${esc(o.confiance)}</b><p>${o.niveau === "possible" ? "C'est un indice visible, qui peut être trompeur. Regardez le document." : "Le fichier le déclare lui-même : l'outil qui l'a créé ou retouché y a laissé cette marque."}</p></div>
+    <p>Cela ne prouve pas une fraude. ${o.niveau === "modifie" ? "Un téléphone peut ajouter cette marque pour une simple retouche. " : ""}Vous pouvez demander l'original ou une autre preuve.</p>${VERIFIER_AILLEURS}`, "", async () => {}, "Fermer");
+}
+const aideOrigine = () => fenetre("Marques d'IA", `<p>Quand une pièce arrive, Fényx cherche les marques que les outils d'IA laissent dans le fichier ou sur l'image : étiquette d'origine, nom du logiciel, étoile de Gemini, mention « généré par IA ». Tout se fait sur cet ordinateur.</p>
+    <p class="alerte-ia"><b>Sans marque, une pièce peut quand même venir d'une IA.</b> Une capture d'écran ou une messagerie suffit à effacer l'étiquette.</p>${VERIFIER_AILLEURS}`, "", async () => {}, "Fermer");
+
 /* ---------- fichiers ---------- */
 const entete = f => ({ "Content-Type": "application/octet-stream", "X-Nom-Fichier": encodeURIComponent(f.name) });
 async function importer(f, id = "") {
@@ -434,6 +457,8 @@ const ACTIONS = {
  importer: () => choisir({}), "importer-ici": d => choisir({ d }),
   joindre: (d, b) => choisir({ d, code: b.dataset.code }), fermer: () => { document.body.append($("#annonce")); $("#fen").close(); },
   clore: d => d.resume.manquantes.length || d.resume.a_verifier ? confirmer("Clôturer ce dossier ?", "Il reste des pièces manquantes ou à vérifier. Vous pourrez rouvrir le dossier plus tard.", "Clôturer", () => appeler("/api/clore", { id: d.id, clos: true })) : agir("/api/clore", { id: d.id, clos: true }, "Dossier clôturé."),
+  origine: (d, b) => fenetreOrigine(JSON.parse(b.dataset.origine), b.dataset.nom), "origine-aide": aideOrigine,
+  "voir-justificatifs": () => $("#justificatifs .origine").scrollIntoView({ behavior: "smooth", block: "center" }),
   rouvrir: d => agir("/api/clore", { id: d.id, clos: false }, "Dossier rouvert."), explorer: d => agir("/api/explorer", { id: d.id }),
   supprimer: d => confirmer("Supprimer ce dossier ?", `Le dossier de ${esc(d.nom)} et ses fichiers iront dans la Corbeille de Windows.`, "Supprimer", async () => { await appeler("/api/supprimer", { id: d.id }); location.hash = "#"; }),
   piece: d => fenetre("Ajouter une pièce à la liste", `<label>Nom de la pièce<input name="nom" required></label><label>À demander à<input name="de" value="Assuré" list="qui"></label><datalist id="qui"><option>Assuré<option>Assureur<option>Banque<option>Notaire<option>Artisan<option>Mairie</datalist>`, `<button class="btn principal">Ajouter</button>`, fd => appeler("/api/piece/ajouter", { id: d.id, ...Object.fromEntries(fd) })),
