@@ -89,8 +89,20 @@ tr:last-child td{border-bottom:0}
 .menu{position:absolute;right:0;top:40px;z-index:5;background:var(--surface);border:1px solid var(--bord-fort);border-radius:10px;padding:6px;display:grid;min-width:210px;box-shadow:0 8px 24px rgba(12,32,70,.16)}
 .menu button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:7px}.menu button:hover{background:var(--surface-2)}
 dl{display:grid;gap:10px;margin:0}dt{font-size:14px;color:var(--pale)}dd{margin:0;overflow-wrap:anywhere}
-.histo{list-style:none;margin:0;padding:0;display:grid;gap:12px}.histo time{display:block;font-size:14px;color:var(--pale)}
-.histo .evt-contact b,.histo .evt-reception b{color:var(--accent-fonce)}
+.histo h3{font-size:14px;color:var(--pale);font-weight:600;margin:16px 0 8px}.histo h3:first-child{margin-top:0}
+.histo ul{list-style:none;margin:0;padding:0}
+.histo ol{margin:0;padding:0;list-style:none}
+.histo ol>li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 12px;padding-bottom:16px;position:relative}
+.histo ol>li:not(:last-child)::before{content:"";position:absolute;left:14px;top:32px;bottom:2px;width:2px;background:var(--bord)}
+.histo ol>li:last-child{padding-bottom:4px}
+.rond{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--doux)}
+.rond svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rond.vert{background:var(--succes-pale);color:var(--succes)}.rond.bleu{background:var(--accent-pale);color:var(--accent)}
+.rond.orange{background:var(--or-pale);color:var(--note)}.rond.rouge{background:var(--alerte-pale);color:var(--alerte)}
+.histo .quoi{font-weight:600;line-height:1.35;padding-top:3px;overflow-wrap:anywhere}
+.histo .qui{font-size:14px;color:var(--pale)}
+.histo .plus{font-size:15px;color:var(--doux);margin-top:4px;display:grid;gap:3px;overflow-wrap:anywhere}
+.filtres.serres{margin:0}
 dialog{border:0;border-radius:14px;padding:0;width:min(680px,calc(100vw - 24px));color:var(--texte);box-shadow:0 30px 80px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(12,32,70,.55)}
 dialog form{display:grid;max-height:calc(100dvh - 40px);grid-template-rows:auto 1fr auto}
@@ -272,6 +284,63 @@ function biensHtml(d) {
     ${Object.entries(par).map(([piece, l]) => { const n = l.filter(b => preuves[b.id]).length; return `<details class="biens" data-biens="${esc(piece)}"${etat.pieces.has(d.id + piece) ? " open" : ""}><summary><b>${esc(piece)}</b> <span class="doux">${n} sur ${l.length} ${n > 1 ? "justifiés" : "justifié"}</span></summary>
       <table><tbody>${l.map(b => `<tr><td>${esc(b.libelle)}${preuves[b.id] ? `<div class="statut validee">${preuves[b.id].map(j => esc([j.nature, j.magasin, j.montant != null ? euros(j.montant) : ""].filter(Boolean).join(", "))).join("<br>")}</div>` : ""}</td><td class="droite-txt">${euros(b.valeur)}</td></tr>`).join("")}</tbody></table></details>`; }).join("")}</section>`;
 }
+/* ---------- historique ---------- */
+const TRACES = {
+  ok: `<path d="M5 12.5l4.5 4.5L19 7.5"/>`, recu: `<path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/>`, refaire: `<path d="M5 5v5h5M5.5 10a7.5 7.5 0 1 1-1 5"/>`,
+  alerte: `<path d="M12 6v7m0 4.5v.1"/>`, tel: `<path d="M4 6h16v12H4zM4 7l8 6 8-6"/>`, crayon: `<path d="M5 19l1-4L16 5l3 3L9 18z"/>`,
+  lien: `<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>`, doc: `<path d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"/>`, plus: `<path d="M12 5v14M5 12h14"/>`, moins: `<path d="M5 12h14"/>` };
+/* fin de la phrase enregistrée : [icône, couleur, une pièce, plusieurs pièces] */
+const SUITES = { "validée": ["ok", "vert", "Pièce validée", "pièces validées"], "reçue": ["recu", "bleu", "Pièce reçue", "pièces reçues"],
+  "envoyée par l'assuré": ["recu", "bleu", "Pièce envoyée", "pièces envoyées"], "à refaire": ["refaire", "rouge", "Pièce à refaire", "pièces à refaire"],
+  "remise en attente": ["refaire", "", "Pièce remise en attente", "pièces remises en attente"], "non nécessaire": ["moins", "", "Pièce non nécessaire", "pièces non nécessaires"],
+  "ajoutée à la liste": ["plus", "", "Pièce ajoutée à la liste", "pièces ajoutées à la liste"] };
+const GENRES = { contact: ["tel", "bleu"], lien: ["lien", "vert"], rapport: ["doc", "vert"], reception: ["recu", "bleu"], piece: ["doc", ""] };
+const QUI = { vous: "Vous", assure: "L'assuré", auto: "Vérification automatique" };
+/* les dossiers plus anciens n'ont que la phrase : tout se déduit d'elle */
+function lireEvenement(e) {
+  const m = e.quoi.match(/^(.*) : (validée|reçue|envoyée par l'assuré|à refaire|remise en attente|non nécessaire|ajoutée à la liste)(?: \((.*)\))?$/s);
+  const lignes = [...(e.details || [])], x = { le: e.le, fichiers: e.fichiers || [], lignes };
+  if (m) { const s = SUITES[m[2]]; return { ...x, qui: m[2] === "envoyée par l'assuré" ? "assure" : "vous", suite: m[2], ico: s[0], couleur: s[1], pieces: [{ nom: m[1], motif: m[3], fichiers: x.fichiers }] }; }
+  const doute = e.quoi.match(/^(.*) : le document « (.*) » ressemble plutôt à : (.*)\. À vérifier\.$/s);
+  if (doute) return { ...x, qui: "auto", ico: "alerte", couleur: "orange", titre: "Document à vérifier", lignes: [`Attendu : ${doute[1]}`, `Semble être : ${doute[3]}`], fichiers: e.fichiers || [doute[2]] };
+  const [ico, couleur] = GENRES[e.type] || (/modifié|changée/.test(e.quoi) ? ["crayon", ""] : /clôturé|accepté/.test(e.quoi) ? ["ok", "vert"] : /refusé/.test(e.quoi) ? ["moins", "rouge"] : /rouvert/.test(e.quoi) ? ["refaire", ""] : ["plus", ""]);
+  return { ...x, qui: e.type === "lien" || e.quoi.startsWith("Envoi de l'assuré") ? "assure" : "vous", ico, couleur, titre: e.quoi.replace(/^L'assuré s'est connecté/, "Connexion") };
+}
+/* du plus récent au plus ancien ; les pièces traitées à la suite, de la même façon, ne font qu'une ligne */
+function lireHistorique(d) {
+  const l = [];
+  d.evenements.map((e, i) => [e, i]).sort(([a, i], [b, j]) => b.le.localeCompare(a.le) || j - i).forEach(([brut]) => {
+    const e = lireEvenement(brut), p = l.at(-1);
+    if (e.suite && p?.suite === e.suite && p.qui === e.qui && p.le.slice(0, 10) === e.le.slice(0, 10)) { p.debut = e.le; p.pieces.push(...e.pieces); } else l.push(e);
+  });
+  return l;
+}
+const nomJour = iso => { const j = iso.slice(0, 10), il = n => { const x = new Date(); x.setDate(x.getDate() - n); return x.toLocaleDateString("sv"); };
+  return j === il(0) ? "Aujourd'hui" : j === il(1) ? "Hier" : new Date(j + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase()); };
+const heure = iso => iso.slice(11, 16).replace(":", " h ");
+function historiqueHtml(d, liste, court) {
+  const lienFichier = n => `<a href="/fichier?id=${d.id}&nom=${encodeURIComponent(n)}" target="_blank" rel="noopener">${esc(n)}</a>`;
+  const couper = (l, n, reste) => court && l.length > n + 1 ? [...l.slice(0, n), reste(l.length - n)] : l;
+  const ligne = e => {
+    const n = e.pieces?.length, s = SUITES[e.suite];
+    const plus = n ? couper(e.pieces.map(p => esc(p.nom) + (p.motif ? ` : ${esc(p.motif)}` : "") + (!court && p.fichiers.length ? `<br>${p.fichiers.map(lienFichier).join(", ")}` : "")), 3, r => `et ${r} autres`)
+      : [...couper(e.lignes.map(esc), 3, r => `et ${r} autres changements`), ...(court ? [] : e.fichiers.map(lienFichier))];
+    const h = e.debut && heure(e.debut) !== heure(e.le) ? `${heure(e.debut)} à ${heure(e.le)}` : heure(e.le);
+    return `<li><span class="rond ${e.couleur}" aria-hidden="true"><svg viewBox="0 0 24 24">${TRACES[e.ico]}</svg></span><div><div class="quoi">${n ? (n > 1 ? `${n} ${s[3]}` : s[2]) : esc(e.titre)}</div>
+      <div class="qui">${QUI[e.qui]}${h ? ` · ${h}` : ""}</div>${plus.length ? `<ul class="plus">${plus.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}</div></li>`;
+  };
+  const jours = []; liste.forEach(e => { const j = e.le.slice(0, 10); if (jours.at(-1)?.[0] !== j) jours.push([j, []]); jours.at(-1)[1].push(e); });
+  return `<div class="histo">${jours.map(([j, l]) => `<h3>${nomJour(j)}</h3><ol>${l.map(ligne).join("")}</ol>`).join("") || `<p class="doux">Rien pour l'instant.</p>`}</div>`;
+}
+function toutHistorique(d) {
+  const l = lireHistorique(d), choix = [["", "Tout"], ["assure", "L'assuré"], ["vous", "Vous"], ["auto", "Vérifications"]].filter(([c]) => !c || l.some(e => e.qui === c));
+  fenetre(`Historique du dossier de ${esc(d.nom)}`, `<div class="filtres serres">${choix.map(([c, t]) => `<button type="button" data-a="filtre-histo" data-qui="${c}" aria-pressed="${!c}">${t} (${c ? l.filter(e => e.qui === c).length : l.length})</button>`).join("")}</div><div id="histo-liste">${historiqueHtml(d, l)}</div>`, "", async () => {}, "Fermer");
+}
+function carteHistorique(d) {
+  const l = lireHistorique(d), vus = l.slice(0, 5);
+  const abrege = l.length > vus.length || l.some(e => e.fichiers.length || (e.pieces || e.lignes).length > 4);
+  return `<section class="carte"><h2>Historique</h2>${historiqueHtml(d, vus, true)}${abrege ? `<button class="btn petit" style="margin-top:12px" data-a="historique">Voir tout l'historique</button>` : ""}</section>`;
+}
 function rendreDossier(d) {
   const r = d.resume; document.title = `${d.nom} – Espace expert`;
   const ordre = { recue: 0, refusee: 1, manquante: 2, validee: 4, sans_objet: 5 }, rang = p => ordre[p.statut] + (p.statut === "manquante" && !p.obligatoire ? 1 : 0);
@@ -299,7 +368,7 @@ function rendreDossier(d) {
     </div><div class="pile">
       ${carteRapport(d)}
       <section class="carte"><h2>Coordonnées</h2><dl>${info("« Mes factures »", !d.email ? `<button class="lien" data-a="modifier">Ajouter l'e-mail de l'assuré</button> pour qu'il accède à son dossier` : d.relie_le ? `Connecté depuis le ${jour(d.relie_le)}` : "Pas encore connecté")}${info("Téléphone", d.telephone && `<a href="tel:${esc(d.telephone.replace(/\s/g, ""))}">${esc(d.telephone)}</a>`)}${info("E-mail", d.email && `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>`)}${info("Adresse du sinistre", esc(d.adresse))}${info("Assureur", esc(d.assureur))}${info("Logement", (d.occupation === "locataire" ? "Locataire" : "Propriétaire") + (d.pret ? ", prêt en cours" : ""))}${info("Échéance", jour(d.date_limite))}${info("Notes", esc(d.notes).replace(/\n/g, "<br>"))}</dl></section>
-      <section class="carte"><h2>Historique</h2><ul class="histo">${d.evenements.slice().reverse().map(e => `<li class="evt-${e.type}"><time>${jour(e.le)}</time><b style="font-weight:${e.type === "contact" || e.type === "reception" ? 600 : 400}">${esc(e.quoi)}</b></li>`).join("")}</ul></section>
+      ${carteHistorique(d)}
       <div class="ligne"><button class="btn petit" data-a="explorer">Voir les fichiers</button>${r.etape !== "clos" && r.etape !== "complet" ? `<button class="btn petit" data-a="clore">Clôturer</button>` : ""}<button class="btn petit danger" data-a="supprimer">Supprimer</button></div>
     </div></div>`;
 }
@@ -451,6 +520,8 @@ addEventListener("drop", e => {
 
 /* ---------- actions ---------- */
 const ACTIONS = {
+  historique: toutHistorique,
+  "filtre-histo": (d, b) => { b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#histo-liste").innerHTML = historiqueHtml(d, lireHistorique(d).filter(e => !b.dataset.qui || e.qui === b.dataset.qui)); },
   nouveau: () => formulaire(), modifier: d => formulaire(d), message, acces: fenetreAcces, rapport: genererRapport, relire,
   accepter: (d, b) => agir("/api/acces", { demande: b.dataset.demande, accepter: true }, "Accès accepté. L'assuré est connecté dans quelques secondes."),
   refuser: (d, b) => agir("/api/acces", { demande: b.dataset.demande, accepter: false }, "Accès refusé."),

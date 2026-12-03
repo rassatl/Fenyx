@@ -147,6 +147,45 @@ def ajuster_pieces(dossier: dict, referentiel: list[dict]) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Historique : ce qui a changé, en clair
+# ---------------------------------------------------------------------------
+NOMS_CHAMPS = {"nom": "Nom", "email": "Adresse e-mail", "telephone": "Téléphone", "adresse": "Adresse du sinistre", "assureur": "Assureur",
+               "numero": "Numéro de sinistre", "date_sinistre": "Date de l'incendie", "date_limite": "Échéance",
+               "occupation": "Logement", "pret": "Prêt immobilier", "notes": "Notes"}
+
+
+def _en_clair(champ: str, v) -> str:
+    if champ == "occupation":
+        return "locataire" if v == "locataire" else "propriétaire"
+    if champ == "pret":
+        return "en cours" if v else "aucun"
+    if champ.startswith("date_") and v:
+        return dt.date.fromisoformat(v).strftime("%d/%m/%Y")
+    return f"{v[:117]}…" if len(v) > 118 else v
+
+
+def decrire_changements(avant: dict, apres: dict) -> list[str]:
+    lignes = []
+    for k, nom in NOMS_CHAMPS.items():
+        va, vb = avant.get(k) or "", apres.get(k) or ""
+        a, b = _en_clair(k, va), _en_clair(k, vb)
+        if va == vb:
+            continue
+        if k == "notes":  # trop long pour montrer l'avant et l'après
+            lignes.append("Notes modifiées" if a and b else "Notes ajoutées" if b else "Notes effacées")
+        else:
+            lignes.append(f"{nom} : {a or 'vide'} → {b or 'vide'}")
+    anciennes, nouvelles = ({p["code"]: p["nom"] for p in x["pieces"]} for x in (avant, apres))
+    lignes += [f"Pièce demandée en plus : {n}" for c, n in nouvelles.items() if c not in anciennes]
+    lignes += [f"Pièce retirée de la liste : {n}" for c, n in anciennes.items() if c not in nouvelles]
+    return lignes
+
+
+def _euros(v: float | None) -> str:
+    return "montant inconnu" if v is None else f"{v:,.2f}".replace(",", " ").replace(".", ",").removesuffix(",00") + " €"
+
+
+# ---------------------------------------------------------------------------
 # État d'avancement
 # ---------------------------------------------------------------------------
 def resumer(d: dict, aujourd_hui: dt.date | None = None) -> dict:
@@ -336,6 +375,10 @@ class EspaceExpert:
             if not v:
                 raise Refus(409, "Cette demande a expiré. L'assuré doit relancer la recherche dans « Mes factures ».")
             v["accord"] = corps.get("accepter") is True
+            chemin, d = self._trouver(v["id"])
+            self._noter(d, "note", "Accès depuis un autre ordinateur " + ("accepté" if v["accord"] else "refusé"),
+                        details=[f"Code affiché : {code_demande(corps['demande'])}"])
+            self._ecrire(chemin, d)
         return {}
 
     def _oublier_demandes(self) -> None:
@@ -467,8 +510,13 @@ class EspaceExpert:
         return self.vue_assure(self.par_cle(cle)[1])
 
     @staticmethod
-    def _noter(d: dict, genre: str, quoi: str, le: str | None = None) -> None:
-        d["evenements"].append({"le": le or maintenant(), "type": genre, "quoi": quoi})
+    def _noter(d: dict, genre: str, quoi: str, details: list[str] = (), fichiers: list[str] = ()) -> None:
+        e = {"le": maintenant(), "type": genre, "quoi": quoi}
+        if details:
+            e["details"] = [*details[:30], *([f"et {len(details) - 30} autres"] if len(details) > 30 else [])]
+        if fichiers:
+            e["fichiers"] = list(fichiers)
+        d["evenements"].append(e)
 
     # -- dossiers ------------------------------------------------------------------
     def enregistrer(self, corps: dict) -> dict:
@@ -480,6 +528,7 @@ class EspaceExpert:
                  "justificatifs": [], "inventaire": None, "evenements": [], "occupation": "proprietaire",
                  "pret": False, "date_sinistre": "", "date_limite": "", **{k: "" for k in CHAMPS}}
             chemin = None
+        ancien = {**d, "pieces": list(d["pieces"])}
         for k, n in CHAMPS.items():
             if k in corps:
                 d[k] = _texte(corps[k], n).strip()
@@ -502,12 +551,15 @@ class EspaceExpert:
                 raise Refus(409, f"Cette adresse est déjà celle du dossier en cours de {autre['nom']}.")
             if avant and nettoyer_adresse(avant) != d["email"]:  # l'ancienne adresse perd l'accès
                 d.update(cle="", relie_le="")
-                self._noter(d, "note", "Adresse e-mail de l'assuré changée")
         d["cle"] = d.get("cle") or secrets.token_urlsafe(24)
         ajuster_pieces(d, lire_referentiel())
         if chemin is None:
             chemin = self.racine / f"{nom_de_fichier_sur(d['nom'])} ({d['id'][:4]})"
             self._noter(d, "note", "Dossier créé")
+        elif changements := decrire_changements(ancien, d):
+            if ancien.get("relie_le") and not d["relie_le"]:
+                changements.append("L'ancienne adresse e-mail n'a plus accès au dossier")
+            self._noter(d, "note", "Dossier modifié", changements)
         self._ecrire(chemin, d)
         return {"id": d["id"]}
 
@@ -667,15 +719,16 @@ class EspaceExpert:
                 entree["ia"] = avis
                 if avis.get("correspond") is False:
                     self._noter(d, "piece", f"{p['nom']} : le document « {fichier} » ressemble plutôt à : "
-                                            f"{avis['type_nom']} ({round(avis['confiance'] * 100)} %). À vérifier.")
+                                            f"{avis['type_nom']} ({round(avis['confiance'] * 100)} %). À vérifier.", fichiers=[fichier])
             p["fichiers"].append(entree)
         p.update(statut="recue", motif="", maj_le=maintenant())
 
     def joindre(self, donnees: bytes, nom: str, ident: str, code: str, quoi: str = "reçue") -> dict:
         chemin, d = self._trouver(ident)
         p = self._piece(d, code)
-        self._recevoir(d, code, self._ranger(chemin, donnees, nom), chemin)
-        self._noter(d, "reception", f"{p['nom']} : {quoi}")
+        fichier = self._ranger(chemin, donnees, nom)
+        self._recevoir(d, code, fichier, chemin)
+        self._noter(d, "reception", f"{p['nom']} : {quoi}", fichiers=[fichier])
         self._ecrire(chemin, d)
         return {"id": ident}
 
@@ -707,7 +760,8 @@ class EspaceExpert:
         for p in d["pieces"]:
             if p["code"] == "inventaire":
                 p["statut"] = "validee"  # déposé par l'expert lui-même
-        self._noter(d, "piece", f"Inventaire ajouté : {len(d['biens'])} biens")
+        self._noter(d, "piece", f"Inventaire ajouté : {len(d['biens'])} biens",
+                    [f"Valeur déclarée : {_euros(lu['total'])}"], [d["inventaire_pdf"]])
         self._ecrire(chemin, d)
         return {"id": ident, "nom": d["nom"], "cree": cree, "biens": len(d["biens"])}
 
@@ -741,13 +795,21 @@ class EspaceExpert:
             d[k] = d[k] or fiche[k]
         connus = {j["id"]: j for j in d["justificatifs"]}
         nouveaux = [j for j in fiche["justificatifs"] if j["id"] not in connus]
+        nom_de = lambda j: j["objet"] or j["nature"]  # noqa: E731
+        details = [f"Ajouté : {nom_de(j)}" + ("" if j["montant"] is None else f", {_euros(j['montant'])}") for j in nouveaux]
         for j in fiche["justificatifs"]:
             if j["id"] in connus:
+                a = connus[j["id"]]
+                if a["montant"] != j["montant"]:
+                    details.append(f"Montant corrigé pour {nom_de(j)} : {_euros(a['montant'])} → {_euros(j['montant'])}")
+                if a["objet"] != j["objet"]:
+                    details.append(f"Objet corrigé : {nom_de(a)} → {nom_de(j)}")
                 connus[j["id"]].update(j)  # objet ou montant corrigé par l'assuré
             else:
                 d["justificatifs"].append({**j, "recu_le": maintenant()})
         if complet:
             gardes = {j["id"] for j in fiche["justificatifs"]}
+            details += [f"Retiré : {nom_de(j)}" for j in d["justificatifs"] if j["id"] not in gardes]
             d["justificatifs"] = [j for j in d["justificatifs"] if j["id"] in gardes]
         if d.get("biens"):
             d["inventaire"]["justifies"] = self._justifies(d)
@@ -756,7 +818,7 @@ class EspaceExpert:
         photos = [j for j in nouveaux if j["nature"].startswith("Photo")]
         piece_photos = any(p["code"] == "photos" for p in d["pieces"])
         deux = separer_envoi(donnees) if piece_photos else None
-        recus = []
+        recus, ranges = [], []
         if len(nouveaux) > len(photos) or photos and not piece_photos:
             recus.append(("justificatifs", *((deux[0], "Factures.pdf") if deux else (donnees, nom))))
         if photos and piece_photos:
@@ -765,9 +827,11 @@ class EspaceExpert:
             for p in d["pieces"]:
                 if complet and p["code"] == code:  # le nouvel envoi reprend tout : il remplace le précédent dans la liste
                     p["fichiers"] = [f for f in p["fichiers"] if (f.get("origine") or {}).get("niveau") != "lignes"]
-            self._recevoir(d, code, self._ranger(chemin, octets, titre))
-        self._noter(d, "reception", f"Envoi de l'assuré : {len(nouveaux)} nouveau{'x' if len(nouveaux) > 1 else ''} "
-                                    f"justificatif{'s' if len(nouveaux) > 1 else ''}")
+            ranges.append(self._ranger(chemin, octets, titre))
+            self._recevoir(d, code, ranges[-1])
+        quoi = (f"{len(nouveaux)} nouveau{'x' if len(nouveaux) > 1 else ''} justificatif{'s' if len(nouveaux) > 1 else ''}"
+                if nouveaux else "liste mise à jour" if details else "rien de nouveau")
+        self._noter(d, "reception", f"Envoi de l'assuré : {quoi}", details, ranges)
         self._ecrire(chemin, d)
         return {"id": ident, "nom": d["nom"], "nouveaux": len(nouveaux)}
 
