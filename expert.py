@@ -197,7 +197,7 @@ def resumer(d: dict, aujourd_hui: dt.date | None = None) -> dict:
     a_verifier = [p for p in d["pieces"] if p["statut"] == "recue"]
     chez_assure = [p for p in manquantes if p["de"] != "Assureur"]
     contacts = [e["le"] for e in d["evenements"] if e["type"] == "contact"]
-    mouvements = [e["le"] for e in d["evenements"] if e["type"] in ("contact", "reception", "lien")]
+    mouvements = [e["le"] for e in d["evenements"] if e["type"] in ("contact", "reception")] + [x for x in [d.get("relie_le")] if x]
     joint = bool(contacts or d.get("relie_le"))  # l'assuré sait ce qu'il doit fournir
     if d["clos_le"]:
         etape = "clos"
@@ -487,7 +487,6 @@ class EspaceExpert:
         chemin, d = self.par_cle(cle)
         if not d.get("relie_le"):
             d["relie_le"] = maintenant()
-            self._noter(d, "lien", "L'assuré s'est connecté à « Mes factures »")
             self._ecrire(chemin, d)
         return self.vue_assure(d)
 

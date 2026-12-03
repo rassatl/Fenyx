@@ -288,13 +288,13 @@ function biensHtml(d) {
 const TRACES = {
   ok: `<path d="M5 12.5l4.5 4.5L19 7.5"/>`, recu: `<path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/>`, refaire: `<path d="M5 5v5h5M5.5 10a7.5 7.5 0 1 1-1 5"/>`,
   alerte: `<path d="M12 6v7m0 4.5v.1"/>`, tel: `<path d="M4 6h16v12H4zM4 7l8 6 8-6"/>`, crayon: `<path d="M5 19l1-4L16 5l3 3L9 18z"/>`,
-  lien: `<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>`, doc: `<path d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"/>`, plus: `<path d="M12 5v14M5 12h14"/>`, moins: `<path d="M5 12h14"/>` };
+  doc: `<path d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"/>`, plus: `<path d="M12 5v14M5 12h14"/>`, moins: `<path d="M5 12h14"/>` };
 /* fin de la phrase enregistrée : [icône, couleur, une pièce, plusieurs pièces] */
 const SUITES = { "validée": ["ok", "vert", "Pièce validée", "pièces validées"], "reçue": ["recu", "bleu", "Pièce reçue", "pièces reçues"],
   "envoyée par l'assuré": ["recu", "bleu", "Pièce envoyée", "pièces envoyées"], "à refaire": ["refaire", "rouge", "Pièce à refaire", "pièces à refaire"],
   "remise en attente": ["refaire", "", "Pièce remise en attente", "pièces remises en attente"], "non nécessaire": ["moins", "", "Pièce non nécessaire", "pièces non nécessaires"],
   "ajoutée à la liste": ["plus", "", "Pièce ajoutée à la liste", "pièces ajoutées à la liste"] };
-const GENRES = { contact: ["tel", "bleu"], lien: ["lien", "vert"], rapport: ["doc", "vert"], reception: ["recu", "bleu"], piece: ["doc", ""] };
+const GENRES = { contact: ["tel", "bleu"], rapport: ["doc", "vert"], reception: ["recu", "bleu"], piece: ["doc", ""] };
 const QUI = { vous: "Vous", assure: "L'assuré", auto: "Vérification automatique" };
 /* les dossiers plus anciens n'ont que la phrase : tout se déduit d'elle */
 function lireEvenement(e) {
@@ -304,12 +304,12 @@ function lireEvenement(e) {
   const doute = e.quoi.match(/^(.*) : le document « (.*) » ressemble plutôt à : (.*)\. À vérifier\.$/s);
   if (doute) return { ...x, qui: "auto", ico: "alerte", couleur: "orange", titre: "Document à vérifier", lignes: [`Attendu : ${doute[1]}`, `Semble être : ${doute[3]}`], fichiers: e.fichiers || [doute[2]] };
   const [ico, couleur] = GENRES[e.type] || (/modifié|changée/.test(e.quoi) ? ["crayon", ""] : /clôturé|accepté/.test(e.quoi) ? ["ok", "vert"] : /refusé/.test(e.quoi) ? ["moins", "rouge"] : /rouvert/.test(e.quoi) ? ["refaire", ""] : ["plus", ""]);
-  return { ...x, qui: e.type === "lien" || e.quoi.startsWith("Envoi de l'assuré") ? "assure" : "vous", ico, couleur, titre: e.quoi.replace(/^L'assuré s'est connecté/, "Connexion") };
+  return { ...x, qui: e.quoi.startsWith("Envoi de l'assuré") ? "assure" : "vous", ico, couleur, titre: e.quoi };
 }
 /* du plus récent au plus ancien ; les pièces traitées à la suite, de la même façon, ne font qu'une ligne */
 function lireHistorique(d) {
   const l = [];
-  d.evenements.map((e, i) => [e, i]).sort(([a, i], [b, j]) => b.le.localeCompare(a.le) || j - i).forEach(([brut]) => {
+  d.evenements.map((e, i) => [e, i]).filter(([e]) => e.type !== "lien").sort(([a, i], [b, j]) => b.le.localeCompare(a.le) || j - i).forEach(([brut]) => {
     const e = lireEvenement(brut), p = l.at(-1);
     if (e.suite && p?.suite === e.suite && p.qui === e.qui && p.le.slice(0, 10) === e.le.slice(0, 10)) { p.debut = e.le; p.pieces.push(...e.pieces); } else l.push(e);
   });
@@ -367,7 +367,7 @@ function rendreDossier(d) {
         <button class="btn petit" style="margin-top:14px" data-a="importer-ici">Importer un envoi d'assuré</button></section>
     </div><div class="pile">
       ${carteRapport(d)}
-      <section class="carte"><h2>Coordonnées</h2><dl>${info("« Mes factures »", !d.email ? `<button class="lien" data-a="modifier">Ajouter l'e-mail de l'assuré</button> pour qu'il accède à son dossier` : d.relie_le ? `Connecté depuis le ${jour(d.relie_le)}` : "Pas encore connecté")}${info("Téléphone", d.telephone && `<a href="tel:${esc(d.telephone.replace(/\s/g, ""))}">${esc(d.telephone)}</a>`)}${info("E-mail", d.email && `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>`)}${info("Adresse du sinistre", esc(d.adresse))}${info("Assureur", esc(d.assureur))}${info("Logement", (d.occupation === "locataire" ? "Locataire" : "Propriétaire") + (d.pret ? ", prêt en cours" : ""))}${info("Échéance", jour(d.date_limite))}${info("Notes", esc(d.notes).replace(/\n/g, "<br>"))}</dl></section>
+      <section class="carte"><h2>Coordonnées</h2><dl>${info("« Mes factures »", !d.email ? `<button class="lien" data-a="modifier">Ajouter l'e-mail de l'assuré</button> pour qu'il accède à son dossier` : "")}${info("Téléphone", d.telephone && `<a href="tel:${esc(d.telephone.replace(/\s/g, ""))}">${esc(d.telephone)}</a>`)}${info("E-mail", d.email && `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>`)}${info("Adresse du sinistre", esc(d.adresse))}${info("Assureur", esc(d.assureur))}${info("Logement", (d.occupation === "locataire" ? "Locataire" : "Propriétaire") + (d.pret ? ", prêt en cours" : ""))}${info("Échéance", jour(d.date_limite))}${info("Notes", esc(d.notes).replace(/\n/g, "<br>"))}</dl></section>
       ${carteHistorique(d)}
       <div class="ligne"><button class="btn petit" data-a="explorer">Voir les fichiers</button>${r.etape !== "clos" && r.etape !== "complet" ? `<button class="btn petit" data-a="clore">Clôturer</button>` : ""}<button class="btn petit danger" data-a="supprimer">Supprimer</button></div>
     </div></div>`;
