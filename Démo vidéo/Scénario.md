@@ -1,4 +1,28 @@
-# Vidéo démo Fényx : quoi cliquer, quoi dire
+# Démo Fényx : la vidéo de deux minutes, et la version à jouer en direct
+
+## Pour la présentation : la vidéo de deux minutes
+
+Lance `Vidéo démo Fényx (2 minutes).mp4` en plein écran et parle par-dessus : elle n'a ni son ni sous-titres. Chaque texte est plus court que son passage : tu peux parler calmement et laisser des silences. Si tu prends du retard, saute la phrase en italique. Répète une ou deux fois avec la vidéo.
+
+| Temps | À l'écran | À dire |
+|---|---|---|
+| 0:00 – 0:04 | Titre | « Voici Inès. Son studio a brûlé. » |
+| 0:04 – 0:18 | **Expert** : la liste des dossiers, l'inventaire déposé, l'adresse e-mail, le dossier créé | « Son expert voit ses dossiers, les plus urgents en haut. Il dépose l'inventaire d'Inès : Fényx y lit 33 biens. Il ajoute son e-mail, et le dossier est créé. » |
+| 0:18 – 0:28 | **Sinistré** : la connexion, puis les pièces demandées | « Inès se connecte avec cette même adresse. *Elle n'a rien à deviner :* elle voit les pièces que son expert attend. » |
+| 0:28 – 0:40 | La recherche dans les e-mails, 11 factures trouvées | « Ses factures papier ont brûlé, mais beaucoup sont dans ses e-mails. Fényx les retrouve : onze factures. *Les contrats et les billets sont laissés de côté.* » |
+| 0:40 – 0:51 | **Biens et factures** : « C'est la bonne », deux fois | « Pour chaque bien, il propose une facture. Le four ? Un clic, c'est confirmé. *Et pareil pour sa guitare.* » |
+| 0:51 – 1:00 | **Mon dossier** : la photo du bureau brûlé | « Et quand il n'y a pas de facture ? Elle ajoute une photo, et dit de quel objet il s'agit. » |
+| 1:00 – 1:08 | Le total, puis « Envoyer à mon expert » | « Le total se calcule tout seul. Elle envoie le tout à son expert, en un clic. » |
+| 1:08 – 1:30 | **Expert** : pièce d'identité validée, faux RIB à refaire, photo marquée « Créé par une IA » | « Les documents arrivent déjà lus. La pièce d'identité est reconnue : l'expert valide. Ici, ce n'est pas un RIB, mais un relevé bancaire : il le redemande. Et cette photo porte la marque d'une IA. *Ce n'est pas une accusation :* c'est l'expert qui décide. » |
+| 1:30 – 1:38 | **Biens et justificatifs** : l'œil ouvre la facture du vélo | « Pour chaque bien, il ouvre la preuve en un clic : ici, la facture du vélo. » |
+| 1:38 – 1:55 | **Rapport** : rédigé, relu, créé en PDF | « Quand tout est validé, l'IA rédige un projet de rapport, sans le nom ni l'adresse d'Inès. L'expert relit et corrige : c'est lui qui a le dernier mot. Et voilà le rapport, prêt en PDF. » |
+| 1:55 – 2:00 | Écran de fin | « Fényx : moins de papiers, moins de relances. » |
+
+Si la vidéo ne se lance pas, joue les scènes ci-dessous en direct.
+
+---
+
+## Pour jouer la démo en direct
 
 Durée visée : environ 2 min 40.
 
@@ -47,7 +71,7 @@ Pour la scène 6, Tesseract doit être installé avec le français (voir le READ
 
 ## Scène 5 : le sinistré envoie son dossier (10 s) – bandeau bleu
 
-**À faire** : en haut de **Mon dossier**, clique sur **Envoyer mes justificatifs**, puis accepte.
+**À faire** : en bas de **Mon dossier**, à côté du total, clique sur **Envoyer à mon expert**, puis accepte.
 
 **À dire** : « En un clic, tout part chez son expert. »
 
@@ -80,7 +104,7 @@ Il faut Internet et une clé Gemini. Fais un essai avant de passer devant le jur
 - La mention « Démonstration : données fictives » reste affichée en bas à droite de chaque page : garde-la dans l'image.
 - La boîte Gmail est simulée. Le tri des factures, lui, est fait par le vrai programme.
 - La notification automatique du schéma n'existe pas encore : Inès doit savoir qu'elle peut se connecter (par exemple, l'expert l'appelle).
-- `Vidéo démo Fényx (1 minute).mp4` est la version courte, sans son, à commenter en direct. Elle montre les factures, l'inventaire, la vérification par l'expert (avec la photo signalée « Créé par une IA ») et le rapport, mais pas la création du dossier, la connexion ni l'envoi des pièces. Le texte du rapport est une vraie réponse de Gemini, enregistrée lors d'un essai et rejouée pendant le tournage.
+- La vidéo de deux minutes est presque à vitesse réelle. Seules les attentes (recherche d'e-mails, envoi, rédaction du rapport) sont accélérées. Elle ne montre pas tout : Inès confirme deux factures à l'écran, les autres le sont déjà au moment de l'envoi, et les autres pièces sont déjà chez l'expert. Le dossier est complet quand le rapport commence. Le texte du rapport est une vraie réponse de Gemini, enregistrée lors d'un essai et rejouée pendant le tournage. Les PDF et la fenêtre de confirmation du navigateur, qui ne se filment pas, y sont affichés en images, avec leur vrai contenu.
 - Le pourcentage n'est pas une probabilité : c'est un indice de confiance, expliqué dans `CARNET_DE_BORD.md`.
 - `Bureau avant l'incendie.jpg` est un dessin fait par le programme. Son étiquette « ChatGPT » a été fabriquée pour la démo : si le jury demande, dis-le. Fényx repère les marques laissées dans le fichier, pas toutes les images d'IA : une capture d'écran n'a plus de marque.
 - La photo fournie est un dessin. Pour mieux faire, remplace `Photo du bureau brûlé.jpg` par une vraie photo portant le même nom.

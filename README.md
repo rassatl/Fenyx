@@ -9,7 +9,7 @@ Après un incendie, il faut prouver tout ce qu'on a perdu. Le sinistré cherche 
 
 ![Qui utilise quoi](Schéma/Schema-Fenyx.png)
 
-Pour le voir fonctionner : [la vidéo de démonstration](D%C3%A9mo%20vid%C3%A9o/Vid%C3%A9o%20d%C3%A9mo%20F%C3%A9nyx%20%281%20minute%29.mp4) (1 minute, sans son, données fictives).
+Pour le voir fonctionner : [la vidéo de démonstration](D%C3%A9mo%20vid%C3%A9o/Vid%C3%A9o%20d%C3%A9mo%20F%C3%A9nyx%20%282%20minutes%29.mp4) (2 minutes, sans son, données fictives).
 
 C'est un prototype étudiant : il tourne sur un ordinateur Windows, sans hébergement en ligne.
 
