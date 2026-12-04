@@ -37,9 +37,9 @@ Pour la scène 6, Tesseract doit être installé avec le français (voir le READ
 ## Scène 4 : les factures et la photo (45 s) – bandeau bleu
 
 **À faire**
-1. Menu **Mes factures**, puis le bouton pour chercher dans les e-mails.
+1. Menu **Biens et factures**, puis le bouton pour chercher dans les e-mails.
 2. Garde **2 ans** et clique sur **Lancer la recherche**. Attends la fin : environ 8 secondes.
-3. Clique sur **Voir mes factures**, puis sur le menu **Mon inventaire**.
+3. Clique sur **Voir mes factures**, puis sur l'onglet **Mes biens**.
 4. Clique sur **C'est la bonne** pour trois ou quatre biens.
 5. Menu **Mon dossier**, **Choisir des photos ou des fichiers** : prends `Photo du bureau brûlé.jpg`. Une fenêtre montre la photo : écris « Bureau et ordinateur » dans « Quel objet ? », puis **Ajouter à mon dossier**. La ligne ajoutée est encadrée en vert.
 

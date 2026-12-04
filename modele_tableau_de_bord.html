@@ -125,8 +125,14 @@ main{max-width:1000px;margin:0 auto;padding:44px 40px 80px}
 .encart.attention p{margin-top:6px}
 .encart.attention .actions{margin-top:14px}
 
-/* ---------- factures ---------- */
-.recherche{margin-top:28px}
+/* ---------- biens et factures ---------- */
+.choix-vue{display:flex;gap:6px;margin-top:24px;border-bottom:2px solid var(--bord-fort)}
+.choix-vue a{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 22px;margin-bottom:-2px;border:2px solid transparent;border-radius:12px 12px 0 0;color:var(--doux);font-weight:700;text-decoration:none;line-height:1.2}
+.choix-vue a:hover{background:var(--accent-pale);color:var(--accent-fonce)}
+.choix-vue a[aria-current]{background:var(--surface);color:var(--accent-fonce);border-color:var(--bord-fort);border-bottom-color:var(--surface);box-shadow:inset 0 4px var(--accent)}
+.choix-vue .pastille{margin:0}
+.pour-bien{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;width:100%;border:2px solid var(--accent);border-radius:12px;background:var(--accent-pale);color:var(--accent-fonce);padding:14px 18px}.pour-bien span{flex:1 1 320px}
+.recherche{margin-top:22px}
 .recherche label{display:block;font-weight:700;font-size:19px;margin-bottom:10px}
 .champ-recherche{position:relative}
 .champ-recherche svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--pale)}
@@ -226,7 +232,10 @@ main{max-width:1000px;margin:0 auto;padding:44px 40px 80px}
 .ajout-champs{display:grid;gap:16px}.ajout-champs .requis{font-weight:400;color:var(--pale);font-size:15px}
 .ajout-compte{background:var(--accent);color:#fff;border-radius:99px;padding:3px 13px;font-size:15px;font-weight:600;white-space:nowrap;align-self:center}
 .champ [aria-invalid=true]{border-color:var(--alerte);box-shadow:0 0 0 3px var(--alerte-pale)}
-.total{display:flex;justify-content:flex-end;gap:14px;align-items:baseline;margin-top:18px;font-size:20px}
+.bas-dossier{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 20px;margin-top:18px;padding:16px 20px;border-radius:12px;background:var(--accent-pale)}
+#envoi-expert:empty{display:none}#envoi-expert:has(.info){flex:1 1 100%}
+.copie-dossier{margin-top:16px}
+.total{display:flex;gap:14px;align-items:baseline;font-size:20px}
 .total b{font-size:26px}
 .historique{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--succes-pale);color:var(--succes);display:grid;gap:4px}
 
@@ -282,11 +291,7 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
 .option input{width:22px;height:22px;margin-top:2px;accent-color:var(--accent);flex:none}
 .option span{color:var(--doux)}
 .option b{color:var(--texte);display:block}
-.radio-carte{display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--bord-fort);border-radius:10px;padding:14px 16px;cursor:pointer}
-.radio-carte:has(input:checked){border:2px solid var(--accent);background:var(--accent-pale);padding:13px 15px}
-.radio-carte input{width:22px;height:22px;margin-top:2px;accent-color:var(--accent);flex:none}
-.radio-carte span{color:var(--doux)}
-.radio-carte b{display:block;color:var(--texte)}
+
 .progression{height:12px;border-radius:99px;background:var(--surface-2);overflow:hidden;position:relative}
 .progression div{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .4s}
 .progression.indet div{position:absolute;width:30%!important;animation:indet 1.3s ease-in-out infinite}
@@ -345,13 +350,14 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
   .nav-ordi{display:none}
   .barre-tel{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--bord);padding:10px 12px 10px 16px;min-height:60px}
   .barre-tel b{flex:1;font-size:19px}
-  .onglets-tel{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--bord);padding-bottom:env(safe-area-inset-bottom)}
+  .onglets-tel{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--bord);padding-bottom:env(safe-area-inset-bottom)}
   .onglets-tel a{position:relative;display:grid;justify-items:center;gap:2px;padding:9px 4px 8px;color:var(--doux);text-decoration:none;font-size:13px;font-weight:600;min-height:62px}
   .onglets-tel a[aria-current="page"]{color:var(--accent)}
   .onglets-tel a[aria-current="page"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
   .onglets-tel .pastille{position:absolute;top:5px;left:calc(50% + 6px);min-width:22px;height:20px;font-size:12px;padding:0 6px;margin:0}
   main{padding:22px 16px 110px}
   .intro{font-size:17px}
+  .choix-vue a{flex:1 1 0;justify-content:center;padding:8px;gap:8px;font-size:16px;text-align:center}.pour-bien .btn{width:100%}
   .carte{padding:20px 18px}
   .carte>h2:first-child,.carte>.tete-carte:first-child{margin:-20px -18px 16px;padding-inline:18px}
   .entete-accueil{grid-template-columns:1fr;gap:14px}
@@ -388,7 +394,7 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
   .ordi-seulement{display:none!important}
   .zone-ajout{padding:18px 14px}
   .zone-ajout .btn{width:100%}
-  .actions-dossier .btn{width:100%}
+  .copie-dossier .btn,#envoi-expert,#envoi-expert .btn{width:100%}.bas-dossier .total{width:100%;justify-content:space-between}
   .fiche{width:100vw}
   .fiche-tete{padding:10px 12px 10px 16px}
   .fiche-pied{padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
@@ -440,8 +446,7 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
     <div class="marque"><div class="logo"></div><div><b>Mes factures</b><span>Justificatifs pour l'assurance</span></div></div>
     <nav class="menu" aria-label="Pages">
       <a href="#accueil" data-lien="accueil"><span data-ico="home"></span>Accueil</a>
-      <a href="#inventaire" data-lien="inventaire"><span data-ico="liste"></span>Mon inventaire<span class="pastille forte" data-nb="inventaire"></span></a>
-      <a href="#factures" data-lien="factures"><span data-ico="doc"></span>Mes factures<span class="pastille" data-nb="factures"></span></a>
+      <a href="#factures" data-lien="biens"><span data-ico="doc"></span>Biens et factures<span class="pastille forte" data-nb="inventaire" title="Biens à vérifier"></span></a>
       <a href="#dossier" data-lien="dossier"><span data-ico="folder"></span>Mon dossier<span class="pastille forte" data-nb="dossier"></span></a>
       <a href="#aide" data-lien="aide"><span data-ico="help"></span>Aide</a>
     </nav>
@@ -457,8 +462,9 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
     </header>
     <main id="principal" tabindex="-1">
       <section class="vue" id="vue-accueil" aria-labelledby="t-accueil"></section>
-      <section class="vue" id="vue-factures" aria-labelledby="t-factures" hidden></section>
-      <section class="vue" id="vue-inventaire" aria-labelledby="t-inventaire" hidden></section>
+      <header id="tete-biens" hidden></header>
+      <section class="vue" id="vue-inventaire" aria-labelledby="t-biens" hidden></section>
+      <section class="vue" id="vue-factures" aria-labelledby="t-biens" hidden></section>
       <section class="vue" id="vue-dossier" aria-labelledby="t-dossier" hidden></section>
       <section class="vue" id="vue-aide" aria-labelledby="t-aide" hidden>
         <h1 id="t-aide">Aide</h1>
@@ -466,7 +472,7 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
         <div class="faq">
           <details id="aide-code"><summary><span data-ico="lock"></span>Comment obtenir mon code d'accès Google ?</summary>
             <div class="reponse">
-              <p>Pour lire vos e-mails et envoyer votre dossier, l'outil a besoin d'un <b>code d'accès Google de 16 lettres</b>. Google l'appelle « mot de passe d'application ». Ce n'est pas votre mot de passe habituel, et vous pouvez le supprimer à tout moment.</p>
+              <p>Pour lire vos e-mails, l'outil a besoin d'un <b>code d'accès Google de 16 lettres</b>. Google l'appelle « mot de passe d'application ». Ce n'est pas votre mot de passe habituel, et vous pouvez le supprimer à tout moment.</p>
               <p>Comptez cinq minutes, avec votre <b>téléphone</b> à côté de vous. Les images sont des dessins simplifiés : la page de Google peut être un peu différente.</p>
 
               <h3 class="guide-titre">Première partie : activer la validation en deux étapes</h3>
@@ -528,28 +534,29 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
                 <li><b>Sur l'ordinateur</b> : cliquez sur « Choisir des photos ou des fichiers », ou faites glisser vos fichiers dans le cadre.</li>
                 <li><b>Sur le téléphone</b> : ouvrez l'outil sur votre téléphone (voir la question ci-dessous), puis touchez « Prendre une photo ». La photo arrive directement dans votre dossier, sur l'ordinateur aussi.</li>
               </ul>
-              <p>Ensuite, indiquez de quel objet il s'agit et, si vous le connaissez, son prix ou sa valeur. Ces documents seront joints au PDF envoyé à l'assurance.</p>
+              <p>Ensuite, indiquez de quel objet il s'agit et, si vous le connaissez, son prix ou sa valeur. Ces documents seront joints à votre dossier.</p>
               <p><b>Conseils pour une facture papier</b> : posez-la à plat, dans une pièce bien éclairée, et photographiez-la d'au-dessus pour que tout soit lisible. Pour un objet abîmé, prenez une vue d'ensemble puis un gros plan des dégâts.</p>
               <p>Une photo ajoutée par erreur ? Le bouton « Supprimer » la met dans la Corbeille de l'ordinateur.</p>
             </div></details>
-          <details id="aide-inventaire"><summary><span data-ico="liste"></span>À quoi sert « Mon inventaire » ?</summary>
+          <details id="aide-inventaire"><summary><span data-ico="liste"></span>À quoi sert l'inventaire de mes biens ?</summary>
             <div class="reponse">
               <p>Certaines assurances, comme la MAIF, proposent de remplir un <b>inventaire des biens mobiliers</b> : la liste de ce que vous possédez, pièce par pièce, avec sa valeur.</p>
-              <p>Si vous l'avez au format PDF, ajoutez-le dans <a href="#inventaire">Mon inventaire</a>. L'outil compare chaque ligne à vos factures et vous montre celles qui peuvent correspondre. Par exemple, pour « four, micro-ondes », il vous proposera une facture de micro-ondes.</p>
+              <p>Si vous l'avez au format PDF, ajoutez-le dans <a href="#inventaire">Biens et factures</a>, onglet « Mes biens ». L'outil compare chaque ligne à vos factures et vous montre celles qui peuvent correspondre. Par exemple, pour « four, micro-ondes », il vous proposera une facture de micro-ondes.</p>
               <ul>
                 <li>Ce sont des <b>propositions</b> : l'outil peut se tromper. C'est vous qui choisissez, et « Ce n'est pas ça » écarte une proposition.</li>
-                <li>Toutes vos factures restent dans <a href="#factures">Mes factures</a>, qu'elles soient proposées ou non.</li>
+                <li>Toutes vos factures restent dans l'onglet <a href="#factures">Toutes mes factures</a>, qu'elles soient proposées ou non.</li>
                 <li>Un inventaire rempli à la main puis scanné ou photographié ne peut pas être lu.</li>
               </ul>
               <p>Vous n'avez pas d'inventaire ? Ce n'est pas obligatoire : choisissez directement vos factures.</p>
             </div></details>
           <details id="aide-montant"><summary><span data-ico="doc"></span>Le montant affiché est faux</summary>
             <div class="reponse"><p>Le montant est lu automatiquement sur la facture : il peut se tromper. C'est pourquoi il est marqué « à vérifier ».</p>
-              <p>Dans <a href="#dossier">Mon dossier</a>, corrigez simplement le montant dans la case prévue. C'est ce montant qui sera utilisé dans la liste envoyée à l'assurance.</p></div></details>
+              <p>Dans <a href="#dossier">Mon dossier</a>, corrigez simplement le montant dans la case prévue. C'est ce montant qui sera utilisé dans votre liste et envoyé à votre expert.</p></div></details>
           <details id="aide-etat"><summary><span data-ico="print"></span>Qu'est-ce que la liste des objets (état des pertes) ?</summary>
             <div class="reponse"><p>Votre assureur demande souvent une liste des biens abîmés ou détruits, avec pour chacun la date d'achat et le prix. L'outil la prépare pour vous à partir de votre dossier :</p>
-              <ul><li><b>Envoyer à mon assurance</b> : la liste et toutes les factures partent ensemble, dans un seul fichier PDF ;</li>
-                <li><b>Imprimer la liste</b> : pour en garder une copie papier ou la remettre à l'expert.</li></ul></div></details>
+              <ul><li><b>Envoyer à mon expert</b>, à côté du total : la liste et tous les justificatifs arrivent dans son dossier ;</li>
+                <li><b>Télécharger le dossier (PDF)</b> : la liste puis tous les justificatifs, dans un seul fichier à garder ;</li>
+                <li><b>Imprimer la liste</b> : pour en garder une copie papier.</li></ul></div></details>
           <details id="aide-telephone"><summary><span data-ico="phone"></span>Comment voir mes factures sur mon téléphone ?</summary>
             <div class="reponse" id="reponse-telephone"></div></details>
           <details id="aide-fichiers"><summary><span data-ico="folder"></span>Où sont rangés mes fichiers ?</summary>
@@ -569,8 +576,7 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
 
 <nav class="onglets-tel" aria-label="Pages">
   <a href="#accueil" data-lien="accueil"><span data-ico="home" data-taille="24"></span>Accueil</a>
-  <a href="#inventaire" data-lien="inventaire"><span data-ico="liste" data-taille="24"></span>Inventaire<span class="pastille forte" data-nb="inventaire"></span></a>
-  <a href="#factures" data-lien="factures"><span data-ico="doc" data-taille="24"></span>Factures</a>
+  <a href="#factures" data-lien="biens"><span data-ico="doc" data-taille="24"></span>Biens et factures<span class="pastille forte" data-nb="inventaire"></span></a>
   <a href="#dossier" data-lien="dossier"><span data-ico="folder" data-taille="24"></span>Dossier<span class="pastille forte" data-nb="dossier"></span></a>
   <a href="#aide" data-lien="aide"><span data-ico="help" data-taille="24"></span>Aide</a>
 </nav>
@@ -632,43 +638,6 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
   </form>
 </dialog>
 
-<!-- Envoyer à l'assurance -->
-<dialog id="dlg-envoyer" aria-labelledby="envoyer-titre">
-  <form class="fen" method="dialog" id="form-envoyer" novalidate>
-    <div class="fen-tete"><h2 id="envoyer-titre">Envoyer votre dossier à l'assurance</h2>
-      <button class="btn-carre" type="button" data-action="fermer-dlg" aria-label="Fermer" data-ico="x"></button></div>
-    <div class="fen-corps" id="envoyer-form">
-      <div class="champ"><label for="e-a">Adresse e-mail de votre assureur ou de l'expert</label>
-        <input id="e-a" type="email" autocomplete="email" placeholder="par exemple : sinistres@assureur.fr">
-        <div class="aide">Elle figure sur les courriers ou e-mails de votre assureur. Plusieurs adresses : séparez-les par une virgule.</div></div>
-      <div class="champ"><label for="e-objet">Objet du message</label><input id="e-objet" type="text"></div>
-      <div class="champ"><label for="e-message">Message</label><textarea id="e-message"></textarea></div>
-      <div><h3 style="margin-bottom:10px">Pièces jointes</h3>
-        <div class="pile" style="gap:10px">
-          <label class="radio-carte"><input type="radio" name="format" value="pdf_unique" checked><span><b>Un seul fichier PDF (recommandé)</b>La liste des objets puis toutes les factures, dans l'ordre.</span></label>
-          <label class="radio-carte"><input type="radio" name="format" value="separes"><span><b>Les factures une par une</b>Un fichier par facture, sans la liste.</span></label>
-        </div>
-        <p id="e-resume" style="color:var(--doux);margin-top:10px"></p></div>
-      <div class="champ bloc-code" id="e-champ-code" hidden>
-        <p class="compte-code"><span data-ico="check"></span><span>Connecté avec <b data-adresse></b></span></p>
-        <p>Il manque seulement le <b>code d'accès Google</b>, qui autorise l'outil à utiliser cette boîte mail.</p>
-        <ol class="etapes-code">
-          <li><span>Activez la <a data-lien-deux target="_blank" rel="noopener">validation en deux étapes</a> de Google. Déjà fait ? Passez à la suite.</span></li>
-          <li><span><a class="btn" data-lien-code target="_blank" rel="noopener"><span data-ico="lock"></span>Obtenir mon code sur Google</a></span></li>
-        </ol>
-        <label for="e-code">Collez ici les 16 lettres affichées par Google</label>
-        <input id="e-code" type="password" autocomplete="off" placeholder="xxxx xxxx xxxx xxxx">
-        <div class="aide">Le code n'est pas enregistré.<br><a href="#aide/aide-code" data-action="fermer-dlg">Voir le guide en images</a><br><a href="#aide/aide-robot" data-action="fermer-dlg">Google affiche un robot cassé ?</a></div></div>
-      <div class="alerte" id="e-erreur" role="alert" hidden></div>
-    </div>
-    <div class="fen-corps" id="envoyer-ok" hidden>
-      <div class="info succes"><span data-ico="check" data-taille="22"></span><span id="e-ok-texte"></span></div>
-      <p>Une copie se trouve dans les « Messages envoyés » de votre Gmail. Gardez-la : elle prouve la date de votre envoi.</p>
-    </div>
-    <div class="fen-pied" id="envoyer-pied"></div>
-  </form>
-</dialog>
-
 <!-- Ajouter un fichier -->
 <dialog id="dlg-ajout" aria-labelledby="ajout-titre">
   <form class="fen" id="form-ajout" novalidate>
@@ -699,7 +668,7 @@ dialog::backdrop{background:rgba(12,32,70,.55)}
       <ol class="etapes-code">
         <li><span><b>Retrouver vos factures</b> dans vos <span style="white-space:nowrap">e-mails</span>.</span></li>
         <li><span><b>Choisir</b> celles des objets abîmés ou détruits.</span></li>
-        <li><span><b>Les envoyer</b> à votre assurance en un seul dossier.</span></li>
+        <li><span><b>Les envoyer</b> à votre expert en un seul dossier.</span></li>
       </ol>
       <div class="info succes"><span data-ico="shield"></span><span><b>Vos factures sont stockées sur votre ordinateur.</b> L'outil lit vos <span style="white-space:nowrap">e-mails</span> seulement pour les récupérer, et rien n'est envoyé sans votre accord.</span></div>
     </div>
@@ -793,11 +762,11 @@ const SERVEUR = (ACCES === "local" || ACCES === "telephone") && !!JETON;
 const SUR_ORDI = ACCES === "local";
 const ecranTel = matchMedia("(max-width: 760px)");
 let data = DONNEES || { arbre: { type: "dossier", nom: "Factures", chemin: "", enfants: [] }, utiles: [], racine: "", adresse: "" };
-const dossierVide = () => ({ nom: "", numero: "", date_sinistre: "", email_assureur: "", elements: [], envois: [], refus: [] });
+const dossierVide = () => ({ nom: "", numero: "", date_sinistre: "", elements: [], envois: [], refus: [] });
 let dossier = dossierVide();
 let fichiers = [], parChemin = new Map(), rubriques = [], visibles = [];
 const PROPOSEES = "*proposees";  // filtre « Proposées d'après mon inventaire »
-const etat = { vue: "accueil", rubrique: "", recherche: "", fiche: null, filtreBiens: "", gardes: new Set(), nouveaux: new Set(), bienCible: null, pieceCible: null };
+const etat = { vue: "accueil", rubrique: "", recherche: "", fiche: null, pourBien: null, filtreBiens: "", gardes: new Set(), nouveaux: new Set(), bienCible: null, pieceCible: null };
 let codeConnu = false, changerCompte = false;
 
 function indexer() {
@@ -915,9 +884,9 @@ const ouvertes = bien => (propositionsParBien.get(bien) || []).filter(p => !refu
 const biensPossibles = c => (propositionsParFacture.get(c) || []).filter(p => !refusee(p)).map(p => biensParId.get(p.bien));
 // « propose » : au moins une facture qui ne sert pas déjà à justifier un autre bien
 const etatBien = bien => facturesLiees(bien).length ? "justifie" : ouvertes(bien).some(p => !biensLies(p.chemin).length) ? "propose" : "sans";
-function bilanBiens() {
-  const b = { justifie: 0, propose: 0, sans: 0, tous: biensParId.size };
-  for (const id of biensParId.keys()) b[etatBien(id)]++;
+function bilanBiens(biens = [...biensParId.values()]) {
+  const b = { justifie: 0, propose: 0, sans: 0, tous: biens.length };
+  for (const { id } of biens) b[etatBien(id)]++;
   return b;
 }
 const nomBien = b => b.libelle.replace(/^(Autres|Divers) : /, "").replace(/^./, c => c.toUpperCase());
@@ -975,18 +944,50 @@ function rendreBien(b) {
       <span class="bien-etat ${statut}">${statut === "justifie" ? `${ico("check", 20)}Justifié` : statut === "propose" ? pluriel(nouvelles, "facture possible", "factures possibles") : libres.length ? "Facture déjà utilisée ailleurs" : "Pas de facture trouvée"}</span></div>
     ${lignes.length ? `<ul class="propositions">${lignes.map(p => ligneProposition(p, b)).join("")}</ul>` : ""}
     ${statut === "sans" ? `<div class="actions"><button type="button" class="btn btn-petit" data-action="photo-bien" data-bien="${esc(b.id)}">${ico("plus", 18)}Ajouter une photo ou un document</button>
-      <button type="button" class="btn btn-petit" data-action="chercher-bien" data-mot="${esc(mot)}">${ico("search", 18)}Chercher dans mes factures</button></div>` : ""}
+      <button type="button" class="btn btn-petit" data-action="chercher-bien" data-bien="${esc(b.id)}" data-mot="${esc(mot)}">${ico("search", 18)}Chercher dans mes factures</button></div>` : ""}
     ${ecartees ? `<div class="suite">${pluriel(ecartees, "proposition écartée", "propositions écartées")} · <button type="button" class="btn-lien" style="min-height:0" data-action="revoir-refus" data-bien="${esc(b.id)}">Revoir</button></div>` : ""}</li>`;
+}
+/* titre, choix de l'onglet et recherche : communs aux biens et aux factures */
+function rendreTeteBiens() {
+  const tete = $("#tete-biens"), inv = data.inventaire && !data.inventaire.erreur ? data.inventaire : null, surFactures = etat.vue === "factures";
+  if (!tete.dataset.pret) {
+    tete.innerHTML = `<h1 id="t-biens">Biens et factures</h1><p class="intro" id="b-intro"></p>
+      <nav class="choix-vue" aria-label="Biens ou factures"><a href="#inventaire">Mes biens<span class="pastille forte"></span></a><a href="#factures">Toutes mes factures<span class="pastille"></span></a></nav>
+      <div class="recherche" id="b-recherche"><label for="q">Que cherchez-vous ?</label>
+        <div class="champ-recherche">${ico("search", 22)}<input id="q" type="search" autocomplete="off" placeholder="Par exemple : télévision, canapé, Darty…"></div></div>`;
+    tete.dataset.pret = "1";
+    let minuterie;
+    $("#q").addEventListener("input", e => { clearTimeout(minuterie); minuterie = setTimeout(() => { etat.recherche = e.target.value.trim(); etat.gardes.clear(); if (surBiens()) rendreVue(); }, 150); });
+  }
+  const [biens, factures] = tete.querySelectorAll(".choix-vue a"), nb = (a, n) => { const p = a.querySelector(".pastille"); p.textContent = n || ""; p.hidden = !n; };
+  (surFactures ? factures : biens).setAttribute("aria-current", "page"); (surFactures ? biens : factures).removeAttribute("aria-current");
+  const aVerifier = inv ? bilanBiens().propose : 0;
+  nb(biens, aVerifier); biens.title = aVerifier ? `${pluriel(aVerifier, "bien a", "biens ont")} une facture à vérifier` : ""; nb(factures, fichiers.length);
+  if ($("#q").value.trim() !== etat.recherche) $("#q").value = etat.recherche;
+  $("#b-recherche").hidden = surFactures ? !fichiers.length : !inv;
+  const dates = fichiers.map(f => f.date).sort();
+  const periode = dates.length ? `, ${dates[0].slice(0, 7) === dates[dates.length - 1].slice(0, 7) ? `en ${fmtMois.format(versDate(dates[0]))}` : `de ${fmtMois.format(versDate(dates[0]))} à ${fmtMois.format(versDate(dates[dates.length - 1]))}`}` : "";
+  $("#b-intro").innerHTML = surFactures ? (fichiers.length ? `${pluriel(fichiers.length, "facture retrouvée", "factures retrouvées")} dans vos e-mails${periode}. Ajoutez à votre dossier celles des objets abîmés ou détruits.` : "Vos factures apparaîtront ici une fois retrouvées dans vos e-mails.")
+    : inv ? `${inv.titulaire ? `<b>${esc(inv.titulaire)}</b><br>` : ""}${pluriel(inv.biens.length, "bien déclaré", "biens déclarés")}, pour ${fmtEurosRond.format(inv.total)}. Pour chacun, voici les factures qui peuvent correspondre : à vous de confirmer.`
+    : "Si vous aviez rempli l'inventaire des biens de votre assurance (par exemple celui de la MAIF), ajoutez-le ici. L'outil le compare à vos factures et vous propose celles qui peuvent correspondre.";
+}
+/* la recherche porte sur le nom du bien, sa pièce, et les factures reliées ou proposées */
+function biensTrouves() {
+  const mots = norm(etat.recherche).split(/\s+/).filter(Boolean), biens = data.inventaire.biens;
+  return mots.length ? biens.filter(b => {
+    const h = norm([b.libelle, b.piece, ...[...facturesLiees(b.id), ...ouvertes(b.id)].map(x => { const f = parChemin.get(x.chemin); return `${f.nom} ${f.expediteur} ${f.titre}`; })].join(" "));
+    return mots.every(m => h.includes(m));
+  }) : biens;
 }
 function rendreInventaire() {
   const vue = $("#vue-inventaire"), inv = data.inventaire;
-  const intro = `Si vous aviez rempli l'inventaire des biens de votre assurance (par exemple celui de la MAIF), ajoutez-le ici. L'outil le compare à vos factures et vous propose celles qui peuvent correspondre.`;
+  rendreTeteBiens();
   if (SERVEUR && inv === undefined) {  // page à jour, mais outil ouvert avant la mise à jour
-    vue.innerHTML = `<h1 id="t-inventaire">Mon inventaire</h1><div class="info" style="margin-top:22px">${ico("help")}<span>Pour utiliser cette nouveauté, fermez l'outil (<a href="#aide">Aide</a>, puis « Fermer l'outil ») et rouvrez-le avec l'icône « Mes factures » du Bureau.</span></div>`;
+    vue.innerHTML = `<div class="info" style="margin-top:22px">${ico("help")}<span>Pour utiliser cette nouveauté, fermez l'outil (<a href="#aide">Aide</a>, puis « Fermer l'outil ») et rouvrez-le avec l'icône « Mes factures » du Bureau.</span></div>`;
     return;
   }
   if (!inv || inv.erreur) {
-    vue.innerHTML = `<h1 id="t-inventaire">Mon inventaire</h1><p class="intro">${intro}</p>
+    vue.innerHTML = `
       ${inv?.erreur ? `<div class="alerte" role="alert" style="margin-top:20px">${esc(inv.erreur)}</div>` : ""}
       <div class="carte" style="margin-top:28px"><div class="zone-ajout" id="zone-ajout" style="margin-top:0">
         <div class="actions"><button type="button" class="btn btn-principal" data-action="choisir-inventaire">${ico("plus")}Choisir mon inventaire (PDF)</button></div>
@@ -995,21 +996,25 @@ function rendreInventaire() {
       <p style="margin-top:22px;color:var(--doux)">Vous n'en avez pas ? Ce n'est pas obligatoire : <a href="#factures">choisissez directement vos factures</a>.</p>`;
     return;
   }
-  const bilan = bilanBiens();
-  if (!etat.filtreBiens) etat.filtreBiens = bilan.propose ? "propose" : "tous";
+  if (!etat.filtreBiens) etat.filtreBiens = bilanBiens().propose ? "propose" : "tous";
+  const trouves = biensTrouves(), bilan = bilanBiens(trouves), cherche = etat.recherche;
   const filtre = etat.filtreBiens;
-  const montres = inv.biens.filter(b => filtre === "tous" || etatBien(b.id) === filtre || etat.gardes.has(b.id));
+  const montres = trouves.filter(b => filtre === "tous" || etatBien(b.id) === filtre || etat.gardes.has(b.id) || etat.nouveaux.has("b:" + b.id));
   const pieces = [...new Set(montres.map(b => b.piece))];
   const bouton = (cle, nom) => `<button type="button" data-filtre-biens="${cle}" aria-pressed="${filtre === cle}">${nom}<b>${bilan[cle]}</b></button>`;
   const vides = { propose: ["Plus rien à vérifier", "Toutes les propositions ont été traitées. Pour les biens restants, vous pouvez ajouter une photo ou une facture papier."],
                   justifie: ["Aucun bien justifié pour l'instant", "Quand une proposition est la bonne, cliquez sur « C'est la bonne » : la facture rejoint votre dossier."],
-                  sans: ["Tous vos biens ont une facture possible", ""] };
-  vue.innerHTML = `<h1 id="t-inventaire">Mon inventaire</h1>
-    <p class="intro">${inv.titulaire ? `<b>${esc(inv.titulaire)}</b><br>` : ""}${pluriel(bilan.tous, "bien déclaré", "biens déclarés")}, pour ${fmtEurosRond.format(inv.total)}. Pour chacun, voici les factures qui peuvent correspondre : à vous de confirmer.</p>
+                  sans: ["Tous vos biens ont une facture possible", ""], tous: ["Aucun bien dans cet inventaire", "Vérifiez le document d'origine, ou remplacez-le ci-dessous."] };
+  // la recherche ne trouve rien ici : dire où sont les résultats
+  const vide = !cherche ? `<h2>${vides[filtre][0]}</h2><p>${vides[filtre][1]}</p>${filtre === "tous" ? "" : `<button type="button" class="btn" data-filtre-biens="tous">Voir tous mes biens</button>`}`
+    : `<h2>Aucun bien ne correspond${bilan.tous ? " dans cette liste" : ""}</h2><p>${bilan.tous ? `${pluriel(bilan.tous, "bien correspond", "biens correspondent")} à « ${esc(cherche)} » dans les autres listes.` : `« ${esc(cherche)} » n'est pas dans votre inventaire. La même recherche est possible dans vos factures.`}</p>
+      <div class="actions" style="justify-content:center">${bilan.tous ? `<button type="button" class="btn btn-principal" data-filtre-biens="tous">${bilan.tous > 1 ? "Les voir" : "Le voir"}</button>` : `<a class="btn btn-principal" href="#factures">Chercher dans mes factures</a>`}<button type="button" class="btn" data-action="tout-afficher">Effacer la recherche</button></div>`;
+  vue.innerHTML = `
     ${inv.lecture_complete ? "" : `<div class="info attention" style="margin-top:18px">${ico("alert")}<span>Certaines lignes de votre inventaire n'ont peut-être pas été lues : vérifiez avec le document d'origine.</span></div>`}
     <div class="filtres" role="group" aria-label="Biens à afficher">${bouton("propose", "À vérifier")}${bouton("justifie", "Justifiés")}${bouton("sans", "Sans facture")}${bouton("tous", "Tous")}</div>
+    ${cherche && montres.length ? `<div class="resultat"><span>${pluriel(montres.length, "bien", "biens")} pour « ${esc(cherche)} »</span><button type="button" class="btn-lien" data-action="tout-afficher">Effacer la recherche</button></div>` : ""}
     ${pieces.map(piece => `<section class="piece"><h2>${esc(piece)}</h2><ul class="biens">${montres.filter(b => b.piece === piece).map(rendreBien).join("")}</ul></section>`).join("")
-      || `<div class="vide-etat"><h2>${vides[filtre][0]}</h2><p>${vides[filtre][1]}</p><button type="button" class="btn" data-filtre-biens="tous">Voir tous mes biens</button></div>`}
+      || `<div class="vide-etat">${vide}</div>`}
     <section class="carte pied-inventaire"><h2>Votre document</h2>
       <p style="color:var(--doux);margin-top:6px">Ajouté le ${esc(jourDe(inv.ajoute_le))}${data.adresse ? `, relié au compte ${esc(data.adresse)}` : ""}.</p>
       <div class="actions" style="margin-top:16px"><a class="btn" href="${esc(urlDe(inv.chemin))}" target="_blank" rel="noopener">${ico("external")}Ouvrir mon inventaire</a>
@@ -1030,7 +1035,7 @@ async function importerInventaire(fichier) {
     const r = await fetch("/api/inventaire", { method: "POST", body: fichier, headers: { "X-Jeton": JETON, "Content-Type": "application/pdf" } });
     let j = {}; try { j = await r.json(); } catch {}
     if (!r.ok) throw new Error(j.erreur || "L'inventaire n'a pas pu être ajouté.");
-    etat.filtreBiens = ""; etat.gardes.clear();
+    etat.filtreBiens = ""; etat.recherche = ""; etat.gardes.clear();
     await rafraichir();
     const b = bilanBiens();
     toast(`${pluriel(j.nb, "bien lu", "biens lus")}. ${b.propose ? `${pluriel(b.propose, "bien a", "biens ont")} des factures possibles.` : "Aucune facture ne semble correspondre pour l'instant."}`);
@@ -1043,17 +1048,22 @@ async function retirerInventaire() {
 }
 
 /* ===================== navigation ===================== */
-const TITRES = { accueil: "Accueil", inventaire: "Mon inventaire", factures: "Mes factures", dossier: "Mon dossier", aide: "Aide" };
+const surBiens = () => etat.vue === "inventaire" || etat.vue === "factures";
+let versBiens = "";  // dernier onglet ouvert dans « Biens et factures »
+const TITRES = { accueil: "Accueil", inventaire: "Biens et factures", factures: "Biens et factures", dossier: "Mon dossier", aide: "Aide" };
 function appliquerRoute() {
   const [vue, ancre] = location.hash.slice(1).split("/");
   etat.vue = TITRES[vue] ? vue : "accueil";
+  if (etat.pourBien && etat.vue !== "factures") { etat.pourBien = null; etat.recherche = ""; }  // la recherche ne servait qu'à ce bien
+  $("#tete-biens").hidden = !surBiens();
+  if (surBiens()) versBiens = etat.vue;
   $$(".vue").forEach(v => { v.hidden = v.id !== "vue-" + etat.vue; });
   fermerFiche();
   etat.gardes.clear();
   rendreVue(); rendreNav();
   // un objet vient d'être nommé dans le dossier : il peut correspondre à un bien de l'inventaire
   if (objetsModifies && data.inventaire && SERVEUR) { objetsModifies = false; sauverMaintenant().then(rafraichir); }
-  document.title = etat.vue === "factures" ? "Mes factures" : `${TITRES[etat.vue]} – Mes factures`;
+  document.title = `${TITRES[etat.vue]} – Mes factures`;
   $("#titre-tel").textContent = etat.vue === "accueil" ? "Mes factures" : TITRES[etat.vue];
   if (ancre) {
     const cible = document.getElementById(ancre);
@@ -1065,12 +1075,13 @@ function rendreVue() {
   ({ accueil: rendreAccueil, inventaire: rendreInventaire, factures: rendreFactures, dossier: rendreDossier, aide: rendreAide })[etat.vue]();
 }
 function rendreNav() {
-  $$("[data-lien]").forEach(a => a.dataset.lien === etat.vue ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $$('[data-lien="biens"]').forEach(a => { a.href = "#" + (versBiens || (data.inventaire && !data.inventaire.erreur && fichiers.length ? "inventaire" : "factures")); });
+  $$("[data-lien]").forEach(a => a.dataset.lien === (surBiens() ? "biens" : etat.vue) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   const nbD = elementsValides().length;
   $$('[data-nb="dossier"]').forEach(el => { el.textContent = nbD || ""; el.hidden = !nbD; });
-  $$('[data-nb="factures"]').forEach(el => { el.textContent = fichiers.length || ""; el.hidden = !fichiers.length; });
   const aVerifier = data.inventaire ? bilanBiens().propose : 0;
   $$('[data-nb="inventaire"]').forEach(el => { el.textContent = aVerifier || ""; el.hidden = !aVerifier; });
+  if (surBiens()) rendreTeteBiens();
   const rub = $("#rubriques-ordi");
   rub.hidden = etat.vue !== "factures" || !fichiers.length;
   if (!rub.hidden) {
@@ -1116,8 +1127,8 @@ function rendreAccueil() {
       statut: nbD ? `${pluriel(nbD, "facture", "factures")} dans votre dossier · ${fmtEuros.format(totalDossier())}` : "Votre dossier est vide",
       bouton: p => (aVerifier ? `<a class="btn ${p}" href="#inventaire">${ico("liste")}Voir les factures proposées (${aVerifier})</a>` : "")
         + `<a class="btn ${aVerifier ? "" : p}" href="#factures">${ico("doc")}Choisir mes factures</a>` },
-    { faite: !!dernier, titre: "Envoyer à mon assurance",
-      texte: "Tout part en une fois : la liste des objets et toutes les factures, dans un seul fichier.",
+    { faite: !!dernier, titre: "Envoyer à mon expert",
+      texte: "Tout part en une fois : la liste des objets, les factures et vos photos.",
       statut: dernier ? `Envoyé le ${jourDe(dernier.le)} à ${dernier.a.join(", ")}` : "Pas encore envoyé",
       bouton: p => `<a class="btn ${p}" href="#dossier">${ico("send")}Préparer l'envoi</a>` },
   ];
@@ -1187,29 +1198,21 @@ function ligneMontant(f) {
 const sousTitre = f => f.ajoute ? `${TYPES[typeDe(f, elementDe(f.chemin))]} · ajouté le ${jourDe(f.date)}` : `${jourDe(f.date)} · ${libelleRubrique(f.rubrique)}`;
 function rendreFactures() {
   const vue = $("#vue-factures");
-  const dates = fichiers.map(f => f.date).sort();
-  const periode = dates.length ? `, ${dates[0].slice(0, 7) === dates[dates.length - 1].slice(0, 7) ? `en ${fmtMois.format(versDate(dates[0]))}` : `de ${fmtMois.format(versDate(dates[0]))} à ${fmtMois.format(versDate(dates[dates.length - 1]))}`}` : "";
+  rendreTeteBiens();
   if (!vue.dataset.pret) {
-    vue.innerHTML = `
-      <h1 id="t-factures">Mes factures</h1>
-      <p class="intro" id="f-intro"></p>
-      <div class="recherche"><label for="q">Que cherchez-vous ?</label>
-        <div class="champ-recherche">${ico("search", 22)}<input id="q" type="search" autocomplete="off" placeholder="Par exemple : télévision, canapé, Darty…"></div></div>
-      <div class="chips" id="chips" role="group" aria-label="Rubriques"></div>
+    vue.innerHTML = `<div class="chips" id="chips" role="group" aria-label="Rubriques"></div>
       <div id="f-resultat" class="resultat" aria-live="polite"></div>
       <div id="f-liste"></div>`;
     vue.dataset.pret = "1";
-    let minuterie;
-    $("#q").addEventListener("input", e => { clearTimeout(minuterie); minuterie = setTimeout(() => { etat.recherche = e.target.value.trim(); rendreListe(); }, 150); });
   }
-  $("#q").value = etat.recherche;
-  $("#f-intro").textContent = fichiers.length
-    ? `${pluriel(fichiers.length, "facture retrouvée", "factures retrouvées")} dans vos e-mails${periode}. Ajoutez à votre dossier celles des objets abîmés ou détruits.`
-    : "Vos factures apparaîtront ici une fois retrouvées dans vos e-mails.";
   $("#chips").innerHTML = fichiers.length ? [{ nom: "", nb: fichiers.length, libelle: "Toutes" }, ...(facturesProposees().length ? [{ nom: PROPOSEES, nb: facturesProposees().length, libelle: "Proposées" }] : []), ...rubriques.map(r => ({ ...r, libelle: libelleRubrique(r.nom) }))]
     .map(r => `<button type="button" data-rubrique="${esc(r.nom)}" aria-pressed="${etat.rubrique === r.nom}">${esc(r.libelle)} (${r.nb})</button>`).join("") : "";
   rendreListe();
 }
+/* facture cherchée pour un bien précis : le bouton la relie à ce bien */
+const boutonFacture = (f, classe) => biensParId.has(etat.pourBien) && !biensLies(f.chemin).includes(etat.pourBien)
+  ? `<button type="button" class="${classe}${/principal/.test(classe) ? "" : " btn-principal"}" data-action="lier" data-bien="${esc(etat.pourBien)}" data-chemin="${esc(f.chemin)}">${ico("check")}C'est la bonne</button>`
+  : `<button type="button" class="${classe}" data-action="basculer-dossier" data-chemin="${esc(f.chemin)}" aria-pressed="${dansDossier(f.chemin)}"></button>`;
 function rendreListe() {
   const { liste, mots } = filtrer();
   visibles = liste;
@@ -1224,8 +1227,9 @@ function rendreListe() {
   if (etat.rubrique === PROPOSEES) filtres.push("votre inventaire");
   else if (etat.rubrique) filtres.push(`rubrique « ${esc(libelleRubrique(etat.rubrique))} »`);
   if (mots.length) filtres.push(`« ${esc(etat.recherche)} »`);
-  resultat.innerHTML = filtres.length
-    ? `<span>${pluriel(liste.length, "facture", "factures")} pour ${filtres.join(" et ")}</span><button type="button" class="btn-lien" data-action="tout-afficher">Tout afficher</button>` : "";
+  const bien = biensParId.get(etat.pourBien);
+  resultat.innerHTML = (bien ? `<div class="pour-bien"><span>Vous cherchez une facture pour <b>${esc(bienEtPiece(bien))}</b>. Cliquez sur « C'est la bonne » quand vous l'avez trouvée.</span><a class="btn btn-petit" href="#inventaire">${ico("left", 18)}Revenir à mes biens</a></div>` : "") + (filtres.length
+    ? `<span>${pluriel(liste.length, "facture", "factures")} pour ${filtres.join(" et ")}</span><button type="button" class="btn-lien" data-action="tout-afficher">Tout afficher</button>` : "");
   if (!liste.length) {
     zone.innerHTML = `<div class="vide-etat"><h2>Aucune facture ne correspond</h2>
       <p>Essayez un autre mot : le nom du magasin, la marque ou le type d'objet. Si la facture n'est pas dans vos e-mails, d'autres documents peuvent prouver l'achat.</p>
@@ -1241,7 +1245,7 @@ function rendreListe() {
       ${vignette(f)}
       <div><button type="button" class="titre-facture" data-action="fiche" data-chemin="${esc(f.chemin)}">${esc(nomDe(f))}</button>${f.ticket ? `<span class="etiquette">Ticket de caisse</span>` : ""}
         <div class="meta">${esc(sousTitre(f))}</div>${ligneMontant(f)}${correspondance(f)}${extrait(f, mots)}</div>
-      <button type="button" class="btn btn-dossier" data-action="basculer-dossier" data-chemin="${esc(f.chemin)}" aria-pressed="${dans}"></button></li>`;
+      ${boutonFacture(f, "btn btn-dossier")}</li>`;
   }
   zone.innerHTML = html + "</ul>";
   majBoutonsDossier();
@@ -1274,7 +1278,7 @@ function rendreFiche() {
       : `<span>Montant : <b>${m != null ? fmtEuros.format(m) : "non trouvé"}</b>${m != null ? " (à vérifier)" : ""}</span>${f.ticket ? "<span>Ticket de caisse</span>" : ""}`}</div>
     ${correspondance(f)}
     <div class="actions">
-      <button type="button" class="btn ${dans ? "" : "btn-principal"}" data-action="basculer-dossier" data-chemin="${esc(f.chemin)}" aria-pressed="${dans}"></button>
+      ${boutonFacture(f, `btn ${dans ? "" : "btn-principal"}`)}
       <a class="btn" href="${esc(src)}" target="_blank" rel="noopener">${ico("external")}Ouvrir ${quoi}</a>
       ${SUR_ORDI ? `<button type="button" class="btn" data-action="explorer" data-chemin="${esc(f.chemin)}">${ico("monitor")}Voir sur l'ordinateur</button>` : ""}
       ${visibles.length > 1 && i >= 0 ? `<span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn-carre" data-action="precedente" aria-label="Facture précédente">${ico("left")}</button><button type="button" class="btn-carre" data-action="suivante" aria-label="Facture suivante">${ico("right")}</button></span>` : ""}
@@ -1322,16 +1326,16 @@ function montrerExpert() {
 }
 /* l'expert a clôturé : dire pourquoi plus rien ne part, et quoi lui demander */
 const dossierClos = () => `Votre expert a clôturé le dossier au nom de <b>${esc(expert.etat.nom)}</b> : il n'accepte plus de documents. Demandez-lui de le rouvrir, ou d'ouvrir un dossier avec votre adresse <b>${esc(data.adresse)}</b>.`;
-/* à côté des objets : le bouton d'envoi, ou la raison pour laquelle il n'y est pas */
+/* à côté du total : le bouton d'envoi, ou la raison pour laquelle il n'y est pas */
 function envoiExpert() {
   if (!SERVEUR || expert.relie === null || !elementsValides().length) return "";
-  const info = t => `<div class="info attention" style="margin-top:16px">${ico("alert")}<span>${t}</span></div>`;
+  const info = t => `<div class="info attention">${ico("alert")}<span>${t}</span></div>`;
   if (!expert.relie) return info(`Vous ne pouvez pas encore les envoyer à votre expert : aucun dossier n'a été trouvé avec votre adresse <b>${esc(data.adresse)}</b>. Demandez-lui de créer votre dossier avec cette adresse.`);
   if (expert.etat.clos) return info(dossierClos());
   const p = expert.etat.pieces.find(x => x.code === "justificatifs");
-  if (p?.statut === "validee") return `<p style="color:var(--succes);font-weight:600;margin-top:12px">Votre expert a validé vos justificatifs.</p>`;
+  if (p?.statut === "validee") return `<p style="color:var(--succes);font-weight:600">Votre expert a validé vos justificatifs.</p>`;
   const deja = elementsValides().every(e => e.envoye_le);
-  return `<div class="actions" style="margin-top:16px"><button type="button" class="btn${deja ? "" : " btn-principal"}" data-action="dossier-expert">${ico("send")}${deja ? "Envoyer à nouveau à mon expert" : "Envoyer à mon expert"}</button></div>`;
+  return `<button type="button" class="btn${deja ? "" : " btn-principal"}" data-action="dossier-expert">${ico("send")}${deja ? "Envoyer à nouveau à mon expert" : "Envoyer à mon expert"}</button>`;
 }
 /* connecté, mais aucun dossier chez l'expert : dire pourquoi et quoi faire */
 function sansDossier() {
@@ -1396,7 +1400,7 @@ async function chercherExpert(bouton, annuler) {
 }
 async function inventaireExpert() {
   if (data.inventaire && !confirm("Remplacer votre inventaire par celui de votre expert ?\n\nLe vôtre sera mis dans la Corbeille de l'ordinateur. Vos factures ne changent pas.")) return;
-  try { const neuf = await api("/api/expert/inventaire", {}); document.activeElement?.blur(); etat.filtreBiens = ""; await recevoirExpert(neuf); await rafraichir(); rendreVue(); toast("L'inventaire de votre expert est dans « Mon inventaire »."); }
+  try { const neuf = await api("/api/expert/inventaire", {}); document.activeElement?.blur(); etat.filtreBiens = ""; await recevoirExpert(neuf); await rafraichir(); rendreVue(); toast("L'inventaire de votre expert est dans « Biens et factures »."); }
   catch (e) { erreurExpert(e.message); }
 }
 async function dossierExpert(bouton) {
@@ -1420,12 +1424,11 @@ function rendreDossier() {
     <div class="pile" style="margin-top:20px">
       <section class="carte" aria-labelledby="t-sinistre">
         <div class="tete-carte"><h2 id="t-sinistre">Votre sinistre</h2><span data-sauvegarde class="sauvegarde"></span></div>
-        <p style="color:var(--doux)">Ces informations apparaîtront en tête de la liste envoyée à l'assurance. Elles sont facultatives.</p>
+        <p style="color:var(--doux)">Ces informations apparaîtront en tête de votre liste. Elles sont facultatives.</p>
         <div class="grille-champs">
           ${champ("d-nom", "Nom et prénom de l'assuré(e)", "text", dossier.nom, "", 'autocomplete="name"')}
           ${champ("d-numero", "Numéro de sinistre", "text", dossier.numero, "Il figure sur les courriers de votre assureur.")}
           ${champ("d-date_sinistre", "Date du sinistre", "date", dossier.date_sinistre, "")}
-          ${champ("d-email_assureur", "E-mail de votre assureur ou de l'expert", "email", dossier.email_assureur, "Pour l'envoi du dossier.", 'autocomplete="email"')}
         </div>
       </section>
       <section class="carte" aria-labelledby="t-ajout">
@@ -1443,7 +1446,6 @@ function rendreDossier() {
       </section>
       <section class="carte" aria-labelledby="t-objets">
         <div class="tete-carte"><h2 id="t-objets">Objets et justificatifs${els.length ? ` (${els.length})` : ""}</h2>${els.length ? `<a class="btn btn-petit" href="#factures">${ico("plus", 18)}Ajouter une facture</a>` : ""}</div>
-        <div id="envoi-expert">${envoiExpert()}</div>
         ${els.length ? `<ol class="elements">${els.map((el, n) => {
           const f = parChemin.get(el.chemin), detecte = f.montant, type = typeDe(f, el);
           return `<li class="element${neuf("c:" + el.chemin)}">
@@ -1459,7 +1461,7 @@ function rendreDossier() {
                 ${["photo", "papier", "ticket", "releve", "autre"].map(t => `<option value="${t}"${t === type ? " selected" : ""}>${TYPES[t]}</option>`).join("")}</select></div>
               <div class="champ"><label for="a-${n}">Date d'achat (si vous la connaissez)</label><input id="a-${n}" type="date" value="${esc(el.date_achat || "")}" data-date-achat="${esc(el.chemin)}"></div>` : ""}
               ${biensLies(el.chemin).length ? `<div class="meta">Pour votre inventaire : ${esc(biensLies(el.chemin).map(b => bienEtPiece(biensParId.get(b))).join(", "))}</div>` : ""}
-              ${el.envoye_le ? `<span class="envoye">${ico("check", 18)}Envoyé à l'assurance le ${esc(jourDe(el.envoye_le))}</span>` : ""}
+              ${el.envoye_le ? `<span class="envoye">${ico("check", 18)}Envoyé le ${esc(jourDe(el.envoye_le))}</span>` : ""}
             </div>
             <div class="element-actions">
               <button type="button" class="btn btn-petit" data-action="fiche" data-chemin="${esc(el.chemin)}">Voir</button>
@@ -1467,20 +1469,15 @@ function rendreDossier() {
               ${f.ajoute && SERVEUR ? `<button type="button" class="btn btn-petit btn-danger" data-action="supprimer" data-chemin="${esc(el.chemin)}">${ico("trash", 18)}Supprimer</button>` : ""}
             </div></li>`;
         }).join("")}</ol>
-        <div class="total"><span>Total</span><b id="total-dossier">${fmtEuros.format(totalDossier())}</b></div>`
-        : `<div class="vide-etat" style="margin-top:18px"><h2>Votre dossier est vide</h2><p>Allez dans « Mes factures » et cliquez sur <b>Ajouter à mon dossier</b> pour chaque objet abîmé ou détruit. Vous pouvez aussi ajouter vos propres photos et documents ci-dessus.</p>
-            <a class="btn btn-principal" href="#factures">${ico("doc")}Choisir mes factures</a></div>`}
-      </section>
-      ${els.length ? `<section class="carte actions-dossier" aria-labelledby="t-envoi">
-        <h2 id="t-envoi">Envoyer par e-mail à votre assurance</h2>
-        <p style="color:var(--doux)">L'assurance reçoit un seul fichier PDF : la liste des objets avec leurs montants, puis toutes les factures, photos et documents.</p>
-        <div class="actions" style="margin-top:18px">
-          <button type="button" class="btn btn-principal" data-action="envoyer">${ico("send")}Envoyer à mon assurance</button>
+        <div class="bas-dossier"><div class="total"><span>Total</span><b id="total-dossier">${fmtEuros.format(totalDossier())}</b></div><div id="envoi-expert">${envoiExpert()}</div></div>
+        ${envois.length ? `<div class="historique">${envois.slice().reverse().map(e => `<span>${ico("check", 16).replace("<svg", '<svg style="display:inline;vertical-align:-3px;margin-right:6px"')}Envoyé le ${esc(jourDe(e.le))} à ${esc(e.a.join(", "))} (${pluriel(e.nb, "document", "documents")})</span>`).join("")}</div>` : ""}
+        <div class="actions copie-dossier">
           ${SERVEUR ? `<button type="button" class="btn" data-action="telecharger-pdf">${ico("download")}Télécharger le dossier (PDF)</button>` : ""}
           <button type="button" class="btn" data-action="imprimer">${ico("print")}Imprimer la liste</button>
-        </div>
-        ${envois.length ? `<div class="historique">${envois.slice().reverse().map(e => `<span>${ico("check", 16).replace("<svg", '<svg style="display:inline;vertical-align:-3px;margin-right:6px"')}Envoyé le ${esc(jourDe(e.le))} à ${esc(e.a.join(", "))} (${pluriel(e.nb, "document", "documents")})</span>`).join("")}</div>` : ""}
-      </section>` : ""}
+        </div>`
+        : `<div class="vide-etat" style="margin-top:18px"><h2>Votre dossier est vide</h2><p>Allez dans « Biens et factures » et cliquez sur <b>Ajouter à mon dossier</b> pour chaque objet abîmé ou détruit. Vous pouvez aussi ajouter vos propres photos et documents ci-dessus.</p>
+            <a class="btn btn-principal" href="#factures">${ico("doc")}Choisir mes factures</a></div>`}
+      </section>
     </div>`;
   afficherSauvegarde("ok");
 }
@@ -1768,7 +1765,7 @@ function rendreSuivi(e) {
   $("#s-trouvees").textContent = fini ? (r.nouvelles ?? 0) : (e.nouvelles || 0);
   $("#s-ecartes").textContent = fini ? (r.ecartes ?? 0) : (e.ecartes || 0);
   $("#s-message").textContent = fini
-    ? (e.erreur ? e.erreur : r.nouvelles ? `${pluriel(r.nouvelles, "nouvelle facture a été ajoutée", "nouvelles factures ont été ajoutées")} à « Mes factures ».`
+    ? (e.erreur ? e.erreur : r.nouvelles ? `${pluriel(r.nouvelles, "nouvelle facture a été ajoutée", "nouvelles factures ont été ajoutées")} à « Biens et factures ».`
       : `Aucune nouvelle facture : tout était déjà là${r.deja_traites ? ` (${pluriel(r.deja_traites, "e-mail déjà lu", "e-mails déjà lus")})` : ""}.`)
     : "Vous pouvez fermer cette fenêtre : la recherche continue.";
   const j = $("#s-journal"), enBas = j.scrollHeight - j.scrollTop - j.clientHeight < 30;
@@ -1786,52 +1783,6 @@ async function finRecherche(e) {
   await rafraichir();
   const n = e.resultat?.nouvelles || 0;
   if (!$("#dlg-chercher").open) toast(n ? pluriel(n, "nouvelle facture ajoutée", "nouvelles factures ajoutées") : "Aucune nouvelle facture : tout était déjà là.");
-}
-
-/* ===================== envoyer ===================== */
-function ouvrirEnvoyer() {
-  if (!SERVEUR) { $("#dlg-icone").showModal(); return; }
-  const els = elementsValides(); if (!els.length) return;
-  const numero = dossier.numero ? ` n° ${dossier.numero}` : "";
-  const date = dossier.date_sinistre ? ` du ${versDate(dossier.date_sinistre).toLocaleDateString("fr-FR")}` : "";
-  $("#e-a").value = dossier.email_assureur || "";
-  $("#e-objet").value = `Sinistre${numero}${date} – justificatifs d'achat`;
-  $("#e-message").value = `Madame, Monsieur,\n\nSuite au sinistre${date}${dossier.numero ? ` (dossier n° ${dossier.numero})` : ""}, vous trouverez ci-joint les justificatifs d'achat des biens endommagés : ${pluriel(els.length, "facture", "factures")}, pour un montant total de ${fmtEuros.format(totalDossier())}.\n\nJe reste à votre disposition pour tout document complémentaire.\n\nCordialement,\n${dossier.nom || ""}`.trim();
-  const sansObjet = els.filter(e => !e.objet.trim()).length;
-  $("#e-resume").innerHTML = `${pluriel(els.length, "facture", "factures")} · total ${fmtEuros.format(totalDossier())}`
-    + (sansObjet ? `<span class="info attention" style="margin-top:10px">${ico("alert")}<span>${sansObjet > 1 ? `${sansObjet} factures n'indiquent pas` : "Une facture n'indique pas"} de quel objet il s'agit. Vous pouvez envoyer quand même, ou compléter d'abord <a href="#dossier" data-action="fermer-dlg">votre dossier</a>.</span></span>` : "");
-  $("#e-champ-code").hidden = codeConnu;
-  erreurEnvoi("");
-  $("#envoyer-form").hidden = false; $("#envoyer-ok").hidden = true;
-  $("#envoyer-pied").innerHTML = `<button class="btn" type="button" data-action="fermer-dlg">Annuler</button><button class="btn btn-principal" type="button" data-action="confirmer-envoi" id="btn-envoyer">${ico("send")}Envoyer</button>`;
-  $("#dlg-envoyer").showModal();
-  if (!$("#e-a").value) $("#e-a").focus();
-}
-function erreurEnvoi(msg) { const a = $("#e-erreur"); a.textContent = msg; a.hidden = !msg; }
-async function confirmerEnvoi() {
-  const a = $("#e-a").value.trim();
-  if (!a) { erreurEnvoi("Indiquez l'adresse e-mail de votre assureur."); $("#e-a").focus(); return; }
-  const refus = verifierCode("#e-code");
-  if (refus) { $("#e-champ-code").hidden = false; erreurEnvoi(refus); $("#e-code").focus(); return; }
-  if (dossier.email_assureur !== a) { dossier.email_assureur = a; }
-  await sauverMaintenant();
-  const btn = $("#btn-envoyer"); btn.disabled = true; btn.lastChild.textContent = "Envoi en cours…";
-  erreurEnvoi("");
-  try {
-    const r = await api("/api/envoyer", { destinataires: a, objet: $("#e-objet").value, message: $("#e-message").value,
-      fichiers: elementsValides().map(e => e.chemin), format: document.querySelector('input[name="format"]:checked').value,
-      depuis_dossier: true, mot_de_passe: $("#e-code").value || undefined });
-    codeConnu = true; $("#e-code").value = "";
-    if (r.dossier) dossier = r.dossier;
-    $("#e-ok-texte").textContent = `Votre dossier a bien été envoyé à ${r.destinataires.join(", ")}.`;
-    $("#envoyer-form").hidden = true; $("#envoyer-ok").hidden = false;
-    $("#envoyer-pied").innerHTML = `<button class="btn btn-principal" type="button" data-action="fermer-dlg">Fermer</button>`;
-    rendreVue(); rendreNav();
-  } catch (e) {
-    if (e.donnees?.besoin_mot_de_passe) { codeConnu = false; $("#e-champ-code").hidden = false; $("#e-code").focus(); }
-    erreurEnvoi(e.message);
-    btn.disabled = false; btn.lastChild.textContent = "Envoyer";
-  }
 }
 
 /* ===================== téléphone ===================== */
@@ -1891,7 +1842,7 @@ document.addEventListener("click", async ev => {
   }
   const c = el.dataset.chemin, bien = el.dataset.bien;
   switch (el.dataset.action) {
-    case "lier": lierBien(bien, c); break;
+    case "lier": lierBien(bien, c); if (etat.pourBien === bien) { etat.nouveaux.add("b:" + bien); location.hash = "inventaire/nouveau"; } break;
     case "delier": delierBien(bien, c); break;
     case "refuser": refuser(bien, c); break;
     case "revoir-refus": revoirRefus(bien); break;
@@ -1901,7 +1852,7 @@ document.addEventListener("click", async ev => {
     case "piece-expert": etat.bienCible = null; etat.pieceCible = el.dataset.code; $("#choisir-fichiers").click(); break;
     case "dossier-expert": dossierExpert(el); break;
     case "photo-bien": if (!SERVEUR) { $("#dlg-icone").showModal(); break; } etat.pieceCible = null; etat.bienCible = bien; $("#choisir-fichiers").click(); break;
-    case "chercher-bien": etat.rubrique = ""; etat.recherche = el.dataset.mot; location.hash = "factures"; break;
+    case "chercher-bien": etat.rubrique = ""; etat.recherche = el.dataset.mot; etat.pourBien = bien; location.hash = "factures"; break;
     case "choisir-inventaire": if (!SERVEUR) { $("#dlg-icone").showModal(); break; } $("#choisir-inventaire").click(); break;
     case "retirer-inventaire": retirerInventaire(); break;
     case "fiche": ouvrirFiche(c); break;
@@ -1914,13 +1865,11 @@ document.addEventListener("click", async ev => {
     case "choisir-fichiers": if (!SERVEUR) { $("#dlg-icone").showModal(); break; } etat.pieceCible = etat.bienCible = null; $("#choisir-fichiers").click(); break;
     case "prendre-photo": if (!SERVEUR) { $("#dlg-icone").showModal(); break; } etat.pieceCible = etat.bienCible = null; $("#prendre-photo").click(); break;
     case "explorer": explorer(c || ""); break;
-    case "tout-afficher": etat.rubrique = ""; etat.recherche = ""; if ($("#q")) $("#q").value = ""; rendreFactures(); rendreNav(); break;
+    case "tout-afficher": etat.rubrique = ""; etat.recherche = ""; rendreVue(); rendreNav(); break;
     case "chercher": ouvrirChercher(); break;
     case "lancer-recherche": lancerRecherche(); break;
     case "arreter-recherche": try { await api("/api/synchro/annuler", {}); toast("Arrêt demandé : l'e-mail en cours se termine…"); } catch (e) { toast(e.message, true); } break;
     case "autre-recherche": recherche.etat = { ...recherche.etat, en_cours: false }; ouvrirChercher(); vueChercher("reglages"); break;
-    case "envoyer": ouvrirEnvoyer(); break;
-    case "confirmer-envoi": confirmerEnvoi(); break;
     case "telecharger-pdf": telechargerPdf(); break;
     case "imprimer": imprimer(); break;
     case "telephone": ouvrirTelephone(); break;
@@ -1988,7 +1937,7 @@ document.addEventListener("keydown", ev => {
 });
 $$("#c-du,#c-au").forEach(i => i.addEventListener("input", () => { majPeriodes(); erreurChercher(""); }));
 $("#form-chercher").addEventListener("submit", e => { e.preventDefault(); if (recherche.vue === "reglages") lancerRecherche(); });
-$("#form-envoyer").addEventListener("submit", e => { e.preventDefault(); if (!$("#envoyer-form").hidden) confirmerEnvoi(); });
+
 window.addEventListener("hashchange", appliquerRoute);
 window.addEventListener("afterprint", () => { $("#impression").innerHTML = ""; });
 ecranTel.addEventListener?.("change", () => { if (etat.fiche) rendreFiche(); });

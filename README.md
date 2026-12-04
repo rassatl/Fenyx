@@ -67,7 +67,7 @@ Ouvrir les outils avec les icônes **Mes factures** et **Espace expert**. Ils s'
 6. Il envoie ses justificatifs et les autres pièces à l'expert, qui reçoit les factures et les photos dans deux PDF séparés.
 7. **L'expert** ouvre chaque pièce avec l'œil, sans quitter le dossier, puis la valide ou demande à la refaire, avec la raison. Dans l'onglet **Biens et justificatifs**, l'œil de chaque ligne montre seulement les pages de cet achat. Le sinistré voit la réponse. L'onglet **Historique** garde l'heure, l'auteur et le détail de chaque changement (ancienne et nouvelle valeur, raison d'un refus, fichier reçu).
 
-Sans expert, le sinistré peut aussi envoyer son dossier par e-mail ou le télécharger en un seul PDF.
+Le sinistré peut aussi télécharger son dossier en un seul PDF ou imprimer la liste de ses objets.
 
 ## Montrer la démo
 
