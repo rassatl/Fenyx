@@ -20,7 +20,7 @@ Pour la scène 6, Tesseract doit être installé avec le français (voir le READ
 
 **À faire**
 1. Montre la liste des dossiers une ou deux secondes.
-2. Clique sur **Déposer un inventaire** et choisis `Inventaire Inès M.pdf`.
+2. Clique sur **Créer un dossier depuis un PDF** et choisis `Inventaire Inès M.pdf`.
 3. Remplis l'adresse e-mail `ines.m@example.com`, le numéro de sinistre `DEMO-2026-01` et la date de l'incendie, puis **Créer le dossier**.
 
 **À dire** : « L'expert voit tous ses dossiers, les plus urgents en haut. Pour en créer un, il dépose l'inventaire des biens : le nom et les 33 biens sont déjà remplis. Il ajoute l'adresse e-mail d'Inès, et c'est tout. Il n'a aucun lien à envoyer. »

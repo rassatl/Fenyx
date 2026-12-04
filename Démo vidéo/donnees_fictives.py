@@ -281,6 +281,10 @@ def pieces_a_deposer(dossier: Path) -> None:
         ("Déclaration de sinistre.pdf", "Déclaration de sinistre",
          ["Assurée : Inès M.", f"Date de l'incendie : {INCENDIE:%d/%m/%Y}", "Logement : studio, 86000 Poitiers", "Départ de feu électrique près du bureau."]),
         ("RIB.pdf", "Relevé d'identité bancaire", ["Titulaire : Inès M.", "Banque Exemple", "IBAN : FR00 0000 0000 0000 0000 0000 000"]),
+        ("Contrat d'habitation.pdf", "Assurance habitation : conditions particulières",
+         ["Assureur : Assurance Exemple", "Contrat n° : HAB-2025-00417", "Souscripteur : Mme Léa Martin",
+          "Adresse du logement assuré : 12 rue des Lilas, 86000 Poitiers", "Qualité de l'assuré : locataire",
+          "Garanties souscrites : incendie, dégât des eaux, vol", "Franchise : 150 EUR"]),
     ):
         if not (dossier / nom).exists():
             (dossier / nom).write_bytes(_piece(titre, lignes))

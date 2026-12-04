@@ -57,7 +57,9 @@ La connexion par e-mail indique quel compte utiliser, elle ne protège pas l'ord
 
 Ouvrir les outils avec les icônes **Mes factures** et **Espace expert**. Ils s'affichent dans le navigateur.
 
-1. **L'expert** dépose l'inventaire des biens (modèle MAIF rempli, en PDF). Le nom et la liste des biens sont lus dans le document.
+1. **L'expert** clique sur **Créer un dossier depuis un PDF** et choisit l'un de ces documents :
+   - le contrat d'habitation (assurance ou location) : Fényx y cherche le nom, l'adresse du logement, l'assureur et le statut (propriétaire ou locataire), et range le contrat dans les pièces ;
+   - l'inventaire des biens (modèle MAIF rempli) : Fényx y lit le nom et la liste des biens. Il peut aussi être ajouté plus tard, sur sa ligne dans le dossier.
 2. Il indique l'adresse e-mail du sinistré, puis crée le dossier. Il n'y a aucun lien à envoyer.
 3. **Le sinistré** se connecte à « Mes factures » avec cette même adresse. Les pièces demandées et son inventaire s'affichent. Sans dossier à cette adresse, il ne peut pas entrer.
 4. Il lance la recherche dans ses e-mails. L'outil garde les factures et écarte les devis, contrats, billets, etc.
@@ -125,6 +127,7 @@ Les données sont sur le Bureau, hors de ce dossier :
 | `expert.py` | Lance « Espace expert » : dossiers, pièces, relances, accès des assurés |
 | `modele_expert.html` | Page de « Espace expert » |
 | `inventaire.py` | Lit l'inventaire des biens et propose les factures correspondantes |
+| `contrat.py` | Lit un contrat d'habitation (assurance ou location) pour préremplir un dossier |
 | `categories.py` | Catégories de factures et mots qui servent à les reconnaître |
 | `ia_documents.py` | Brique d'IA : lecture des photos et PDF scannés (OCR), type de pièce, confiance, montant et date |
 | `origine_ia.py` | Marques laissées par une IA générative dans une pièce |
