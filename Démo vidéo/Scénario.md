@@ -103,7 +103,7 @@ Il faut Internet et une clé Gemini. Fais un essai avant de passer devant le jur
 
 - La mention « Démonstration : données fictives » reste affichée en bas à droite de chaque page : garde-la dans l'image.
 - La boîte Gmail est simulée. Le tri des factures, lui, est fait par le vrai programme.
-- La notification automatique du schéma n'existe pas encore : Inès doit savoir qu'elle peut se connecter (par exemple, l'expert l'appelle).
+- Aucune notification automatique n'existe encore : Inès doit savoir qu'elle peut se connecter (par exemple, l'expert l'appelle).
 - La vidéo de deux minutes est presque à vitesse réelle. Seules les attentes (recherche d'e-mails, envoi, rédaction du rapport) sont accélérées. Elle ne montre pas tout : Inès confirme deux factures à l'écran, les autres le sont déjà au moment de l'envoi, et les autres pièces sont déjà chez l'expert. Le dossier est complet quand le rapport commence. Le texte du rapport est une vraie réponse de Gemini, enregistrée lors d'un essai et rejouée pendant le tournage. Les PDF et la fenêtre de confirmation du navigateur, qui ne se filment pas, y sont affichés en images, avec leur vrai contenu.
 - Le pourcentage n'est pas une probabilité : c'est un indice de confiance, expliqué dans `CARNET_DE_BORD.md`.
 - `Bureau avant l'incendie.jpg` est un dessin fait par le programme. Son étiquette « ChatGPT » a été fabriquée pour la démo : si le jury demande, dis-le. Fényx repère les marques laissées dans le fichier, pas toutes les images d'IA : une capture d'écran n'a plus de marque.

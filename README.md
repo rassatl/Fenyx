@@ -7,7 +7,7 @@ Après un incendie, il faut prouver tout ce qu'on a perdu. Le sinistré cherche 
 | **Mes factures** | Le sinistré | Retrouver ses factures dans Gmail, les relier à l'inventaire de ses biens, ajouter des photos, envoyer son dossier |
 | **Espace expert** | L'expert | Créer un dossier à partir d'un contrat ou d'un inventaire, suivre les pièces reçues, voir qui relancer, valider ou demander à refaire, générer le rapport |
 
-![Qui utilise quoi](Schéma/Schema-Fenyx.png)
+![Architecture de la solution](Schéma/Schema-Fenyx.png)
 
 Pour le voir fonctionner : [la vidéo de démonstration](D%C3%A9mo%20vid%C3%A9o/Vid%C3%A9o%20d%C3%A9mo%20F%C3%A9nyx%20%282%20minutes%29.mp4) (2 minutes, sans son, données fictives).
 
@@ -102,7 +102,7 @@ Les données sont sur le Bureau, hors de ce dossier :
 - Quand toutes les pièces obligatoires sont validées, l'expert peut **générer un rapport**. Gemini rédige les textes, l'expert les relit et les corrige, puis l'outil crée le PDF. Les tableaux, les totaux et les contrôles sont calculés par le code, pas par l'IA. Un montant écrit par Gemini qui n'existe pas dans le dossier est signalé.
 - Le rapport est le seul moment où la description, la liste des biens, les justificatifs et le texte des documents utiles partent chez Google, après un clic de l'expert. Le nom, l'adresse, l'e-mail, le téléphone et les longs numéros sont masqués. La pièce d'identité, le RIB, les relevés et les photos ne sont pas envoyés. Un autre nom cité dans un document peut rester visible.
 - La clé Gemini se colle dans la fenêtre « Générer le rapport » la première fois. Elle est gardée, non chiffrée, dans `%LOCALAPPDATA%\Fenyx\gemini.txt`. La variable `GEMINI_API_KEY` marche aussi.
-- La notification du sinistré, présente sur le schéma, **n'existe pas encore** : l'expert prévient lui-même le sinistré qu'il peut se connecter.
+- Le sinistré **n'est pas encore prévenu automatiquement** : l'expert prévient lui-même le sinistré qu'il peut se connecter.
 
 ## Limites actuelles
 
@@ -139,7 +139,7 @@ Les données sont sur le Bureau, hors de ce dossier :
 | `pieces_a_fournir.csv` | Les 18 pièces du dossier après un incendie |
 | `exemples_expert.py` | Dossiers d'exemple, à personnes inventées, de l'espace expert |
 | `Démo vidéo\` | Version de démonstration, scénario et vidéo |
-| `Schéma\` | Schéma du projet (draw.io et image) |
+| `Schéma\` | Architecture de la solution (draw.io et image) |
 
 ## Modifier
 
