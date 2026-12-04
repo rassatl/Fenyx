@@ -5,7 +5,7 @@ Après un incendie, il faut prouver tout ce qu'on a perdu. Le sinistré cherche 
 | Outil | Pour qui | À quoi il sert |
 |---|---|---|
 | **Mes factures** | Le sinistré | Retrouver ses factures dans Gmail, les relier à l'inventaire de ses biens, ajouter des photos, envoyer son dossier |
-| **Espace expert** | L'expert | Créer un dossier à partir d'un inventaire, suivre les pièces reçues, voir qui relancer, valider ou demander à refaire, générer le rapport |
+| **Espace expert** | L'expert | Créer un dossier à partir d'un contrat ou d'un inventaire, suivre les pièces reçues, voir qui relancer, valider ou demander à refaire, générer le rapport |
 
 ![Qui utilise quoi](Schéma/Schema-Fenyx.png)
 
@@ -65,7 +65,7 @@ Ouvrir les outils avec les icônes **Mes factures** et **Espace expert**. Ils s'
 4. Il lance la recherche dans ses e-mails. L'outil garde les factures et écarte les devis, contrats, billets, etc.
 5. Il confirme les factures proposées pour chaque bien et ajoute ses photos.
 6. Il envoie ses justificatifs et les autres pièces à l'expert, qui reçoit les factures et les photos dans deux PDF séparés.
-7. **L'expert** ouvre chaque pièce avec l'œil, sans quitter le dossier, puis la valide ou demande à la refaire, avec la raison. Dans le tableau des justificatifs, l'œil de chaque ligne montre seulement les pages de cet achat. Le sinistré voit la réponse. L'historique du dossier garde l'heure, l'auteur et le détail de chaque changement (ancienne et nouvelle valeur, raison d'un refus, fichier reçu).
+7. **L'expert** ouvre chaque pièce avec l'œil, sans quitter le dossier, puis la valide ou demande à la refaire, avec la raison. Dans l'onglet **Biens et justificatifs**, l'œil de chaque ligne montre seulement les pages de cet achat. Le sinistré voit la réponse. L'onglet **Historique** garde l'heure, l'auteur et le détail de chaque changement (ancienne et nouvelle valeur, raison d'un refus, fichier reçu).
 
 Sans expert, le sinistré peut aussi envoyer son dossier par e-mail ou le télécharger en un seul PDF.
 

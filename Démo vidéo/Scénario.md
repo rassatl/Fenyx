@@ -67,7 +67,7 @@ Pour la scène 6, Tesseract doit être installé avec le français (voir le READ
 Il faut Internet et une clé Gemini. Fais un essai avant de passer devant le jury.
 
 **À faire**
-1. Le dossier d'Inès est complet. Clique sur **Générer le rapport**, colle ta clé la première fois (hors caméra), puis **Générer le rapport**.
+1. Le dossier d'Inès est complet. Dans « Avancement du dossier », clique sur **Générer le rapport**, colle ta clé la première fois (hors caméra), puis **Générer le rapport**.
 2. Montre le texte proposé, corrige une phrase, puis clique sur **Créer le PDF**.
 3. Clique sur **Voir le rapport**.
 
