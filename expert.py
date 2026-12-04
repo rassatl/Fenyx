@@ -12,7 +12,7 @@ pieces_a_fournir.csv (avec Excel).
 Le PDF envoyé par l'assuré depuis « Mes factures » contient une fiche de suivi (fenyx.json) : quand l'expert
 dépose ce PDF, le bon dossier est retrouvé et mis à jour.
 
-L'expert peut aussi déposer un inventaire des biens (modèle MAIF rempli) : un dossier est créé.
+L'expert peut aussi déposer un contrat d'habitation ou un inventaire des biens (modèle MAIF rempli) : un dossier est créé.
 
 Chaque dossier porte l'adresse e-mail de l'assuré. Quand il se connecte à « Mes factures » avec cette adresse, l'outil
 trouve le dossier tout seul (/assure), y lit les pièces demandées et y dépose les siennes (/lien/<clé>, une clé que
@@ -391,6 +391,7 @@ class EspaceExpert:
     def __init__(self, racine: Path, cle_gemini: str = "", fichier_cle: Path | None = None):
         self.cle_gemini = cle_gemini    # sert seulement au rapport, jamais au second avis sur les pièces
         self.fichier_cle = fichier_cle  # None : la clé saisie n'est pas gardée (démonstration, tests)
+        self._contrat_lu: tuple[str, dict] = ("", {})  # dernier contrat lu (empreinte, contenu)
         self._rapports: set[str] = set()  # dossiers dont le rapport est en cours de rédaction
         racine.mkdir(parents=True, exist_ok=True)
         self.racine = racine.resolve()
@@ -810,6 +811,10 @@ class EspaceExpert:
     def joindre(self, donnees: bytes, nom: str, ident: str, code: str, quoi: str = "reçue") -> dict:
         chemin, d = self._trouver(ident)
         p = self._piece(d, code)
+        if code == "inventaire" and quoi == "reçue":  # ajouté par l'expert sur la ligne de l'inventaire : la liste des biens est lue
+            with contextlib.suppress(ValueError):
+                moteur_inventaire.lire_inventaire(donnees)
+                return self.importer_inventaire(donnees, nom, ident)
         fichier = self._ranger(chemin, donnees, nom)
         self._recevoir(d, code, fichier, chemin)
         self._noter(d, "reception", f"{p['nom']} : {quoi}", fichiers=[fichier])
@@ -821,10 +826,7 @@ class EspaceExpert:
         try:
             lu = moteur_inventaire.lire_inventaire(donnees)
         except ValueError as e:
-            if "ressemble" not in str(e):
-                raise Refus(422, str(e)) from None
-            raise Refus(422, "Ce fichier n'est ni un inventaire des biens, ni un envoi de « Mes factures ». Si c'est une "
-                             "pièce, ouvrez le dossier de l'assuré et ajoutez-la sur la bonne ligne.") from None
+            return self.importer_contrat(donnees, nom, ident, infos, str(e))
         empreinte = hashlib.sha256(donnees).hexdigest()[:16]
         if not ident:
             for _, d in self._tous():
@@ -848,6 +850,47 @@ class EspaceExpert:
                     [f"Valeur déclarée : {_euros(lu['total'])}"], [d["inventaire_pdf"]])
         self._ecrire(chemin, d)
         return {"id": ident, "nom": d["nom"], "cree": cree, "biens": len(d["biens"])}
+
+    def importer_contrat(self, donnees: bytes, nom: str, ident: str, infos: dict | None, erreur: str) -> dict:
+        """Contrat d'habitation (assurance ou location) : crée le dossier, ou s'ajoute à celui qui est ouvert.
+        erreur : ce qui empêche de le lire comme un inventaire."""
+        import contrat
+        import origine_ia
+        empreinte = hashlib.sha256(donnees).hexdigest()[:16]
+        if self._contrat_lu[0] != empreinte:  # le même fichier revient une fois le formulaire rempli
+            if not any(donnees.startswith(s) for s in SIGNATURES):
+                raise Refus(415, "Seuls les documents PDF et les photos (JPEG, PNG) sont acceptés.")
+            self._contrat_lu = (empreinte, contrat.lire(donnees))
+        lu = self._contrat_lu[1]
+        if not lu["code"]:
+            if lu["type"] == "inventaire" or "vide" in erreur:
+                raise Refus(422, erreur)
+            if not lu["lisible"]:
+                raise Refus(422, "Fényx n'a pas réussi à lire ce fichier. Essayez avec le PDF d'origine, ou choisissez « Créer un dossier à la main ».")
+            raise Refus(422, "Ce fichier n'est ni un contrat d'habitation, ni un inventaire des biens. Si c'est une pièce, ouvrez le dossier "
+                             "de l'assuré et ajoutez-la sur la bonne ligne. Sinon, choisissez « Créer un dossier à la main ».")
+        if not ident:
+            for _, d in self._tous():
+                if d.get("contrat_id") == empreinte:
+                    return {"id": d["id"], "nom": d["nom"], "deja": True}
+        cree = not ident or ident == "nouveau"
+        if cree:
+            if not infos:
+                return {"a_completer": {**lu["infos"], "document": lu["code"]}}
+            ident = self.enregistrer({**lu["infos"], **infos, "id": None})["id"]
+        chemin, d = self._trouver(ident)
+        p = next((p for p in d["pieces"] if p["code"] == lu["code"]), None)
+        if p is None and not cree:
+            raise Refus(422, "Ce contrat de location ne va pas dans ce dossier : l'assuré y est indiqué comme propriétaire.")
+        fichier = self._ranger(chemin, donnees, nom)
+        if p:  # sinon (bail, mais l'expert a choisi « propriétaire »), le fichier reste dans le dossier
+            self._recevoir(d, lu["code"], fichier)
+            p["statut"] = "validee"  # déposé par l'expert lui-même
+            p["fichiers"][-1].setdefault("origine", origine_ia.examiner(chemin / "pieces" / fichier, lu["texte"]))
+        d["contrat_id"] = empreinte
+        self._noter(d, "piece", "Contrat de location ajouté" if lu["code"] == "bail" else "Contrat d'assurance ajouté", [], [fichier])
+        self._ecrire(chemin, d)
+        return {"id": ident, "nom": d["nom"], "cree": cree, "contrat": True}
 
     @staticmethod
     def _justifies(d: dict) -> int:

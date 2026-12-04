@@ -7,7 +7,7 @@
   (http://127.0.0.1, invisible depuis le réseau) qui permet en plus, depuis la page :
     * de chercher les factures dans les e-mails (Gmail) ;
     * de constituer le dossier pour l'assurance (objets, montants, numéro de sinistre) ;
-    * d'en faire un seul PDF (liste + factures) et de l'envoyer par e-mail ;
+    * de l'envoyer à l'expert, ou d'en faire un seul PDF (liste + factures) ;
     * d'ouvrir l'Explorateur sur un document ;
     * sur demande, d'ouvrir l'outil depuis un téléphone connecté au même Wi-Fi (QR code).
 """
@@ -17,14 +17,11 @@ import base64
 import datetime as dt
 import hashlib
 import json
-import mimetypes
 import os
 import re
 import secrets
-import smtplib
 import socket
 import socketserver
-import ssl
 import subprocess
 import threading
 import time
@@ -34,7 +31,6 @@ import urllib.request
 import webbrowser
 from collections import deque
 from collections.abc import Callable
-from email.message import EmailMessage
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
@@ -74,7 +70,6 @@ FICHIER_SUIVI = "fenyx.json"                 # fiche jointe au PDF du dossier, l
 DOSSIER_INVENTAIRE = "Mon inventaire"        # inventaire des biens rempli par l'assuré (PDF)
 MODELE = Path(__file__).with_name("modele_tableau_de_bord.html")
 MODELE_CONNEXION = Path(__file__).with_name("modele_connexion.html")
-LIMITE_ENVOI = 18 * 1024 * 1024  # Gmail : 25 Mo encodage compris ≈ 18 Mo de fichiers
 LIMITE_AJOUT = 25 * 1024 * 1024  # taille maximale d'un document ajouté à la main
 TYPES_DOCUMENT = {  # nature d'un justificatif du dossier
     "facture": "Facture", "ticket": "Ticket de caisse", "papier": "Facture papier",
@@ -84,7 +79,6 @@ SIGNATURES = {b"%PDF": "pdf", b"\xff\xd8\xff": "jpg", b"\x89PNG\r\n\x1a\n": "png
 INACTIVITE_MAX = 4 * 3600        # le serveur s'arrête seul après 4 h sans utilisation
 COOKIE = "acces_factures"
 RE_NOM = re.compile(r"^(\d{4}-\d{2}-\d{2})_([^_]+)_(.+)$")
-RE_EMAIL = re.compile(r"^[^@\s,;<>\"]+@[^@\s,;<>\"]+\.[^@\s,;<>\"]+$")
 RE_TICKET = re.compile(r"ticket.?(de.?)?caisse", re.IGNORECASE)
 IGNORES = {"desktop.ini", "thumbs.db", NOM_HTML.lower()}
 
@@ -432,7 +426,7 @@ def nettoyer_dossier(brut) -> dict:
                "nb": int(e.get("nb") or 0)} for e in (brut.get("envois") or [])[:200] if isinstance(e, dict)]
     return {"nom": _texte(brut.get("nom"), 120), "numero": _texte(brut.get("numero"), 80),
             "date_sinistre": _texte(brut.get("date_sinistre"), 20),
-            "email_assureur": _texte(brut.get("email_assureur"), 300), "elements": elements, "envois": envois,
+            "elements": elements, "envois": envois,
             "refus": [_texte(r, 800) for r in (brut.get("refus") or [])[:2000] if isinstance(r, str)]}
 
 
@@ -1051,8 +1045,6 @@ class _Gestionnaire(SimpleHTTPRequestHandler):
             code, reponse = self.tdb.deconnecter()
         elif route == "/api/explorer":
             code, reponse = self.tdb.ouvrir_explorateur(corps)
-        elif route == "/api/envoyer":
-            code, reponse = self.tdb.envoyer(corps)
         elif route == "/api/synchro":
             code, reponse = self.tdb.lancer_synchro(corps)
         elif route == "/api/synchro/annuler":
@@ -1550,84 +1542,6 @@ class TableauDeBord:
         else:
             subprocess.Popen(f'explorer "{chemin}"')
         return 200, {"ok": True}
-
-    # -- envoi par e-mail --------------------------------------------------------
-    def envoyer(self, corps: dict) -> tuple[int, dict]:
-        brut = str(corps.get("destinataires") or "")
-        destinataires = [d for d in re.split(r"[,;\s]+", brut) if d]
-        if not destinataires:
-            return 400, {"erreur": "Indiquez l'adresse e-mail de votre assureur."}
-        invalides = [d for d in destinataires if not RE_EMAIL.match(d)]
-        if invalides:
-            return 400, {"erreur": f"Cette adresse e-mail ne semble pas correcte : {', '.join(invalides)}"}
-        if len(destinataires) > 20:
-            return 400, {"erreur": "20 destinataires maximum."}
-
-        relatifs = [r for r in (corps.get("fichiers") or []) if isinstance(r, str)]
-        fichiers = []
-        for relatif in relatifs:
-            chemin = self._resoudre(relatif)
-            if chemin is None or not chemin.is_file():
-                return 404, {"erreur": f"Document introuvable : {relatif}"}
-            fichiers.append(chemin)
-        if not fichiers:
-            return 400, {"erreur": "Aucun document à envoyer."}
-
-        pieces: list[tuple[str, bytes, str]] = []
-        if corps.get("format") == "pdf_unique":
-            try:
-                pdf = construire_pdf_dossier(self.racine, self.lire_dossier(), relatifs, self.adresse)
-            except (ValueError, RuntimeError) as e:
-                return 400, {"erreur": str(e)}
-            numero = re.sub(r"[^\w -]+", "", self.lire_dossier().get("numero") or "").strip()
-            pieces.append((f"Justificatifs sinistre{' ' + numero if numero else ''}.pdf", pdf, "application/pdf"))
-        else:
-            for f in fichiers:
-                pieces.append((f.name, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "application/octet-stream"))
-        total = sum(len(p[1]) for p in pieces)
-        if total > LIMITE_ENVOI:
-            return 413, {"erreur": f"Les pièces jointes sont trop lourdes ({total / 1048576:.1f} Mo) : Gmail accepte "
-                                   f"environ 18 Mo par e-mail. Envoyez le dossier en plusieurs fois."}
-
-        mot_de_passe = str(corps.get("mot_de_passe") or "").replace(" ", "") or self.mot_de_passe
-        if not mot_de_passe:
-            return 401, {"erreur": "Le code d'accès Google est nécessaire.", "besoin_mot_de_passe": True}
-
-        msg = EmailMessage()
-        msg["From"] = self.adresse
-        msg["To"] = ", ".join(destinataires)
-        msg["Subject"] = re.sub(r"[\r\n]+", " ", str(corps.get("objet") or "Justificatifs"))[:250]
-        msg.set_content(str(corps.get("message") or "")[:20000] or " ")
-        for nom, donnees, type_mime in pieces:
-            principal, secondaire = type_mime.split("/", 1)
-            msg.add_attachment(donnees, maintype=principal, subtype=secondaire, filename=nom)
-
-        try:
-            self.envoyer_smtp(msg, mot_de_passe)
-        except smtplib.SMTPAuthenticationError:
-            self.mot_de_passe = None
-            return 401, {"erreur": "Google a refusé ce code d'accès.", "besoin_mot_de_passe": True}
-        except (smtplib.SMTPException, OSError) as e:
-            return 502, {"erreur": f"L'envoi n'a pas pu aboutir ({e}). Vérifiez la connexion internet."}
-        if self.adresse == msg["From"]:  # le compte a pu changer pendant l'envoi
-            self.mot_de_passe = mot_de_passe
-        print(f"  Envoyé à {', '.join(destinataires)} : {len(fichiers)} document(s)")
-
-        reponse = {"ok": True, "destinataires": destinataires, "nb": len(fichiers)}
-        if corps.get("depuis_dossier"):
-            dossier = self.lire_dossier()
-            maintenant = dt.datetime.now().isoformat(timespec="seconds")
-            for el in dossier["elements"]:
-                if el["chemin"] in relatifs:
-                    el["envoye_le"] = maintenant
-            dossier["envois"].append({"le": maintenant, "a": destinataires, "nb": len(fichiers)})
-            reponse["dossier"] = self._ecrire_dossier(dossier)
-        return 200, reponse
-
-    def envoyer_smtp(self, msg: EmailMessage, mot_de_passe: str) -> None:
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=90) as smtp:
-            smtp.login(self.adresse, mot_de_passe)
-            smtp.send_message(msg)
 
     # -- accès depuis un téléphone (même Wi-Fi) ----------------------------------
     def etat_telephone(self) -> dict:

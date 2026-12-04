@@ -49,7 +49,6 @@ def supprimer(p: Path) -> bool:
 
 
 gmail.imaplib = type("FauxImaplib", (), {"IMAP4_SSL": fictif.FausseBoite, "IMAP4": gmail.imaplib.IMAP4})
-tdb.TableauDeBord.envoyer_smtp = lambda *a: time.sleep(1)
 tdb.vers_corbeille = expert.vers_corbeille = supprimer
 _envoyer = tdb._Gestionnaire._envoyer_octets
 

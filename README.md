@@ -5,11 +5,11 @@ Après un incendie, il faut prouver tout ce qu'on a perdu. Le sinistré cherche 
 | Outil | Pour qui | À quoi il sert |
 |---|---|---|
 | **Mes factures** | Le sinistré | Retrouver ses factures dans Gmail, les relier à l'inventaire de ses biens, ajouter des photos, envoyer son dossier |
-| **Espace expert** | L'expert | Créer un dossier à partir d'un inventaire, suivre les pièces reçues, voir qui relancer, valider ou demander à refaire, générer le rapport |
+| **Espace expert** | L'expert | Créer un dossier à partir d'un contrat ou d'un inventaire, suivre les pièces reçues, voir qui relancer, valider ou demander à refaire, générer le rapport |
 
-![Qui utilise quoi](Schéma/Schema-Fenyx.png)
+![Architecture de la solution](Schéma/Schema-Fenyx.png)
 
-Pour le voir fonctionner : [la vidéo de démonstration](D%C3%A9mo%20vid%C3%A9o/Vid%C3%A9o%20d%C3%A9mo%20F%C3%A9nyx%20%281%20minute%29.mp4) (1 minute, sans son, données fictives).
+Pour le voir fonctionner : [la vidéo de démonstration](D%C3%A9mo%20vid%C3%A9o/Vid%C3%A9o%20d%C3%A9mo%20F%C3%A9nyx%20%282%20minutes%29.mp4) (2 minutes, sans son, données fictives).
 
 C'est un prototype étudiant : il tourne sur un ordinateur Windows, sans hébergement en ligne.
 
@@ -57,15 +57,17 @@ La connexion par e-mail indique quel compte utiliser, elle ne protège pas l'ord
 
 Ouvrir les outils avec les icônes **Mes factures** et **Espace expert**. Ils s'affichent dans le navigateur.
 
-1. **L'expert** dépose l'inventaire des biens (modèle MAIF rempli, en PDF). Le nom et la liste des biens sont lus dans le document.
+1. **L'expert** clique sur **Créer un dossier depuis un PDF** et choisit l'un de ces documents :
+   - le contrat d'habitation (assurance ou location) : Fényx y cherche le nom, l'adresse du logement, l'assureur et le statut (propriétaire ou locataire), et range le contrat dans les pièces ;
+   - l'inventaire des biens (modèle MAIF rempli) : Fényx y lit le nom et la liste des biens. Il peut aussi être ajouté plus tard, sur sa ligne dans le dossier.
 2. Il indique l'adresse e-mail du sinistré, puis crée le dossier. Il n'y a aucun lien à envoyer.
 3. **Le sinistré** se connecte à « Mes factures » avec cette même adresse. Les pièces demandées et son inventaire s'affichent. Sans dossier à cette adresse, il ne peut pas entrer.
 4. Il lance la recherche dans ses e-mails. L'outil garde les factures et écarte les devis, contrats, billets, etc.
 5. Il confirme les factures proposées pour chaque bien et ajoute ses photos.
 6. Il envoie ses justificatifs et les autres pièces à l'expert, qui reçoit les factures et les photos dans deux PDF séparés.
-7. **L'expert** ouvre chaque pièce avec l'œil, sans quitter le dossier, puis la valide ou demande à la refaire, avec la raison. Dans le tableau des justificatifs, l'œil de chaque ligne montre seulement les pages de cet achat. Le sinistré voit la réponse. L'historique du dossier garde l'heure, l'auteur et le détail de chaque changement (ancienne et nouvelle valeur, raison d'un refus, fichier reçu).
+7. **L'expert** ouvre chaque pièce avec l'œil, sans quitter le dossier, puis la valide ou demande à la refaire, avec la raison. Dans l'onglet **Biens et justificatifs**, l'œil de chaque ligne montre seulement les pages de cet achat. Le sinistré voit la réponse. L'onglet **Historique** garde l'heure, l'auteur et le détail de chaque changement (ancienne et nouvelle valeur, raison d'un refus, fichier reçu).
 
-Sans expert, le sinistré peut aussi envoyer son dossier par e-mail ou le télécharger en un seul PDF.
+Le sinistré peut aussi télécharger son dossier en un seul PDF ou imprimer la liste de ses objets.
 
 ## Montrer la démo
 
@@ -100,7 +102,7 @@ Les données sont sur le Bureau, hors de ce dossier :
 - Quand toutes les pièces obligatoires sont validées, l'expert peut **générer un rapport**. Gemini rédige les textes, l'expert les relit et les corrige, puis l'outil crée le PDF. Les tableaux, les totaux et les contrôles sont calculés par le code, pas par l'IA. Un montant écrit par Gemini qui n'existe pas dans le dossier est signalé.
 - Le rapport est le seul moment où la description, la liste des biens, les justificatifs et le texte des documents utiles partent chez Google, après un clic de l'expert. Le nom, l'adresse, l'e-mail, le téléphone et les longs numéros sont masqués. La pièce d'identité, le RIB, les relevés et les photos ne sont pas envoyés. Un autre nom cité dans un document peut rester visible.
 - La clé Gemini se colle dans la fenêtre « Générer le rapport » la première fois. Elle est gardée, non chiffrée, dans `%LOCALAPPDATA%\Fenyx\gemini.txt`. La variable `GEMINI_API_KEY` marche aussi.
-- La notification du sinistré, présente sur le schéma, **n'existe pas encore** : l'expert prévient lui-même le sinistré qu'il peut se connecter.
+- Le sinistré **n'est pas encore prévenu automatiquement** : l'expert prévient lui-même le sinistré qu'il peut se connecter.
 
 ## Limites actuelles
 
@@ -125,6 +127,7 @@ Les données sont sur le Bureau, hors de ce dossier :
 | `expert.py` | Lance « Espace expert » : dossiers, pièces, relances, accès des assurés |
 | `modele_expert.html` | Page de « Espace expert » |
 | `inventaire.py` | Lit l'inventaire des biens et propose les factures correspondantes |
+| `contrat.py` | Lit un contrat d'habitation (assurance ou location) pour préremplir un dossier |
 | `categories.py` | Catégories de factures et mots qui servent à les reconnaître |
 | `ia_documents.py` | Brique d'IA : lecture des photos et PDF scannés (OCR), type de pièce, confiance, montant et date |
 | `origine_ia.py` | Marques laissées par une IA générative dans une pièce |
@@ -136,7 +139,7 @@ Les données sont sur le Bureau, hors de ce dossier :
 | `pieces_a_fournir.csv` | Les 18 pièces du dossier après un incendie |
 | `exemples_expert.py` | Dossiers d'exemple, à personnes inventées, de l'espace expert |
 | `Démo vidéo\` | Version de démonstration, scénario et vidéo |
-| `Schéma\` | Schéma du projet (draw.io et image) |
+| `Schéma\` | Architecture de la solution (draw.io et image) |
 
 ## Modifier
 
